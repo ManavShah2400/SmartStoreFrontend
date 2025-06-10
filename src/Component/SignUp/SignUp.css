@@ -1,0 +1,79 @@
+body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+}
+
+.login-container {
+    display: flex;
+    /* justify-content: space-evenly; */
+    align-items: center;
+    height: 100vh;
+    margin: auto 5%
+}
+
+.login-Image {
+    height: 60vh;
+    width: 30vw;
+}
+
+.form {
+    background-color: #fff;
+    border: 2px solid #e2eee8;
+    border-radius: 15px;
+    padding: 30px;
+    width: 30vw;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    margin: 50px auto;
+    text-align: center;
+}
+
+.input {
+    display: flex;
+    flex-direction: column;
+    margin: 5% auto;
+}
+
+.inputField {
+    height: 4vh;
+    margin: 2% 20%;
+    padding-left: 2%;
+    border-radius: 7px;
+    border: none;
+    background: lightgray;
+    outline: none;
+    
+}
+
+.signUptext{
+    font-size: 15px;
+}
+
+
+.separator {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 20px 0;
+}
+
+.separator::before,
+.separator::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid #ccc;
+}
+
+.separator:not(:empty)::before {
+    margin-right: 0.75em;
+}
+
+.separator:not(:empty)::after {
+    margin-left: 0.75em;
+}
+
+.separator span {
+    color: #888;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
