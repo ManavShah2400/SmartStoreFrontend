@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import TextButton from "../Common/TextButton";
 import LoginImage from "../Assest/LoginImage.png";
-import '/Users/manavshah/Study/Company/ims_frontend/src/Component/Login/Login.css';
+import "../Login/Login.css";
 import { useNavigate } from "react-router-dom";
 import { handleError, handleSuccess } from "../Common/utils";
 
@@ -13,12 +13,13 @@ function Login() {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
+        console.log('Press Login Button')
         if (!email || !password) {
             return handleError('All fields are required!');
         }
         try {
             //Change it in last with actual email.
-            const url = "https://ims-backend.onrender.com/auth/login";
+            const url = "https://smartstorebackend-7y5w.onrender.com/auth/login";
             const response = await fetch(url, {
                 method: "POST",
                 headers: {

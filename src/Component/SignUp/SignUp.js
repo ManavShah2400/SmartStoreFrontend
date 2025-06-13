@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import TextButton from "../Common/TextButton";
 import LoginImage from "../Assest/LoginImage.png";
-import '/Users/manavshah/Study/Company/ims_frontend/src/Component/SignUp/SignUp.css';
+import '../SignUp/SignUp.css';
 import { useNavigate } from "react-router-dom";
 import { handleError, handleSuccess } from "../Common/utils";
 
@@ -26,7 +26,7 @@ function Signup() {
                 setConfirmPassword('');
             } else {
                 //Change it in last with actual email.
-                const url = "const url = https://ims-backend.onrender.com/auth/signup";
+                const url = "https://smartstorebackend-7y5w.onrender.com/auth/signup";
                 const response = await fetch(url, {
                     method: "POST",
                     headers: {
