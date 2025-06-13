@@ -26,7 +26,7 @@ function Signup() {
                 setConfirmPassword('');
             } else {
                 //Change it in last with actual email.
-                const url = "http://localhost:8080/auth/signup";
+                const url = "const url = https://ims-backend.onrender.com/auth/signup";
                 const response = await fetch(url, {
                     method: "POST",
                     headers: {

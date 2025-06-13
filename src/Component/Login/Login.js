@@ -11,35 +11,35 @@ function Login() {
     const [password, setPassword] = useState('');
     const navigate = useNavigate();
 
-    const handleSubmit = async(event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault();
         if (!email || !password) {
             return handleError('All fields are required!');
         }
         try {
-                //Change it in last with actual email.
-                const url = "http://localhost:8080/auth/login";
-                const response = await fetch(url, {
-                    method: "POST",
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ email, password })
-                })
-                const result = await response.json();
-                const { success, message, error } = result;
-                if (success) {
-                    handleSuccess(message);
-                    setTimeout(() => {
-                        navigate('/Dashboard')
-                    },1000)
-                } else if (error) {
-                    const details = error?.details[0].message
-                    handleError(details);
-                    setPassword('');
-                }
-                console.log(result);
-            
+            //Change it in last with actual email.
+            const url = "https://ims-backend.onrender.com/auth/login";
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ email, password })
+            })
+            const result = await response.json();
+            const { success, message, error } = result;
+            if (success) {
+                handleSuccess(message);
+                setTimeout(() => {
+                    navigate('/Dashboard')
+                }, 1000)
+            } else if (error) {
+                const details = error?.details[0].message
+                handleError(details);
+                setPassword('');
+            }
+            console.log(result);
+
         } catch (err) {
             handleError(err);
             setPassword('');
