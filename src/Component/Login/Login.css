@@ -76,3 +76,12 @@ body {
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
+
+.submitButton{
+    padding: 0% 3vw;
+    height: 5vh;
+    border-radius: 7px;
+    border: none;
+    background: rgb(102, 220, 193);
+    margin-bottom: 2vh;
+}

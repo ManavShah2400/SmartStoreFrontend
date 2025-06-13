@@ -3,112 +3,117 @@ import TextButton from "../Common/TextButton";
 import LoginImage from "/Users/manavshah/Study/Company/ims_frontend/src/Assest/LoginImage.png";
 import '/Users/manavshah/Study/Company/ims_frontend/src/Component/SignUp/SignUp.css';
 import { useNavigate } from "react-router-dom";
+import { handleError, handleSuccess } from "../Common/utils";
 
 
-function Login() {
+function Signup() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [name, setName] = useState('');
-    const [businessName, setBusinessName] = useState('');
-    const [state, setState] = useState('');
 
     const navigate = useNavigate();
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault();
-        //Send email and password to dashboard
-        console.log(email);
-        console.log(password);
-        console.log(confirmPassword);
-        console.log(name);
-        console.log(businessName);
-        console.log(state);
-
-        setEmail('');
-        setPassword('');
+        if (!name || !email || !password) {
+            return handleError('All fields are required!');
+        }
+        try {
+            if (password !== confirmPassword) {
+                handleError("Password didn't matched");
+                setPassword('');
+                setConfirmPassword('');
+            } else {
+                //Change it in last with actual email.
+                const url = "http://localhost:8080/auth/signup";
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, email, password })
+                })
+                const result = await response.json();
+                const { success, message, error } = result;
+                if (success) {
+                    handleSuccess(message);
+                    setTimeout(() => {
+                        navigate('/Login')
+                    })
+                } else if (error) {
+                    const details = error?.details[0].message
+                    handleError(details);
+                    setPassword('');
+                    setConfirmPassword('');
+                } else if (!success) {
+                    handleError(message);
+                    setPassword('');
+                    setConfirmPassword('');
+                }
+                console.log(result);
+            }
+        } catch (err) {
+            handleError(err);
+            setPassword('');
+            setConfirmPassword('');
+        }
     };
 
     return (
         <div className="login-container">
-            <form onSubmit={handleSubmit} className="form">
-                <h1 style={{ marginBottom: '7% 0' }}>SmartStore Systems</h1>
-                <h2>Sign Up</h2>
-                <div className="input">
-                <input
-                        className="inputField"
-                        type="text"
-                        placeholder="Name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        required
-                    />
-                    <input
-                        className="inputField"
-                        type="email"
-                        placeholder="Email Id"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                    />
-                    <input
-                        className="inputField"
-                        type="password"
-                        placeholder="Password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                    />
-                    <input
-                        className="inputField"
-                        type="password"
-                        placeholder="Confirm Password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        required
-                    />
-                    <input
-                        className="inputField"
-                        type="text"
-                        placeholder="Business Name"
-                        value={businessName}
-                        onChange={(e) => setBusinessName(e.target.value)}
-                        required
-                    />
-                    <input
-                        className="inputField"
-                        type="text"
-                        placeholder="State"
-                        value={state}
-                        onChange={(e) => setState(e.target.value)}
-                        required
-                    />
-                    <button type="submit"
-                        style={{
-                            margin: '3% 30%',
-                            height: '4vh',
-                            borderRadius: '7px',
-                            border: 'none',
-                            background: `rgb(${102}, ${220}, ${193})`
-                        }}
-                    >
-                        Sign Up
-                    </button>
-                    <div>
-                        <span className="signUptext">Have a Account? </span>
-                        <TextButton className = "signUptext"
-                            label="Sign Ip"
-                            onClick={() => navigate('/')}
+            <div className="form">
+                <form onSubmit={handleSubmit}>
+                    <h1 style={{ marginBottom: '7% 0' }}>SmartStore Systems</h1>
+                    <h2>Sign Up</h2>
+                    <div className="input">
+                        <input
+                            className="inputField"
+                            type="text"
+                            placeholder="Name"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                        />
+                        <input
+                            className="inputField"
+                            type="email"
+                            placeholder="Email Id"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                        />
+                        <input
+                            className="inputField"
+                            type="password"
+                            placeholder="Password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                        />
+                        <input
+                            className="inputField"
+                            type="password"
+                            placeholder="Confirm Password"
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
                         />
                     </div>
+                    <button type="submit" className="submitButton">
+                        Sign Up
+                    </button>
+                </form>
+                <div>
+                    <span className="signUptext">Have a Account? </span>
+                    <TextButton className="signUptext"
+                        label="Sign Ip"
+                        onClick={() => navigate('/Login')}
+                    />
                 </div>
                 <div className="separator">
                     <span>or</span>
                 </div>
-            </form>
+            </div>
             <div><img src={LoginImage} alt="Website Logo" width="200" className="login-Image" style={{ margin: 'auto' }} /></div>
         </div>
     );
 }
 
-export default Login;
+export default Signup;
