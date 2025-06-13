@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import TextButton from "../Common/TextButton";
-import LoginImage from "/Users/manavshah/Study/Company/ims_frontend/src/Assest/LoginImage.png";
+import LoginImage from "../Assest/LoginImage.png";
 import '/Users/manavshah/Study/Company/ims_frontend/src/Component/SignUp/SignUp.css';
 import { useNavigate } from "react-router-dom";
 import { handleError, handleSuccess } from "../Common/utils";
