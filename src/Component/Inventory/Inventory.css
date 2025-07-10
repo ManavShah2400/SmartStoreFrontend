@@ -1,0 +1,167 @@
+.main {
+    padding: 1rem;
+    margin: 60px auto;
+    background-color: #fff;
+    border: 2px solid #e2eee8;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    width: 95%;
+}
+
+.actionBar {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    max-height: 5rem;
+}
+
+.searchInv {
+    position: relative;
+    padding: 0;
+    margin: 1rem;
+}
+
+.searchInv-icon {
+    position: absolute;
+    top: 0.5rem;
+    left: 10px;
+    width: 10px;
+    height: 15px;
+}
+
+.searchInv-text {
+    height: 25px;
+    margin: 0;
+    padding-left: 30px;
+}
+
+.inventory-container {
+    padding: 20px;
+    font-family: Arial, sans-serif;
+}
+
+.inventory-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.inventory-table th,
+.inventory-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: center;
+}
+
+.inventory-table th {
+    background-color: #f2f2f2;
+}
+
+.status {
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.in-stock {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.low-stock {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.out-stock {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.btn {
+    padding: 5px 10px;
+    margin: 0 2px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.edit {
+    background-color: #007bff;
+    color: #fff;
+}
+
+.delete {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+.filterButton,
+.sortButton,
+.addButton {
+    max-height: 2rem;
+    margin: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    /* space between text and icon */
+    padding: 8px 12px;
+    border: none;
+    background-color: #1ABC9C;
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.filterButton .iconAction {
+    vertical-align: middle;
+    font-size: 18px;
+    /* or whatever size your icons use */
+}
+
+.Delete-btns {
+    margin: 1rem;
+    display: flex;
+    justify-content: space-evenly;
+}
+
+.detbtns {
+    width: 5rem;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group-select{
+    width: 100%;
+    max-width: 250px;
+    padding: 6px 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.stock-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.stock-range input{
+    flex: 1;
+}
+
+.modal {
+    width: 400px;
+    padding: 20px;
+    background: #fff;
+    border-radius: 8px;
+    position: relative;
+}

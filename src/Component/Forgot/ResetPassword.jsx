@@ -1,0 +1,97 @@
+import React, { useState } from "react";
+import { Images } from "../Assest/images";
+import { handleError, handleSuccess } from "../Common/utils";
+import { useNavigate } from "react-router-dom";
+
+function Reset() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const tokenfromURL = urlParams.get('token');
+    const [token, setToken] = useState("");
+    const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
+    const [form, setForm] = useState({
+        newPassword: "",
+        confirmPassword: "",
+    });
+    const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
+    const handleSubmit = async (event) => {
+        setToken(tokenfromURL);
+        event.preventDefault();
+        console.log(token);
+        if (!form.newPassword || !form.confirmPassword) {
+            return handleError("Password is required");
+        }
+        if (!token) {
+            return handleError("Try again! Token is not valid");
+        }
+        try {
+            const url = "http://localhost:8080//auth/reset-password";
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ token: token, newPassword: form.newPassword })
+            })
+            const result = await response.json();
+            const { success, messaage, error } = result;
+            if (success) {
+                handleSuccess(messaage);
+                navigate('/');
+            } else if (error) {
+                handleError(error);
+            }
+        } catch (err) {
+            console.log("err: ", err);
+            handleError(err);
+        } finally {
+            setLoading(false);
+        }
+    }
+    return (
+        <>
+            <div className="login-container">
+                <div className="form">
+                    <form onSubmit={handleSubmit}>
+                        <h1 style={{ marginBottom: '7% 0' }}>SmartStore Systems</h1>
+                        <h2>Reset Password</h2>
+                        <div className="input">
+                            <input
+                                name="newPassword"
+                                className="inputField"
+                                type="password"
+                                placeholder="New Password"
+                                onChange={handleChange}
+                                required
+                            />
+                            <input
+                                name="confirmPassword"
+                                className="inputField"
+                                type="password"
+                                placeholder="Confirm Password"
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+                        <button
+                            type="submit"
+                            className="submitButton">
+                            {loading ? (
+                                <span>
+                                    <span className="loader mr-2 inline-block"></span> Loading...
+                                </span>
+                            ) : (
+                                "Update Password"
+                            )}
+                        </button>
+                    </form>
+                </div>
+                <div>
+                    <img src={Images.loginImage} alt="Website Logo" width="200" className="login-Image" style={{ margin: 'auto' }} />
+                </div>
+            </div>
+        </>
+    )
+}
+
+export default Reset;

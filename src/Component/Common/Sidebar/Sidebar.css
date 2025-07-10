@@ -1,0 +1,117 @@
+/* Sidebar base style */
+.sidebar {
+  position: fixed;
+  top: 50px;
+  left: 0;
+  width: 220px;
+  height: 100%;
+  background-color: #2C3E50;
+  color: white;
+  padding: 1rem;
+  transition: transform 0.3s ease;
+  z-index: 1000;
+}
+
+/* Sidebar hidden (mobile) */
+.sidebar.open {
+  transform: translateX(0);
+}
+
+/* Sidebar navigation links */
+.nav-item,
+.parent-item {
+  display: block;
+  margin: 1rem 0;
+  color: #ECF0F1;
+  text-decoration: none;
+  transition: 0.2s;
+}
+
+.nav-child {
+  display: block;
+  margin: 1rem;
+  color: #ECF0F1;
+  text-decoration: none;
+  transition: 0.2s;
+}
+
+.nav-item.active,
+.nav-child.active,
+.parent-item.active,
+.arrowIcon.active,
+.parent.active {
+  background-color: #1ABC9C;
+  padding: 0.5rem;
+  border-radius: 4px;
+}
+
+.nav-item.active:hover,
+.nav-child.active:hover,
+.parent-item.active:hover,
+.arrowIcon.active:hover,
+.parent.active:hover {
+  color: black;
+}
+
+.nav-item:hover,
+.parent-item:hover,
+.nav-child:hover,
+.arrowIcon:hover,
+.parent:hover {
+  cursor: pointer;
+  color: #1ABC9C;
+  ;
+}
+
+/* Toggle button (hamburger) */
+.toggle-btn {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  font-size: 2rem;
+  background: none;
+  border: none;
+  color: white;
+  z-index: 1100;
+  cursor: pointer;
+  display: none;
+}
+
+.icon {
+  margin-right: 8px;
+}
+
+.moneyImage{
+  margin-right: 8px;
+  height: 1rem;
+  width: 1rem;
+  color: white;
+}
+
+.parent {
+  display: flex;
+  flex-direction: row;
+  cursor: pointer;
+  justify-content: space-between;
+}
+
+.child-menu{
+  border-left: 1px solid #1abc9c;
+  transition: border-left 0.3s ease, background 0.3s ease;
+  margin-left: 1rem;
+}
+
+.arrowIcon {
+  margin-top: 1rem;
+}
+
+/* Responsive: hide sidebar and show hamburger on mobile */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .toggle-btn {
+    display: block;
+  }
+}

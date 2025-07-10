@@ -1,0 +1,31 @@
+.cards{
+    margin-top: 4rem;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+}
+
+.card{
+    background: green;
+    border-radius: 7px;
+    margin: 2rem;
+    padding: 5rem;
+    max-width: 15rem;
+    max-height: 10rem;
+}
+
+.charts{
+    margin-top: 4rem;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+}
+
+.chart, .task {
+    background: green;
+    border-radius: 7px;
+    margin: 2rem;
+    padding: 5rem;
+    max-width: 15rem;
+    max-height: 10rem;
+}

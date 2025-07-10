@@ -1,17 +1,21 @@
 import React, { useState } from "react";
 import TextButton from "../Common/TextButton";
-import LoginImage from "../Assest/LoginImage.png";
+import { Images } from "../Assest/images";
 import "../Login/Login.css";
 import { useNavigate } from "react-router-dom";
 import { handleError, handleSuccess } from "../Common/utils";
-
+import StoreSelectionModal from './storeSelectionModal.jsx'
 
 function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
+    const [stores, setStores] = useState([]);
+    const [showStoreModal, setShowStoreModal] = useState(false);
 
     const handleSubmit = async (event) => {
+        setLoading(true);
         event.preventDefault();
         console.log('Press Login Button')
         if (!email || !password) {
@@ -19,7 +23,8 @@ function Login() {
         }
         try {
             //Change it in last with actual email.
-            const url = "https://smartstorebackend-7y5w.onrender.com/auth/login";
+            //const url = "https://smartstorebackend-7y5w.onrender.com/auth/login";
+            const url = "http://localhost:8080/auth/login";
             const response = await fetch(url, {
                 method: "POST",
                 headers: {
@@ -28,25 +33,47 @@ function Login() {
                 body: JSON.stringify({ email, password })
             })
             const result = await response.json();
-            const { success, message, error } = result;
+            const { success, message, error, jwtToken, role, userId, storeIds } = result;
             if (success) {
                 handleSuccess(message);
-                setTimeout(() => {
-                    navigate('/Dashboard')
-                }, 1000)
+                console.log("Going to DashBoard");
+                localStorage.setItem('token', jwtToken);
+                localStorage.setItem('email', email);
+                localStorage.setItem('role', role);
+                console.log(userId);
+                localStorage.setItem('UserId', userId);
+                if (storeIds && storeIds.length > 1) {
+                    // Multiple stores: show modal for selection
+                    setStores(storeIds);
+                    setShowStoreModal(true);
+                } else {
+                    // Single or no store: proceed directly
+                    const storeId = storeIds.length === 1 ? storeIds[0].id : null;
+                    localStorage.setItem('storeId', storeId);
+                    // Navigate to dashboard immediately
+                    navigate('/dashboard');
+                }
             } else if (error) {
-                const details = error?.details[0].message
-                handleError(details);
+                console.log(error);
+                handleError(error);
                 setPassword('');
             }
             console.log(result);
 
         } catch (err) {
             handleError(err);
+            console.log("err", err);
             setPassword('');
+        } finally {
+            setLoading(false);
         }
     };
 
+    const handleStoreSelect = (storeId) => {
+        localStorage.setItem('storeId', storeId);
+        setShowStoreModal(false);
+        navigate('/dashboard');
+    };
     return (
         <div className="login-container">
             <div className="form">
@@ -72,15 +99,29 @@ function Login() {
                         />
                     </div>
                     <button type="submit"
+                        disabled={loading}
                         className="submitButton">
-                        Login
+                        {loading ? (
+                            <span>
+                                <span className="loader mr-2 inline-block"></span> Loading...
+                            </span>
+                        ) : (
+                            "Login"
+                        )}
                     </button>
                 </form>
+                {showStoreModal && <StoreSelectionModal stores={stores} onSelect={handleStoreSelect} />}
                 <div>
                     <span className="signUptext">Don't have a Account? </span>
                     <TextButton className="signUptext"
                         label="Sign Up"
-                        onClick={() => navigate('/SignUp')}
+                        onClick={() => navigate('/signUp')}
+                    />
+                </div>
+                <div style={{marginTop: '1rem'}}>
+                    <TextButton className="signUptext"
+                        label="Forgot password?"
+                        onClick={() => navigate('/forgot')}
                     />
                 </div>
 
@@ -88,7 +129,9 @@ function Login() {
                     <span>or</span>
                 </div>
             </div>
-            <div><img src={LoginImage} alt="Website Logo" width="200" className="login-Image" style={{ margin: 'auto' }} /></div>
+            <div>
+                <img src={Images.loginImage} alt="Website Logo" width="200" className="login-Image" style={{ margin: 'auto' }} />
+            </div>
         </div>
     );
 }

@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import TextButton from "../Common/TextButton";
-import LoginImage from "../Assest/LoginImage.png";
 import '../SignUp/SignUp.css';
 import { useNavigate } from "react-router-dom";
 import { handleError, handleSuccess } from "../Common/utils";
+import { Images } from "../Assest/images";
 
 
 function Signup() {
@@ -11,13 +11,20 @@ function Signup() {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [name, setName] = useState('');
+    const [role, setRole] = useState('');
+    const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        if (!name || !email || !password) {
+        setLoading(true);
+        console.log(name, email, password, role);
+        if (!name || !email || !password || !role) {
             return handleError('All fields are required!');
+        }
+        if (role === "") {
+            return handleError('Please select the role');
         }
         try {
             if (password !== confirmPassword) {
@@ -26,21 +33,33 @@ function Signup() {
                 setConfirmPassword('');
             } else {
                 //Change it in last with actual email.
-                const url = "https://smartstorebackend-7y5w.onrender.com/auth/signup";
+                //const url = "https://smartstorebackend-7y5w.onrender.com/auth/signup";
+                const url = "http://localhost:8080/auth/signup"
                 const response = await fetch(url, {
                     method: "POST",
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ name, email, password })
+                    body: JSON.stringify({ name, email, password, role })
                 })
                 const result = await response.json();
-                const { success, message, error } = result;
+                const { success, message, error, jwtToken} = result;
+                console.log("before success", result);
                 if (success) {
                     handleSuccess(message);
-                    setTimeout(() => {
-                        navigate('/Login')
-                    })
+
+                    // Store values in localStorage
+                    localStorage.setItem('token', jwtToken);
+                    localStorage.setItem('email', email);
+                    localStorage.setItem('role', role);
+
+                    console.log("Outsie of navigation")
+                    if(role === "Owner"){
+                        console.log("navigate to profile")
+                        navigate('//Signup/store-setup');
+                    } else {
+                        navigate('/');
+                    }
                 } else if (error) {
                     const details = error?.details[0].message
                     handleError(details);
@@ -57,6 +76,8 @@ function Signup() {
             handleError(err);
             setPassword('');
             setConfirmPassword('');
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -81,6 +102,13 @@ function Signup() {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                         />
+                        <select className="inputField" value={role} style={{ appearance: "none" }}
+                            onChange={(e) => setRole(e.target.value)}>
+                            <option value="">Select Role</option>
+                            <option value="Owner">Owner</option>
+                            <option value="Manager">Manager</option>
+                            <option value="Employee">Employee</option>
+                        </select>
                         <input
                             className="inputField"
                             type="password"
@@ -96,22 +124,30 @@ function Signup() {
                             onChange={(e) => setConfirmPassword(e.target.value)}
                         />
                     </div>
-                    <button type="submit" className="submitButton">
-                        Sign Up
+                    <button type="submit"
+                        disabled={loading}
+                        className="submitButton">
+                        {loading ? (
+                            <span>
+                                <span className="loader mr-2 inline-block"></span> Loading...
+                            </span>
+                        ) : (
+                            "Sign Up"
+                        )}
                     </button>
                 </form>
                 <div>
                     <span className="signUptext">Have a Account? </span>
                     <TextButton className="signUptext"
                         label="Sign Ip"
-                        onClick={() => navigate('/Login')}
+                        onClick={() => navigate('/')}
                     />
                 </div>
                 <div className="separator">
                     <span>or</span>
                 </div>
             </div>
-            <div><img src={LoginImage} alt="Website Logo" width="200" className="login-Image" style={{ margin: 'auto' }} /></div>
+            <div><img src={Images.loginImage} alt="Website Logo" width="200" className="login-Image" style={{ margin: 'auto' }} /></div>
         </div>
     );
 }

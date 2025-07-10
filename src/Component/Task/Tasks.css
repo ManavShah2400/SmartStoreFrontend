@@ -1,0 +1,133 @@
+.mainTask {
+    margin-top: 3rem;
+}
+
+.main-task {
+    min-height: 20rem;
+    padding: 1rem;
+    margin: auto;
+    background-color: #fff;
+    border: 2px solid #e2eee8;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    width: 95%;
+}
+
+.task__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Title */
+.task__title {
+    text-align: center;
+    font-size: 32px;
+    margin-top: 20px;
+    color: #333;
+}
+
+.task-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.task-table th,
+.task-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: center;
+}
+
+.task-table th {
+    background-color: #f2f2f2;
+}
+
+/* Basic styling for the toggle switch look */
+.toggle-container {
+    display: flex;
+    align-items: center;
+}
+
+.toggle-checkbox {
+    display: none;
+    /* Hide the default checkbox */
+}
+
+.toggle-label {
+    display: block;
+    width: 60px;
+    /* Adjust size as needed */
+    height: 30px;
+    background-color: #ccc;
+    border-radius: 15px;
+    position: relative;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.toggle-checkbox:checked+.toggle-label {
+    background-color: #4CAF50;
+    /* Green when checked */
+}
+
+.toggle-switch {
+    display: block;
+    width: 26px;
+    height: 26px;
+    background-color: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    transition: transform 0.3s;
+}
+
+.toggle-checkbox:checked+.toggle-label .toggle-switch {
+    transform: translateX(30px);
+    /* Move the thumb when checked */
+}
+
+.status {
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.completed {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.in-Progress {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.pending {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.main-task ul {
+    list-style: none;
+    display: flex;
+    justify-content: space-evenly;
+    padding: 0;
+}
+
+.main-task li {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.legend-color {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
