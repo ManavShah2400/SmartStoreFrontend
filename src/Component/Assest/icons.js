@@ -1,7 +1,7 @@
 import { FaStoreAlt, FaShoppingCart, FaBox, FaUser, FaChartLine, FaUserCircle, FaTasks, 
     FaDollarSign, FaBell, FaSearch, FaSort, FaPlus} from 'react-icons/fa';
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
-import { MdDashboard, MdPointOfSale, MdInventory, MdSell, MdUploadFile } from "react-icons/md";
+import { MdDashboard, MdPointOfSale, MdInventory, MdSell, MdUploadFile, MdModeEdit, MdDelete } from "react-icons/md";
 import { TbReportSearch } from "react-icons/tb";
 import { GiExpense } from "react-icons/gi";
 import { AiFillSchedule } from "react-icons/ai";
@@ -30,5 +30,7 @@ export const Icons ={
     Filter: IoFilter,
     Sort: FaSort,
     Add: FaPlus,
-    Upload: MdUploadFile
+    Upload: MdUploadFile,
+    Edit: MdModeEdit,
+    Delete: MdDelete
 }

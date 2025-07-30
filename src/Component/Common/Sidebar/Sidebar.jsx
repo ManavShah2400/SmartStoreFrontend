@@ -17,8 +17,12 @@ const Sidebar = () => {
   return (
     <>
       <div className={`sidebar ${isOpen ? 'open' : ''}`}>
+        <button className="toggle-btn" onClick={handleToggle}>
+          ☰
+        </button>
         <nav>
-          <NavLink to="/dashboard" className="nav-item"><Home className="icon" />Dashboard</NavLink>
+          <NavLink to="/dashboard" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+            <Home className="icon" />Dashboard</NavLink>
           <div className="parent" onClick={() => toggleMenu('MyStore')}>
             <div className="parent-item">
               <Order className="icon" /> My Store
@@ -29,13 +33,13 @@ const Sidebar = () => {
           </div>
           {openMenus.MyStore && (
             <div className="child-menu">
-              <NavLink to="/MyStore/Inventory" className="nav-child">
+              <NavLink to="/MyStore/Inventory" className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
                 <Inventory className="icon" /> Inventory
               </NavLink>
-              <NavLink to="/MyStore/Schedule" className="nav-child">
+              <NavLink to="/MyStore/Schedule" className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
                 <Schedule className="icon" /> Staff Scheduling
               </NavLink>
-              <NavLink to="/MyStore/Task" className="nav-child">
+              <NavLink to="/MyStore/Task" className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
                 <Task className="icon" /> Tasks & To-do
               </NavLink>
             </div>
@@ -50,10 +54,10 @@ const Sidebar = () => {
           </div>
           {openMenus.Finance && (
             <div className="child-menu">
-              <NavLink to="/Finance/sales" className="nav-child">
+              <NavLink to="/Finance/sales" className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
                 <Sale className="icon" /> Sales & Profit
               </NavLink>
-              <NavLink to="/Finance/expenses" className="nav-child">
+              <NavLink to="/Finance/expenses" className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
                 <Expense className="icon" /> Expenses
               </NavLink>
             </div>
@@ -68,26 +72,24 @@ const Sidebar = () => {
           </div>
           {openMenus.AnalyticsReports && (
             <div className="child-menu">
-              <NavLink to="/AnalyticsReports/reports" className="nav-child">
+              <NavLink to="/AnalyticsReports/reports" className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
                 <Report className="icon" />Reports
               </NavLink>
             </div>
           )}
-          <NavLink to="/uploadFile" className="nav-item">
+          <NavLink to="/uploadFile" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
             <Upload className="icon" /> Upload Invoice
           </NavLink>
-          <NavLink to="/Sidebar/store-settings" className="nav-item">
+          <NavLink to="/Sidebar/store-settings" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
             <Store className="icon" /> Store Settings
           </NavLink>
-          <NavLink to="/UserProfile" className="nav-item">
+          <NavLink to="/UserProfile" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
             <User className="icon" /> Account/Profile
           </NavLink>
 
         </nav>
       </div>
-      <button className="toggle-btn" onClick={handleToggle}>
-        ☰
-      </button>
+
     </>
   );
 }

@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { handleError, handleSuccess } from "../Common/utils";
 
 function DeleteTaskModal({ show, onClose, onSuccess, item }) {
-    const [loading, setLoading] = useState(false);
     if (!show) {
         return null;
     }

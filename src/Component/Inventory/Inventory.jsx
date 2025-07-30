@@ -24,7 +24,6 @@ function Inventory() {
         const token = localStorage.getItem('token');
         if (!storeIdParam) return null;
         try {
-            setLoading(true);
             const response = await fetch(`http://localhost:8080/inventory/store/${storeIdParam}`, {
                 method: 'GET',
                 headers: {
@@ -109,8 +108,8 @@ function Inventory() {
                     onClose={handleClose}
                     onSuccess={() => fetchInventory(storeId)}
                     storeId={storeId} />
-                <button type="button" className="addButton" onClick={toogleBox}>Import CSV</button>
-                <button type="button" className="addButton" onClick={toogleBox}>Export</button>
+                <button type="button" className="addButton">Import CSV</button>
+                <button type="button" className="addButton">Export</button>
             </div>
 
             {loading && <p>Loading...</p>}

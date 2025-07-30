@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Modal from "react-modal";
 import { handleError, handleSuccess } from "../Common/utils";
 
-function UpdateTaskModal({ onClose, onSuccess, item }) {
+function UpdateTaskModal({ show, onClose, onSuccess, item }) {
     const [loading, setLoading] = useState(false);
     const [title, setTitle] = useState(item.title);
     const [description, setDescription] = useState(item.description);
@@ -14,6 +14,9 @@ function UpdateTaskModal({ onClose, onSuccess, item }) {
         setDescription('');
         setNote('');
         setStatus('');
+    }
+    if (!show) {
+        return null;
     }
 
     const handleSubmit = async (event) => {

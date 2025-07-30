@@ -14,6 +14,7 @@ import Tasks from './Component/Task/Tasks';
 import Forgot from './Component/Forgot/Forgot';
 import Reset from './Component/Forgot/ResetPassword';
 import Invoice from './Component/File Upload/Invoice';
+import SalesAndProfit from './Component/SalesAndProfit/SalesAndProfit';
 
 function App() {
   return (
@@ -28,7 +29,8 @@ function App() {
         {/* Required Authencitation */}
         <Route element={<MainLayout />}>
           <Route path='/dashboard' element={<RequireAuth> <Dashboard /></RequireAuth>} />
-          <Route path='/uploadFile' element={<RequireAuth> <Invoice/> </RequireAuth>} />
+          <Route path='/uploadFile' element={<RequireAuth> <Invoice /> </RequireAuth>} />
+          <Route path='/sales' element={<RequireAuth><SalesAndProfit /></RequireAuth>} />
           <Route path='/Sidebar/store-settings' element={<RequireAuth requiredRole='Owner'> <Profile /> </RequireAuth>} />
           <Route path='/MyStore/Inventory' element={<RequireAuth requiredRole='Owner'><Inventory /></RequireAuth>} />
           <Route path='/MyStore/Schedule' element={<Schedule />} />

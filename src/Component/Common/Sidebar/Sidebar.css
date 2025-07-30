@@ -90,9 +90,9 @@
 
 .parent {
   display: flex;
-  flex-direction: row;
-  cursor: pointer;
+  align-items: center;
   justify-content: space-between;
+  cursor: pointer;
 }
 
 .child-menu{
@@ -102,7 +102,9 @@
 }
 
 .arrowIcon {
-  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  margin-left: 8px;
 }
 
 /* Responsive: hide sidebar and show hamburger on mobile */

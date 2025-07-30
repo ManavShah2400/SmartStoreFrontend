@@ -78,6 +78,7 @@ body {
 }
 
 .submitButton{
+    cursor: pointer;
     padding: 0% 3vw;
     height: 5vh;
     border-radius: 7px;

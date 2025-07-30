@@ -52,7 +52,7 @@ function Tasks() {
         setStoreId(savedStoreId);
     }, []);
 
-    // Whenever storeId updates, fetch inventory
+    // Whenever storeId updates, fetch task
     useEffect(() => {
         if (storeId) {
             fetchTask(storeId);
@@ -136,7 +136,7 @@ function Tasks() {
                         ))}
                     </tbody>
                 </table>
-                {showEdit && selectedItem && (
+                {selectedItem && (
                     <UpdateTaskModal
                         show={showEdit}
                         onClose={handleClose}
@@ -144,7 +144,7 @@ function Tasks() {
                         item={selectedItem}
                     />
                 )}
-                {showDelete && selectedItem && (
+                {selectedItem && (
                     <DeleteTaskModal
                         show={showDelete}
                         onClose={handleClose}
@@ -156,6 +156,7 @@ function Tasks() {
                     <AddTaskModal
                         onClose={handleClose}
                         storeId={storeId}
+                        onSuccess={() => fetchTask(storeId)}
                     />
                 )}
             </div>
