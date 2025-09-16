@@ -13,7 +13,7 @@ function StoreSelectionModal({ stores, onSelect }) {
                 <ul style={{ listStyle: 'none', padding: 0 }}>
                     {stores.map(store => (
                         <li key={store.id} style={{ marginBottom: 10 }}>
-                            <button onClick={() => onSelect(store.id)} style={{ padding: '8px 16px', cursor: 'pointer' }}>
+                            <button onClick={() => onSelect(store.id, store.name)} style={{ padding: '8px 16px', cursor: 'pointer' }}>
                                 {store.name}
                             </button>
                         </li>

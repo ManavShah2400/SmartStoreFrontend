@@ -2,7 +2,7 @@ import React from "react";
 import './AddButton.css'
 import { handleError, handleSuccess } from "../../Common/utils";
 
-const DeleteButtonModal = ({ show, onClose, onSuccess, item, storeId }) => {
+function DeleteButtonModal ({ show, onClose, onSuccess, item, storeId }) {
     if (!show) {
         return null;
     }

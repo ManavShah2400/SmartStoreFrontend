@@ -15,6 +15,8 @@ import Forgot from './Component/Forgot/Forgot';
 import Reset from './Component/Forgot/ResetPassword';
 import Invoice from './Component/File Upload/Invoice';
 import SalesAndProfit from './Component/SalesAndProfit/SalesAndProfit';
+import Customer from './Component/Customer/Customer';
+import Expense from './Component/Expense/Exprense';
 
 function App() {
   return (
@@ -35,6 +37,8 @@ function App() {
           <Route path='/MyStore/Inventory' element={<RequireAuth requiredRole='Owner'><Inventory /></RequireAuth>} />
           <Route path='/MyStore/Schedule' element={<Schedule />} />
           <Route path='/MyStore/Task' element={<Tasks />} />
+          <Route path='/customer' element={<Customer />} />
+          <Route path='/Finance/expenses' element={<Expense />} />
         </Route>
       </Routes>
       <ToastContainer

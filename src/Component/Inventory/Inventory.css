@@ -35,11 +35,6 @@
     padding-left: 30px;
 }
 
-.inventory-container {
-    padding: 20px;
-    font-family: Arial, sans-serif;
-}
-
 .inventory-table {
     width: 100%;
     border-collapse: collapse;
@@ -96,9 +91,7 @@
     color: #fff;
 }
 
-.filterButton,
-.sortButton,
-.addButton {
+.btnInv {
     max-height: 2rem;
     margin: 1rem;
     display: inline-flex;
@@ -159,9 +152,31 @@
 }
 
 .modal {
-    width: 400px;
+    /* width: 400px; */
     padding: 20px;
     background: #fff;
     border-radius: 8px;
     position: relative;
+}
+
+.legend-color {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.main ul {
+    list-style: none;
+    display: flex;
+    justify-content: space-evenly;
+    padding: 0;
+}
+
+.main li {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
 }

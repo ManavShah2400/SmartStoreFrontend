@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import './AddButton.css'
 import { handleError, handleSuccess } from "../../Common/utils";
 
-const AddProductModel = ({ show, onClose, onSuccess, storeId }) => {
+function AddProductModel ({ show, onClose, onSuccess, storeId }) {
     const [loading, setLoading] = useState(false);
     const [itemName, setItemName] = useState('');
     const [sku, setSku] = useState('');

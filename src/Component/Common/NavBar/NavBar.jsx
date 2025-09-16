@@ -1,21 +1,89 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Icons } from '../../Assest/icons';
-import './NavBar.css'
+import './NavBar.css';
+import { useNavigate } from "react-router-dom";
 
-const TopNavBar = () => {
-  const {UserNav, Search, Bell} = Icons;
+function TopNavBar({ onLogout }) {
+  const navigation = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [showLogout, setLogout] = useState(false);
+  const { UserNav, Search, Bell } = Icons;
+  const storeName = localStorage.getItem("storeName");
+  const dropdownRef = useRef(null);
+  const avatarRef = useRef(null);
+
+  const confirmLogout = () => setLogout(true);
+  const confirmCancel = () => setLogout(false);
+
+  const toggleDropdown = () => setOpen(!open);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target) &&
+        avatarRef.current &&
+        !avatarRef.current.contains(event.target)
+      ) {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleLogout = () => {
+    const confirmLogout = window.confirm("Are you sure you want to log out?");
+    if (confirmLogout) {
+      // localStorage.removeItem("token");
+      // navigate("/login");
+    }
+  };
+
+
   return (
-    <header className="top-navbar">
-      <div className="logo">🛒 Store Name</div>
+    <div className="top-navbar">
+      <div className="logo">🛒 {storeName ? storeName : "Store Name"}</div>
       <div className="nav-icons">
-      <div className='search'>
-        <Search className='search-icon' />
-        <input type='text' placeholder='search' className='search-text'/>
-      </div>
+        <div className='search'>
+          {/* <Search className='search-icon' /> */}
+          <input type='text' placeholder='search' className='search-text' />
+        </div>
         <Bell className="icon" />
-        <UserNav className="icon" />
+        <button className='login_avatar' type='button' onClick={toggleDropdown} ref={avatarRef}>
+          <UserNav className="NavIcon" />
+        </button>
       </div>
-    </header>
+      {open && (
+        <div className="dropdown" ref={dropdownRef}>
+          <button className="dropdown-item">User Profile</button>
+          <button className="dropdown-item" onClick={() => navigation('/Sidebar/store-settings')}> Store Settings</button>
+          <button className="dropdown-item logout" type='button' onClick={confirmLogout}>Logout</button>
+        </div>
+      )}
+      {showLogout && (
+        <div className="modal-overlay">
+          <div className="modal">
+            <h3 style={{color:'black', margin:'0'}}>Confirm Logout</h3>
+            <p style={{color:'black', margin:'0'}}>Are you sure you want to log out?</p>
+            <div className="modal-actions">
+              <button onClick={confirmCancel} className="btn edit">Cancel</button>
+              <button
+                onClick={() => {
+                  localStorage.removeItem("token");
+                  localStorage.clear();
+                  navigation("/");
+                }}
+                className="btn delete"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 

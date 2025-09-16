@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Icons } from "../Assest/icons";
 import { handleError, handleSuccess } from "../Common/utils";
+import './uploadFile.css';
+import UploadFileModal from "./uploadFileModal";
 
 const { Upload } = Icons;
 function Invoice() {
@@ -196,7 +198,13 @@ function Invoice() {
                     </div>
                 </div>
             )}
-            {showBox && (
+            <UploadFileModal 
+            show={showBox}
+            onClose={handleClose}
+            storeId={storeId}
+            setInvoiceItems={setInvoiceItems}
+            />
+            {/* {showBox && (
                 <div className="modal-overlay">
                     <div className="modal">
                         <button onClick={handleClose} type="button" className="close-btn">X</button>
@@ -234,15 +242,15 @@ function Invoice() {
                         </form>
                     </div>
                 </div>
-            )}
+            )} */}
             <div className="main">
                 <div className="actionBar">
                     <h1>Upload Invoice</h1>
                     <div>
-                        <button type="button" className="addButton" onClick={toogleBox}>
+                        <button type="button" className="btnUpl" onClick={toogleBox}>
                             Upload <Upload className="iconAction" />
                         </button>
-                        <button type="button" className="addButton">Export</button>
+                        <button type="button" className="btnUpl">Export</button>
                     </div>
                 </div>
 

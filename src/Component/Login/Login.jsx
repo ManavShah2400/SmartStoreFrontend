@@ -47,9 +47,13 @@ function Login() {
                     setStores(storeIds);
                     setShowStoreModal(true);
                 } else {
+
                     // Single or no store: proceed directly
                     const storeId = storeIds.length === 1 ? storeIds[0].id : null;
+                    const storeName = storeIds.length === 1 ? storeIds[0].name : null;
                     localStorage.setItem('storeId', storeId);
+                    console.log("Store Name: ",storeIds[0].name);
+                    localStorage.setItem('storeName', storeName);
                     // Navigate to dashboard immediately
                     navigate('/dashboard');
                 }
@@ -69,7 +73,8 @@ function Login() {
         }
     };
 
-    const handleStoreSelect = (storeId) => {
+    const handleStoreSelect = (storeId ,storeName) => {
+        localStorage.setItem('storeName', storeName);
         localStorage.setItem('storeId', storeId);
         setShowStoreModal(false);
         navigate('/dashboard');
@@ -118,7 +123,7 @@ function Login() {
                         onClick={() => navigate('/signUp')}
                     />
                 </div>
-                <div style={{marginTop: '1rem'}}>
+                <div style={{ marginTop: '1rem' }}>
                     <TextButton className="signUptext"
                         label="Forgot password?"
                         onClick={() => navigate('/forgot')}

@@ -86,7 +86,9 @@ const Sidebar = () => {
           <NavLink to="/UserProfile" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
             <User className="icon" /> Account/Profile
           </NavLink>
-
+          <NavLink to="/customer" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+            <User className="icon" /> Customer
+          </NavLink>
         </nav>
       </div>
 

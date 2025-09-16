@@ -1,8 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import "../Task/Tasks.css";
 import AddTaskModal from "./AddTaskModal";
 import DeleteTaskModal from "./DeleteTaskModal";
 import UpdateTaskModal from "./UpdateTaskModal";
+import { Icons } from "../Assest/icons";
+import FilterTaskModal from "./FilterTaskModal";
+import { handleError, handleSuccess } from "../Common/utils";
 
 function Tasks() {
     const [loading, setLoading] = useState(false);
@@ -13,13 +16,16 @@ function Tasks() {
     const [showEdit, setShowEdit] = useState(false);
     const [showDelete, setShowDelete] = useState(false);
     const userId = localStorage.getItem('UserId');
+    const [search, setSearch] = useState('');
+    const [showFilter, setShowFilter] = useState(false);
+    const [token, setToken] = useState('');
+    const { Search, Filter, Add } = Icons;
 
-    const fetchTask = async (storeIdParam) => {
+    const fetchTask = useCallback(async (storeIdParam) => {
         setLoading(true);
-        const token = localStorage.getItem('token');
+
         if (!storeIdParam) return null;
         try {
-            setLoading(true);
             const response = await fetch(`http://localhost:8080/task/storeId/${storeIdParam}`, {
                 method: 'GET',
                 headers: {
@@ -44,20 +50,84 @@ function Tasks() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [token]);
+
+    const fetchTaskSearch = async (storeId, search) => {
+        setLoading(true);
+        try {
+            const response = await fetch(`http://localhost:8080/task/${storeId}/search?query=${search}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            const result = await response.json();
+            const { message, success } = result;
+            if (success) {
+                handleSuccess(message);
+                setTask(result.data);
+            } else {
+                handleError(message)
+                console.error("Error fetching task:", result.message);
+                setTask([]);
+            }
+        } catch (err) {
+            console.log("Error: ", err.message);
+            handleError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    const fetchTaskFilter = async (storeId, filters) => {
+        setLoading(true);
+        if (!storeId || !filters) return null;
+        const params = new URLSearchParams();
+        if (filters.title) params.append("title", filters.title);
+        if (filters.description) params.append("description", filters.description);
+        if (filters.status) params.append("status", filters.status);
+        try {
+            const response = await fetch(`http://localhost:8080/task/${storeId}/filter?${params.toString()}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            const result = await response.json();
+            const { message, success } = result;
+            if (success) {
+                handleSuccess(message);
+                setTask(result.data);
+                console.log("Inventory fetched:", result.data);
+            } else {
+                console.error("Error fetching inventory:", result.message);
+                setTask([]);
+            }
+        } catch (err) {
+            console.log("Error: ", err.message);
+            handleError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    }
 
     // On component load, set storeId from localStorage
     useEffect(() => {
         const savedStoreId = localStorage.getItem('storeId');
+        const token = localStorage.getItem('token');
         setStoreId(savedStoreId);
+        setToken(token);
     }, []);
 
     // Whenever storeId updates, fetch task
     useEffect(() => {
-        if (storeId) {
+        if (storeId || token) {
             fetchTask(storeId);
         }
-    }, [storeId]);
+    }, [storeId, token, fetchTask]);
 
     const getStatusClass = (status) => {
         if (status === "Pending") return "status pending";
@@ -65,7 +135,7 @@ function Tasks() {
         if (status === "Completed") return "status completed";
         return "status";
     };
-
+    const handleFilter = () => setShowFilter(true);
     const handleEdit = (item) => {
         setSelectedItem(item);
         setShowEdit(true);
@@ -78,20 +148,52 @@ function Tasks() {
         setShowAddModal(false);
         setShowEdit(false);
         setShowDelete(false);
+        setShowFilter(false);
         setSelectedItem(null);
     };
+    const handleKeyDown = (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            fetchTaskSearch(storeId, search);
+        }
+    }
+
     return (
         <div className="mainTask">
+            {/* Header */}
             <div className="task__header">
                 <h2 className="task__title">Task & To-do List</h2>
-                <button onClick={() => setShowAddModal(true)} className="schedule__add-btn">
-                    + Add
+                <div className='searchInv'>
+                    {/* Search */}
+                    <Search className='searchInv-icon' />
+                    <input
+                        type='text'
+                        placeholder='Search Task'
+                        className='searchInv-text'
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                    />
+                </div>
+                {/* Filter */}
+                <button type="button" className="btnInv" onClick={handleFilter}>
+                    Filter <Filter className="iconAction" />
+                </button>
+                <FilterTaskModal
+                    show={showFilter}
+                    onClose={handleClose}
+                    storeId={storeId}
+                    onSuccess={(filters) => fetchTaskFilter(storeId, filters)} />
+                {/* Add */}
+                <button onClick={() => setShowAddModal(true)} className="btnInv">
+                    Add <Add className="iconAction" />
                 </button>
             </div>
             <div className="main-task">
                 <ul>
                     <li>
-                        <span className="legend-color" style={{ background: '#F5F5DC' }}></span> Personal Task or Assigned to You
+                        <span className="legend-color" style={{ background: '#F5F5DC' }}></span>
+                        Personal Task or Assigned to You
                     </li>
                     <li>
                         <span className="legend-color"></span> Other Tasks
