@@ -1,14 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Icons } from "../Assest/icons";
-import { handleError } from "../Common/utils";
+import { handleError, baseUrl } from "../Common/utils";
 
 const InvoiceInformation = ({ storeId, token }) => {
     const [invoiceType, setInvoiceType] = useState([]);
     const { Edit, Delete } = Icons;
 
-    const fetchInvoiceType = async (storeId) => {
+    const fetchInvoiceType = useCallback(async (storeId) => {
         try {
-            const response = await fetch(`http://localhost:8080/invoiceType/store/${storeId}`, {
+            const response = await fetch(`${baseUrl}/invoiceType/get/${storeId}`, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
@@ -24,11 +24,11 @@ const InvoiceInformation = ({ storeId, token }) => {
         } catch (err) {
             handleError(`Something went wrong: ${err}`);
         }
-    }
+    }, [token])
     useEffect(() => {
         console.log("Fetching staff list...");
         if (storeId) fetchInvoiceType(storeId);
-    }, [storeId]);
+    }, [storeId, fetchInvoiceType]);
 
     return (
         <div>

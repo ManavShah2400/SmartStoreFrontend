@@ -3,14 +3,15 @@ import { Icons } from '../../Assest/icons';
 import './NavBar.css';
 import { useNavigate } from "react-router-dom";
 
-function TopNavBar({ onLogout }) {
+function TopNavBar({ toggleSidebar }) {
   const navigation = useNavigate();
   const [open, setOpen] = useState(false);
   const [showLogout, setLogout] = useState(false);
-  const { UserNav, Search, Bell } = Icons;
+  const { UserNav, Bell } = Icons;
   const storeName = localStorage.getItem("storeName");
   const dropdownRef = useRef(null);
   const avatarRef = useRef(null);
+  const [isOpen, setIsOpen] = useState(true);
 
   const confirmLogout = () => setLogout(true);
   const confirmCancel = () => setLogout(false);
@@ -33,18 +34,14 @@ function TopNavBar({ onLogout }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleLogout = () => {
-    const confirmLogout = window.confirm("Are you sure you want to log out?");
-    if (confirmLogout) {
-      // localStorage.removeItem("token");
-      // navigate("/login");
-    }
-  };
-
-
   return (
     <div className="top-navbar">
-      <div className="logo">🛒 {storeName ? storeName : "Store Name"}</div>
+      {/* <div> */}
+        {/* <button className="toggle-btn" onClick={toggleSidebar}>
+          ☰
+        </button> */}
+        <div className="logo" onClick={toggleSidebar}>🛒 {storeName ? storeName : "Store Name"}</div>
+      {/* </div> */}
       <div className="nav-icons">
         <div className='search'>
           {/* <Search className='search-icon' /> */}
@@ -65,15 +62,15 @@ function TopNavBar({ onLogout }) {
       {showLogout && (
         <div className="modal-overlay">
           <div className="modal">
-            <h3 style={{color:'black', margin:'0'}}>Confirm Logout</h3>
-            <p style={{color:'black', margin:'0'}}>Are you sure you want to log out?</p>
+            <h3 style={{ color: 'black', margin: '0' }}>Confirm Logout</h3>
+            <p style={{ color: 'black', margin: '0' }}>Are you sure you want to log out?</p>
             <div className="modal-actions">
               <button onClick={confirmCancel} className="btn edit">Cancel</button>
               <button
                 onClick={() => {
                   localStorage.removeItem("token");
                   localStorage.clear();
-                  navigation("/");
+                  navigation("/login");
                 }}
                 className="btn delete"
               >

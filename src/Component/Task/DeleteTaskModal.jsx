@@ -1,10 +1,7 @@
-import React, { useState } from "react";
-import { handleError, handleSuccess } from "../Common/utils";
+import React from "react";
+import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 
-function DeleteTaskModal({ show, onClose, onSuccess, item }) {
-    if (!show) {
-        return null;
-    }
+function DeleteTaskModal({ path, onClose, onSuccess, item }) {
 
     const handleDeleteTask = async (event) => {
         event.preventDefault();
@@ -14,7 +11,12 @@ function DeleteTaskModal({ show, onClose, onSuccess, item }) {
         }
         try {
             const token = localStorage.getItem('token');
-            const url = `http://localhost:8080/task/taskId/${item._id}`;
+            const url = path === "Schedule" ? `${baseUrl}/schedule/delete/${item._id}`
+                : path === "Inventory" ? `${baseUrl}/inventory/delete/${item._id}`
+                    : path === "Invoice" ? `${baseUrl}/invoice/delete/${item._id}`
+                        : path === "Operating" ? `${baseUrl}/operatingCost/delete/${item._id}`
+                            : path === "Sales" ? `${baseUrl}/salesAndProfile/delete/${item._id}`
+                                : `${baseUrl}/task/taskId/${item._id}`;
 
             const response = await fetch(url, {
                 method: "DELETE",
@@ -39,15 +41,14 @@ function DeleteTaskModal({ show, onClose, onSuccess, item }) {
     }
 
     return (
-        <div className="modal-overlay">
-            <div className="modal">
-                <h2>Delete Product</h2>
-                <div>
-                    Are you sure you want to delete?
-                    <div className="Delete-btns">
-                        <button className="btn delete detbtns" onClick={handleDeleteTask}>Yes</button>
-                        <button className="btn edit detbtns" onClick={onClose}>No</button>
-                    </div>
+        <div>
+            <h2>Delete</h2>
+            <div>
+                Are you sure you want to delete?
+                <div className="Delete-btns">
+                    <button className="btn edit detbtns" onClick={onClose}>Cancel</button>
+                    <button className="btn delete detbtns" style={{ backgroundColor: '#DC2626' }} onClick={handleDeleteTask}>
+                        Delete</button>
                 </div>
             </div>
         </div>

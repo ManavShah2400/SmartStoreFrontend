@@ -3,7 +3,7 @@ import TextButton from "../Common/TextButton";
 import { Images } from "../Assest/images";
 import "../Login/Login.css";
 import { useNavigate } from "react-router-dom";
-import { handleError, handleSuccess } from "../Common/utils";
+import PasswordField, { handleError, handleSuccess, baseUrl } from "../Common/utils";
 import StoreSelectionModal from './storeSelectionModal.jsx'
 
 function Login() {
@@ -24,7 +24,7 @@ function Login() {
         try {
             //Change it in last with actual email.
             //const url = "https://smartstorebackend-7y5w.onrender.com/auth/login";
-            const url = "http://localhost:8080/auth/login";
+            const url = `${baseUrl}/auth/login`;
             const response = await fetch(url, {
                 method: "POST",
                 headers: {
@@ -40,7 +40,7 @@ function Login() {
                 localStorage.setItem('token', jwtToken);
                 localStorage.setItem('email', email);
                 localStorage.setItem('role', role);
-                console.log(userId);
+                console.log('user id', userId);
                 localStorage.setItem('UserId', userId);
                 if (storeIds && storeIds.length > 1) {
                     // Multiple stores: show modal for selection
@@ -52,7 +52,7 @@ function Login() {
                     const storeId = storeIds.length === 1 ? storeIds[0].id : null;
                     const storeName = storeIds.length === 1 ? storeIds[0].name : null;
                     localStorage.setItem('storeId', storeId);
-                    console.log("Store Name: ",storeIds[0].name);
+                    console.log("Store Name: ", storeIds[0].name);
                     localStorage.setItem('storeName', storeName);
                     // Navigate to dashboard immediately
                     navigate('/dashboard');
@@ -73,7 +73,7 @@ function Login() {
         }
     };
 
-    const handleStoreSelect = (storeId ,storeName) => {
+    const handleStoreSelect = (storeId, storeName) => {
         localStorage.setItem('storeName', storeName);
         localStorage.setItem('storeId', storeId);
         setShowStoreModal(false);
@@ -94,14 +94,10 @@ function Login() {
                             onChange={(e) => setEmail(e.target.value)}
                             required
                         />
-                        <input
-                            className="inputField"
-                            type="password"
-                            placeholder="Password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                        />
+                        <PasswordField
+                            password={password}
+                            placeholder={"Enter Password"}
+                            onChange={(e) => setPassword(e.target.value)} />
                     </div>
                     <button type="submit"
                         disabled={loading}

@@ -27,22 +27,22 @@ body {
     text-align: center;
 }
 
-.input {
+/* .input {
     display: flex;
     flex-direction: column;
     margin: 5% auto;
-}
+} */
 
-.inputField {
+/* .inputField {
     height: 4vh;
-    margin: 2% 20%;
+    margin: 2% 0%;
     padding-left: 2%;
     border-radius: 7px;
     border: none;
     background: lightgray;
     outline: none;
 
-}
+} */
 
 .signUptext {
     font-size: 15px;

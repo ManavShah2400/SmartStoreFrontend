@@ -1,120 +1,35 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Icons } from "../Assest/icons";
-import { handleError, handleSuccess } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 import './uploadFile.css';
 import UploadFileModal from "./uploadFileModal";
+import Modal from "react-modal";
 
 const { Upload } = Icons;
 function Invoice() {
     const [loading, setLoading] = useState(false);
     const [showBox, setShowBox] = useState(false);
-    const [showNewType, setShowNewType] = useState(false);
-    const toogleBox = () => setShowBox(true);
-    const handleNewType = () => {
-        setShowBox(false);
-        setShowNewType(true);
-    }
-    const [selectedFile, setSelectedFile] = useState(null);
-    const [newInvoice, setNewInvoice] = useState('');
-    const [invoiceItems, setInvoiceItems] = useState([]);
-    const [types, setTypes] = useState([]);
-    const [storeId, setStoreId] = useState(null);
-    const [userId, setUserId] = useState(null);
-    const [markup, setMarkup] = useState(20);
 
-    const handleCloseNew = () => {
-        setShowBox(true);
-        setShowNewType(false);
-    }
+    const toogleBox = () => setShowBox(true);
+    const [selectedFile, setSelectedFile] = useState(null);
+    const [invoiceItems, setInvoiceItems] = useState([]);
+    const [storeId, setStoreId] = useState(null);
+    const [token, setToken] = useState(null);
+    const [markup, setMarkup] = useState(20);
+    const [form, setForm] = useState({
+        matchedItems: []
+    });
+
     const handleClose = () => {
         setShowBox(false);
-    };
-    const handleFileChange = (event) => {
-        setSelectedFile(event.target.files[0]);
     };
 
     useEffect(() => {
         const savedStoreId = localStorage.getItem('storeId');
-        const savedUserId = localStorage.getItem('UserId');
+        const savedToken = localStorage.getItem('token');
+        setToken(savedToken);
         setStoreId(savedStoreId);
-        setUserId(savedUserId);
     }, []);
-
-    useEffect(() => {
-        if (storeId) {
-            fetchType(storeId);
-        }
-    }, [storeId]);
-
-    const fetchType = async (storeIdParam) => {
-        const token = localStorage.getItem('token');
-        if (!storeIdParam) return null;
-        try {
-            setLoading(true);
-            const response = await fetch(`http://localhost:8080/invoiceType/store/${storeIdParam}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-
-            const result = await response.json();
-            if (result.success) {
-                setTypes(result.data);
-            } else {
-                setTypes([]); // ← important fallback
-            }
-        } catch (error) {
-            console.error('Error fetching staff:', error);
-            setTypes([]); // ← important fallback on network failure too
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleUploadNewType = async (e) => {
-        e.preventDefault();
-        setLoading(true);
-        if (!newInvoice) {
-            handleError("Please enter invoice type");
-            setLoading(false);
-            return;
-        }
-        try {
-            const token = localStorage.getItem('token');
-            const url = `http://localhost:8080/invoiceType/invoice-type`;
-            const response = await fetch(url, {
-                method: "POST",
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    storeId: storeId,
-                    name: newInvoice,
-                    createdBy: userId
-
-                })
-            });
-            const result = await response.json();
-            const { message, success } = result;
-            setLoading(false);
-            setNewInvoice('');
-            setShowNewType(false);
-            setShowBox(true);
-            if (success) {
-                handleSuccess(message);
-            } else {
-                handleError(message);
-            }
-        } catch (err) {
-            handleError(err);
-            console.log("Error: ", err);
-        } finally {
-            setLoading(false);
-        }
-    }
 
     const handleUpload = async (e) => {
         e.preventDefault();
@@ -127,7 +42,7 @@ function Invoice() {
         const formData = new FormData();
         formData.append("file", selectedFile);
         try {
-            const response = await fetch("http://localhost:8080/invoice/upload", {
+            const response = await fetch("${baseUrl}/invoice/upload", {
                 method: "POST",
                 body: formData,
             });
@@ -149,157 +64,223 @@ function Invoice() {
         }
     };
 
-    const handleSaveToDB = async () => {
-        try {
-            const response = await fetch("http://localhost:5000/save-invoice", {
+    const matchItems = useCallback(async (invoiceItems) => {
+        setLoading(true);
+        console.log('trying to match items');
+        if (!invoiceItems) {
+            handleError("Invoice items are not visible. Referesh the page or try again");
+            setLoading(false);
+        } try {
+            const url = `${baseUrl}/invoice/match-item`;
+            console.log('new Items', invoiceItems);
+            const response = await fetch(url, {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json",
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify({
-                    items: invoiceItems,
-                    markup: markup
-                }),
+                    storeId: storeId,
+                    invoiceItems: invoiceItems,
+                })
             });
-
             const result = await response.json();
-            alert(result.message);
-            // optionally clear data after save
-            setInvoiceItems([]);
-        } catch (error) {
-            handleError("Failed to save invoice.");
-            console.error(error);
+            // console.log('result:', result);
+            const { message, success, error, data } = result;
+            if (success) {
+                handleSuccess(message);
+                console.log('data', data);
+                // setfuzzyItems(data.fuzzyOptions);
+                const matchedItems = data.map(entry => {
+                    const unitPrice = parseFloat(entry['Unit Price'].replace("$", "") || 0);
+                    const markup = entry.defaultMarkup || 25;
+
+                    const suggestedPrice = (unitPrice * (1 + markup / 100)).toFixed(2);
+
+                    return {
+                        vendorItemId: entry["Vendor Item Id"],
+                        vendorItemName: entry["Item Name"],
+                        markup: markup,
+                        posUnitPrice: unitPrice,
+                        threshold: entry.matchedItem?.threshold || 0,
+                        suggestedPrice: suggestedPrice,
+                        matchType: entry.matchType || "",
+                        posItemId: entry.matchedItem?._id || "",
+                        posItemName: entry.matchedItem?.pos_item_name || "",
+                        posSize: entry.matchedItem?.package_size || "",
+                        unit_price: entry.matchedItem?.unit_price || "",
+                        fuzzyOptions: entry.fuzzyOptions || [],
+                        pluCode: entry.matchedItem?.plu_code || '',
+                    };
+                });
+
+                setForm(prev => ({
+                    ...prev,
+                    matchedItems: [...matchedItems],
+                }));
+                // console.log(form);
+            } else {
+                handleError(error);
+            }
+        } catch (err) {
+            handleError(err);
+            console.log('Error:', err)
+        } finally {
+            setLoading(false);
         }
-    };
+    }, []);
 
     return (
         <>
             {/* Upload Modal */}
-            {showNewType && (
-                <div className="modal-overlay">
-                    <div className="modal">
-                        <button onClick={handleCloseNew} type="button" className="close-btn">X</button>
-                        <h2>Add New Invoice Type</h2>
-                        <form onSubmit={handleUploadNewType}>
-                            <div className="form-group">
-                                <input type="text" placeholder="Invoice Type" value={newInvoice}
-                                    onChange={(e) => setNewInvoice(e.target.value)} />
-                            </div>
-                            <button type="Submit" className="AddItemBtn">
-                                {loading ? (
-                                    <span>
-                                        <span className="loader mr-2 inline-block"></span> Loading...
-                                    </span>
-                                ) : (
-                                    "Add New Type"
-                                )}
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            )}
-            <UploadFileModal 
-            show={showBox}
-            onClose={handleClose}
-            storeId={storeId}
-            setInvoiceItems={setInvoiceItems}
-            />
-            {/* {showBox && (
-                <div className="modal-overlay">
-                    <div className="modal">
-                        <button onClick={handleClose} type="button" className="close-btn">X</button>
-                        <h2>Upload New Invoice</h2>
-                        <form onSubmit={handleUpload}>
-                            <div className="form-group">
-                                <div>
-                                    <select>
-                                        <option value="Select Invoice Type">Select Invoice type</option>
-                                        {(types || []).map((type) => (
-                                            <option key={type._id} value={type._id}>
-                                                {type.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <button type="button" className="AddItemBtn" onClick={handleNewType}>Add new type</button>
-                                </div>
-                                <input type="file" onChange={handleFileChange} className="mb-4" />
-                                {selectedFile && (
-                                    <div className="mb-2">
-                                        <p><strong>Selected File:</strong> {selectedFile.name}</p>
-                                        <p><strong>Size:</strong> {(selectedFile.size / 1024).toFixed(2)} KB</p>
-                                    </div>
-                                )}
-                            </div>
-                            <button type="Submit" className="AddItemBtn">
-                                {loading ? (
-                                    <span>
-                                        <span className="loader mr-2 inline-block"></span> Loading...
-                                    </span>
-                                ) : (
-                                    "Upload"
-                                )}
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            )} */}
+            <Modal
+                isOpen={showBox}
+                onRequestClose={handleClose}
+                ariaHideApp={false}
+                id="expense-modal"
+                className="demo">
+                <UploadFileModal
+                    path='priceCheck'
+                    onClose={handleClose}
+                    storeId={storeId}
+                    onSuccess={matchItems}
+                // setInvoiceItems={setInvoiceItems}
+                />
+            </Modal>
             <div className="main">
                 <div className="actionBar">
-                    <h1>Upload Invoice</h1>
+                    <h1>Check Invoice Price</h1>
                     <div>
                         <button type="button" className="btnUpl" onClick={toogleBox}>
-                            Upload <Upload className="iconAction" />
+                            Upload Invoice  <Upload className="iconAction" />
                         </button>
-                        <button type="button" className="btnUpl">Export</button>
                     </div>
                 </div>
 
-                {invoiceItems.length > 0 && (
-                    <div className="invoice-table-container">
-                        <h2>Extracted Invoice Data</h2>
-                        <div style={{ margin: '10px 0' }}>
-                            <label>Markup %: </label>
-                            <input
-                                type="number"
-                                value={markup}
-                                onChange={(e) => setMarkup(parseFloat(e.target.value))}
-                                style={{ width: '60px', marginLeft: '5px' }}
-                            />
-                        </div>
-                        <table className="inventory-table">
-                            <thead>
-                                <tr>
-                                    {invoiceItems.length > 0 &&
-                                        Object.keys(invoiceItems[0]).map((key, index) => (
-                                            <th key={index}>{key}</th>
-                                        ))}
-                                    <th>Suggested Price (+{markup}%)</th>
+                {/* <table className="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Approve</th>
+                            <th style={{ minWidth: '100px' }}>Vendor Item Id</th>
+                            <th style={{ minWidth: '200px' }}>Matched Item</th>
+                            <th style={{ minWidth: '200px' }}>Item Name</th>
+                            <th style={{ minWidth: '50px' }}>Size</th>
+                            <th>Quantity</th>
+                            <th>Threshold</th>
+                            <th>Invoice Price ($)</th>
+                            <th>Markup</th>
+                            <th>Suggested Price ($)</th>
+                            <th style={{ minWidth: '50px' }}>POS Price ($)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {invoiceItems.map((item) => {
+                            // const unitPrice = parseFloat(item['Unit Price'].replace("$", "") || 0);
+                            const match = form.matchedItems.find(m => m.vendorItemId === item['Vendor Item Id']);
+                            // const Markup = match ? match.markup : defaultMarkup;
+                            // const SuggestedPrice = `$${(unitPrice * (1 + (item.Markup || 0) / 100)).toFixed(2)}`;
+                            return (
+                                <tr key={item._id}>
+                                    <td key={`${item._id}-approve`}>
+                                        <input type="checkbox"
+                                            style={{ width: '90%' }}
+                                            checked={approvedItems[item._id] || false}
+                                            onChange={() => toggleApproval(item._id)} />
+                                    </td>
+                                    <td key={`${item._id}-vendorItemId`}>
+                                        <input type="text"
+                                            value={match?.vendorItemId}
+                                            onChange={(e) =>
+                                                handleFieldChange(item["Vendor Item Id"], 'Vendor Item Id', e.target.value)} />
+                                    </td>
+                                    <td key={`${item._id}-matchedItem`}>
+                                        {(match?.matchType === 'None'
+                                            ? <input text='text'
+                                                style={{ textAlign: 'center' }}
+                                                value={match?.posItemName || '-'}
+                                                onChange={(e) =>
+                                                    handleFieldChange(item["Vendor Item Id"], 'posItemId', e.target.value)}
+                                            />
+                                            : <select
+                                                className="inputFieldProfile"
+                                                value={match?.posItemId || ""}
+                                                onChange={(e) =>
+                                                    handleFieldChange(item["Vendor Item Id"], 'posItemId', e.target.value)}
+                                            >
+                                                {(match?.matchType !== 'Fuzzy'
+                                                    ? <option value={match?.posItemId}>
+                                                        {match?.posItemName}</option>
+                                                    : <option value="">Select Item</option>
+                                                )}
+                                                {(match?.fuzzyOptions || []).map((matchItem) => (
+                                                    <option key={matchItem.itemId}
+                                                        value={matchItem.itemId}>
+                                                        {matchItem.name} — {matchItem.size}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        )}
+                                    </td>
+                                    <td key={`${item._id}-itemName`}>
+                                        <input type="text"
+                                            value={match?.vendorItemName}
+                                            onChange={(e) =>
+                                                handleFieldChange(item["Vendor Item Id"], 'itemName', e.target.value)
+                                            } />
+                                    </td>
+                                    <td key={`${item._id}-size`}>
+                                        <input type="text"
+                                            value={match?.posSize}
+                                            onChange={(e) =>
+                                                handleFieldChange(item["Vendor Item Id"], 'posSize', e.target.value)
+                                            } />
+                                    </td>
+                                    <td key={`${item._id}-quantity`}>
+                                        <input type="number"
+                                            value={match?.Quantity}
+                                            onChange={(e) =>
+                                                handleFieldChange(item["Vendor Item Id"], 'quantity', e.target.value)
+                                            } />
+                                    </td>
+                                    <td key={`${item._id}-threshold`}>
+                                        <input type="number"
+                                            value={match?.threshold}
+                                            onChange={(e) =>
+                                                handleFieldChange(item["Vendor Item Id"], 'threshold', e.target.value)}
+                                        />
+                                    </td>
+                                    <td key={`${item._id}-invoicePrice`}>
+                                        {match?.posUnitPrice || '-'}
+                                    </td>
+                                    <td key={`${item._id}-markup`}>
+                                        <input
+                                            type="number"
+                                            className="text-center"
+                                            value={match?.markup}
+                                            onChange={(e) =>
+                                                handleFieldChange(item["Vendor Item Id"], "markup", Number(e.target.value))
+                                            }
+                                        />
+                                    </td>
+                                    <td key={`${item._id}-suggestedPrice`}>
+                                        <input
+                                            type="number"
+                                            prefix="$"
+                                            className="text-center"
+                                            value={match?.suggestedPrice}
+                                            onChange={(e) =>
+                                                handleFieldChange(item["Vendor Item Id"], "suggestedPrice", Number(e.target.value))
+                                            }
+                                        />
+                                    </td>
+                                    <td key={`${item._id}-unitPrice`}>
+                                        {match?.unit_price || '-'}
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                {invoiceItems.map((item) => {
-                                    const unitPrice = parseFloat(item.unit_price.replace('$', ''));
-                                    const suggestedPrice = (unitPrice * (1 + markup / 100)).toFixed(2);
-                                    return (
-                                        <tr key={item._id}>
-                                            {Object.values(item).map((value, colIdx) => (
-                                                <td key={colIdx}>{value}</td>
-                                            ))}
-                                            <td>${suggestedPrice}</td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
-                        <button
-                            className="addButton"
-                            style={{ marginTop: '10px' }}
-                            onClick={handleSaveToDB}
-                        >
-                            Save Invoice to DB
-                        </button>
-                    </div>
-                )}
+                            );
+                        })}
+                    </tbody>
+                </table> */}
             </div>
         </>
     )

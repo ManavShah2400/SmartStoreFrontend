@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Modal from "react-modal";
-import { handleError, handleSuccess } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 
 function UpdateTaskModal({ show, onClose, onSuccess, item }) {
     const [loading, setLoading] = useState(false);
@@ -28,7 +28,7 @@ function UpdateTaskModal({ show, onClose, onSuccess, item }) {
         }
         try {
             const token = localStorage.getItem('token');
-            const url = `http://localhost:8080/task/taskId/${item._id}`;
+            const url = `${baseUrl}/task/taskId/${item._id}`;
 
             const response = await fetch(url, {
                 method: "PUT",

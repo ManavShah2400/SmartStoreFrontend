@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import Modal from "react-modal";
-import { handleError, handleSuccess } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 
-function AddTaskModal({ onClose, storeId, onSuccess }) {
+function AddTaskModal({ onClose, storeId, onSuccess, item }) {
     const [loading, setLoading] = useState(false);
     const [staffOptions, setStaffOptions] = useState([]);
     const [selectedStaffId, setSelectedStaffId] = useState('');
@@ -10,17 +10,44 @@ function AddTaskModal({ onClose, storeId, onSuccess }) {
     const [form, setForm] = useState({
         title: "",
         description: "",
-        assignedTo: "",
         status: "",
         notes: "",
+        dueDate: ""
     });
-    const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
+
+    const isEdit = !!item;
+    useEffect(() => {
+        if (item) {
+            setForm({
+                title: item.title || '',
+                description: item.description || '',
+                // assignedTo: item.assignedTo._id || '',
+                status: item.status || '',
+                notes: item.note || '',
+                dueDate: item.dueDate || ''
+            });
+            setSelectedStaffId(item.assignedTo._id || '');
+        } else {
+            setForm({
+                title: "",
+                description: "",
+                status: "",
+                notes: "",
+                dueDate: ""
+            });
+            setSelectedStaffId('');
+        }
+    }, [item]);
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setForm({ ...form, [name]: value });
+    };
 
     const fetchStaffForStore = async (storeId) => {
         console.log(userId);
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`http://localhost:8080/staff/${storeId}`, {
+            const response = await fetch(`${baseUrl}/staff/${storeId}`, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
@@ -53,10 +80,11 @@ function AddTaskModal({ onClose, storeId, onSuccess }) {
         } try {
             console.log(userId);
             const token = localStorage.getItem('token');
-            const url = `http://localhost:8080/task/create-task`;
-
+            const url = isEdit ? `${baseUrl}/task/taskId/${item._id}`
+                : `${baseUrl}/task/create-task`;
+            console.log("DueDate", form.dueDate)
             const response = await fetch(url, {
-                method: "POST",
+                method: isEdit ? "PUT" : "POST",
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
@@ -67,6 +95,7 @@ function AddTaskModal({ onClose, storeId, onSuccess }) {
                     description: form.description,
                     assignedTo: selectedStaffId === "Me" ? userId : selectedStaffId,
                     assignedBy: userId,
+                    dueDate: form.dueDate,
                     status: 'Pending',
                     note: form.notes,
                     isPersonal: selectedStaffId === "Me" ? true : false
@@ -78,7 +107,13 @@ function AddTaskModal({ onClose, storeId, onSuccess }) {
                 handleSuccess(message);
                 if (onSuccess) await onSuccess();
                 setSelectedStaffId('');
-                setForm('');
+                setForm({
+                    title: "",
+                    description: "",
+                    status: "",
+                    notes: "",
+                    dueDate: ""
+                });
                 onClose();
             } else {
                 handleError(message);
@@ -93,30 +128,55 @@ function AddTaskModal({ onClose, storeId, onSuccess }) {
     };
 
     return (
-        <Modal isOpen={true} onRequestClose={onClose} ariaHideApp={false} className='demo'>
-            <h3 >Add New Task</h3>
+        <div>
+            <h3>{isEdit ? 'Edit Task' : 'Add New Task'}</h3>
             <form onSubmit={handleSubmit}>
-                <input name="title" placeholder="Title" onChange={handleChange} required />
-                <input name="description" placeholder="Description" onChange={handleChange} required />
-                <select
-                    placeholder="Assigned To"
-                    className="inputFieldProfile"
-                    value={selectedStaffId}
-                    onChange={(e) => setSelectedStaffId(e.target.value)}
-                >
-                    <option value="">Select Staff</option>
-                    <option value="Me">Personal</option>
-                    {(staffOptions || []).map((staff) => (
-                        <option key={staff._id} value={staff._id}>
-                            {staff.name} — {staff.role}
-                        </option>
-                    ))}
-                </select>
-                <input name="notes" placeholder="Notes" onChange={handleChange} />
-                <button type="submit">Add Task</button>
+                <div className="invoice-modal">
+                    <div className="modalField">
+                        <label>Title</label>
+                        <input name="title" placeholder="Title" value={form.title} onChange={handleChange} required />
+                    </div>
+                    <div className="modalField">
+                        <label>Description</label>
+                        <input name="description"
+                            placeholder="Description"
+                            value={form.description}
+                            onChange={handleChange} required />
+                    </div>
+                    <div className="modalField">
+                        <label>Assigned To</label>
+                        <select
+                            placeholder="Assigned To"
+                            className="inputFieldProfile"
+                            value={selectedStaffId === userId ? "Me" : selectedStaffId}
+                            onChange={(e) => setSelectedStaffId(e.target.value)}
+                        >
+                            <option value="">Select Staff</option>
+                            <option value="Me">Personal</option>
+                            {(staffOptions || []).map((staff) => (
+                                <option key={staff._id} value={staff._id}>
+                                    {staff.name} — {staff.role}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="modalField">
+                        <label>Note</label>
+                        <input name="notes" placeholder="Notes" value={form.notes} onChange={handleChange} />
+                    </div>
+                    <div className="modalField">
+                        <label>Due Date</label>
+                        <input name="dueDate"
+                            placeholder="Due Date"
+                            type="date"
+                            value={form.dueDate}
+                            onChange={handleChange} />
+                    </div>
+                </div>
+                <button type="submit">{isEdit ? 'Update Task' : 'Add Task'}</button>
                 <button onClick={onClose} type="button">Cancel</button>
             </form>
-        </Modal>
+        </div>
     );
 }
 

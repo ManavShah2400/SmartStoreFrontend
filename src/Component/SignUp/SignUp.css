@@ -31,17 +31,37 @@ body {
     display: flex;
     flex-direction: column;
     margin: 5% auto;
+    width: 25vw;
 }
 
 .inputField {
     height: 4vh;
-    margin: 2% 20%;
+    margin: 2%;
     padding-left: 2%;
     border-radius: 7px;
     border: none;
     background: lightgray;
     outline: none;
-    
+    width: 100%; /* Take up the container width */
+    box-sizing: border-box; /* Include padding in the width calculation */
+    padding-right: 50px; /* Make space for the button */
+}
+
+/* New styles for positioning the button */
+.password-input-container {
+    position: relative; /* This is crucial for positioning the button */
+}
+
+.toggle-password-btn {
+    position: absolute; /* Position the button relative to the container */
+    right: 10px; /* 10px from the right edge */
+    top: 50%; /* Center vertically */
+    transform: translateY(-50%); /* Adjust for true vertical centering */
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-size: 14px;
+    color: #666;
 }
 
 .signUptext{

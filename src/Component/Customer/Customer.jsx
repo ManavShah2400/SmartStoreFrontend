@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import AddCustomerModal from "./CustomerButton/AddCustomer";
 import DeleteCustomerModal from "./CustomerButton/DeleteCustomer";
+import Modal from "react-modal";
 import "../Customer/Customer.css";
+import { baseUrl } from "../Common/utils";
 
 function CustomerPage() {
     const [showBox, setShowBox] = useState(false);
@@ -12,6 +14,8 @@ function CustomerPage() {
     const [selectedCustomer, setSelectedCustomer] = useState(null);
     const toogleBox = () => setShowBox(!showBox);
     const [search, setSearch] = useState('');
+    const [storeId, setStoreId] = useState('');
+    const [token, setToken] = useState('');
 
     const handleClose = () => {
         setShowBox(false);
@@ -19,14 +23,15 @@ function CustomerPage() {
         setShowDeleteBox(false);
         setSelectedCustomer(null);
     };
-    const fetchCustomer = async () => {
+    const fetchCustomer = useCallback(async (storeId, token) => {
         setLoading(true);
         try {
             //https://customer-backend-eq7y.onrender.com
-            const response = await fetch(`https://customer-backend-eq7y.onrender.com/customer/customers`, {
+            const response = await fetch(`${baseUrl}/customer/getCustomer/${storeId}`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
                 }
             });
 
@@ -46,7 +51,8 @@ function CustomerPage() {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
+
     const handleKeyDown = (e) => {
         if (e.key === "Enter") {
             e.preventDefault(); // prevent form submission if inside a form
@@ -55,10 +61,11 @@ function CustomerPage() {
     };
 
     const handleSearch = async (query) => {
-        const response = await fetch(`https://customer-backend-eq7y.onrender.com/customer/search?query=${query}`, {
+        const response = await fetch(`${baseUrl}/customer/search/${storeId}?query=${query}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
             }
         });
         const result = await response.json();
@@ -68,8 +75,10 @@ function CustomerPage() {
     };
 
     useEffect(() => {
-        fetchCustomer();
-    }, []);
+        setStoreId(localStorage.getItem('storeId'));
+        setToken(localStorage.getItem('token'));
+        if (storeId && token) fetchCustomer(storeId, token);
+    }, [fetchCustomer, storeId, token]);
 
     const handleRowClick = (customer, action) => {
         setSelectedCustomer(customer);
@@ -94,59 +103,67 @@ function CustomerPage() {
             </div>
             {loading && <p>Loading...</p>}
             {customer.length === 0 && !loading && <p>No Customer found.</p>}
-            <div className='table-cont'>
-                {/* Table header */}
-                <table className="customer-table">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Phone Number</th>
-                            <th>Address</th>
-                            <th>Driver's License</th>
-                            <th>Company's Name</th>
-                            <th>Actions</th>
+            <table className="inventory-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Name</th>
+                        <th>Phone Number</th>
+                        <th>Driver's License</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {customer.map((item, index) => (
+                        <tr key={item._id}>
+                            <td>{index + 1}</td>
+                            <td>{item.name}</td>
+                            <td>{item.phoneNumber}</td>
+                            <td>{item.driverLicense}</td>
+                            <td>
+                                <button
+                                    className='edit btnCustomer'
+                                    type='button'
+                                    onClick={() => handleRowClick(item, 'edit')}
+                                >
+                                    Edit
+                                </button>
+                                <button
+                                    className='del btnCustomer'
+                                    type='button'
+                                    onClick={() => handleRowClick(item, 'delete')}
+                                >
+                                    Delete
+                                </button>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        {customer.map(item => (
-                            <tr key={item._id}>
-                                <td>{item.name}</td>
-                                <td>{item.phone_number}</td>
-                                <td>{item.address}</td>
-                                <td>{item.driver_license}</td>
-                                <td>{item.company_name}</td>
-                                <td>
-                                    <button
-                                        className='edit btnCustomer'
-                                        type='button'
-                                        onClick={() => handleRowClick(item, 'edit')}
-                                    >
-                                        Edit
-                                    </button>
-                                    <button
-                                        className='del btnCustomer'
-                                        type='button'
-                                        onClick={() => handleRowClick(item, 'delete')}
-                                    >
-                                        Delete
-                                    </button>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-
+                    ))}
+                </tbody>
+            </table>
+            <Modal
+                isOpen={showBox || showEditBox}
+                onRequestClose={handleClose}
+                ariaHideApp={false}
+                id="Add-modal"
+                className="demo">
+                <AddCustomerModal
+                    onClose={handleClose}
+                    storeId={storeId}
+                    token={token}
+                    onSuccess={() => fetchCustomer(storeId, token)}
+                    customer={selectedCustomer} />
+            </Modal>
             <DeleteCustomerModal
                 show={showDeleteBox}
                 onClose={handleClose}
-                onSuccess={fetchCustomer}
+                onSuccess={() => fetchCustomer(storeId, token)}
                 customer={selectedCustomer} />
-            <AddCustomerModal
+            {/* <AddCustomerModal
                 show={showBox || showEditBox}
                 onClose={handleClose}
+                storeId={storeId}
                 onSuccess={fetchCustomer}
-                customer={selectedCustomer} />
+                customer={selectedCustomer} /> */}
         </div>
     );
 }

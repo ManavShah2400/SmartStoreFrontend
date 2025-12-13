@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Modal from "react-modal";
-import { handleError, handleSuccess } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 
 function EditStaffModal({ show, onClose, onSuccess, item, token }) {
 
@@ -34,7 +34,7 @@ function EditStaffModal({ show, onClose, onSuccess, item, token }) {
         //   return handleError("All fields are required")
         // }
         try {
-            const url = `http://localhost:8080/staff/staffId/${item._id}`;
+            const url = `${baseUrl}/staff/staffId/${item._id}`;
 
             const response = await fetch(url, {
                 method: "PUT",

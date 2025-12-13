@@ -1,34 +1,37 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { handleError, handleSuccess } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 
 const StoreInformation = ({ storeId, token }) => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [businessType, setBusinessType] = useState("");
+    const [selectedBusinessType, setSelectedBusinessType] = useState('');
     const [ownerEmail, setOwnerEmail] = useState('');
     const [storeName, setStoreName] = useState('');
     const [streetAddress, setStreetAddress] = useState('');
     const [city, setCity] = useState('');
     const [zipCode, setZipCode] = useState('');
     const [state, setState] = useState('');
+    const [getmasterList, setMasterList] = useState(false);
     const [Country, setCountry] = useState('United States of America');
     const location = useLocation();
+    const [selectedFile, setSelectedFile] = useState(null);
 
     const getButtonText = () => {
-        if (location.pathname === '/Signup/store-setup') {
+        if (location.pathname === '/signup/store-setup') {
             return 'Create Store';
         } else if (location.pathname === '/Sidebar/store-settings') {
             return 'Update'
         }
     }
-    const fetchStoreDetails = async (storeIdParam) => {
-        console.log(storeIdParam);
-        console.log('Using token:', token);
+    const fetchStoreDetails = useCallback(async (storeIdParam) => {
+        // console.log(storeIdParam);
+        // console.log('Using token:', token);
         if (!storeIdParam) return null;
         try {
             setLoading(true);
-            const response = await fetch(`http://localhost:8080/store/storeId/${storeIdParam}`, {
+            const response = await fetch(`${baseUrl}/store/storeId/${storeIdParam}`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
@@ -38,6 +41,7 @@ const StoreInformation = ({ storeId, token }) => {
 
             const result = await response.json();
             if (result.success) {
+                console.log(result.data.masterList);
                 console.log(result.data.businessType);
                 setOwnerEmail(result.data.ownerId.email);
                 setBusinessType(result.data.businessType);
@@ -47,6 +51,8 @@ const StoreInformation = ({ storeId, token }) => {
                 setState(result.data.state);
                 setZipCode(result.data.zipCode);
                 setCountry(result.data.country);
+                setMasterList(result.data.masterList);
+                console.log('after', getmasterList);
             } else {
                 // setTypes([]); // ← important fallback
             }
@@ -56,14 +62,50 @@ const StoreInformation = ({ storeId, token }) => {
         } finally {
             setLoading(false);
         }
-    }
+    }, [getmasterList, token]);
     useEffect(() => {
         if (storeId) {
             fetchStoreDetails(storeId);
         }
-    }, [storeId]);
+    }, [storeId, fetchStoreDetails]);
 
-    //http://localhost:8080/store/684dfb4209a14521f8842736
+    //${baseUrl}/store/684dfb4209a14521f8842736
+    const handleUpload = async () => {
+        // e.preventDefault();
+        setLoading(true);
+
+        if (!selectedFile) {
+            handleError("Please select a file first!");
+            setLoading(false);
+            return;
+        }
+        const formData = new FormData();
+        formData.append("csvContent", selectedFile);
+        try {
+            const response = await fetch(`${baseUrl}/invoice/sync-master-inventory/${storeId}`, {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            console.log(result);
+            if (result.success) {
+                handleSuccess('File Uploaded successfully');
+            } else {
+                handleError("Invalid data received from server.");
+            }
+            setSelectedFile(null); // reset file input
+        } catch (error) {
+            handleError("Failed to upload Master List.");
+            console.error(error);
+        } finally {
+            setLoading(false);
+        }
+    };
+    const handleFileChange = (event) => {
+        setSelectedFile(event.target.files[0]);
+    };
+
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         navigate('/Sidebar/store-settings');
@@ -81,7 +123,7 @@ const StoreInformation = ({ storeId, token }) => {
         }
         let response;
         if (location.pathname === '/Signup/store-setup') {
-            const url = "http://localhost:8080/store/create-store"
+            const url = "${baseUrl}/store/create-store"
             response = await fetch(url, {
                 method: "POST",
                 headers: {
@@ -100,7 +142,7 @@ const StoreInformation = ({ storeId, token }) => {
                 })
             })
         } else if (location.pathname === '/Sidebar/store-settings') {
-            const url = `http://localhost:8080/store/storeId/${storeId}`
+            const url = `${baseUrl}/store/storeId/${storeId}`
             response = await fetch(url, {
                 method: "PUT",
                 headers: {
@@ -129,23 +171,46 @@ const StoreInformation = ({ storeId, token }) => {
 
     return (
         <form onSubmit={handleSubmit}>
+            {loading && <p>Loading...</p>}
+            <div className="master-list" style={{
+                background: getmasterList === false ? 'transparent' : 'rgb(240 223 223)',
+                border: getmasterList === false ? 'transparent' : '2px solid rgb(255 187 187)'
+            }}>
+                <h3>Master Inventory List</h3>
+                <div>
+                    <input type="file" className="mb-4" onChange={handleFileChange} />
+                    <button type="button" className="btnInv" onClick={handleUpload} disabled={loading} >Upload</button>
+                </div>
+            </div>
             <div className="input-div">
-                <label>Business Type</label>
+                <label className="profile-label">Business Type</label>
                 <select
                     className="inputFieldProfile"
-                    value={businessType}
-                    onChange={(e) => setBusinessType(e.target.value)}
+                    value={selectedBusinessType}
+                    onChange={(e) => setSelectedBusinessType(e.target.value)}
                 >
                     <option value="">Select Business Type</option>
                     <option value="Liquor Store">Liquor Store</option>
                     <option value="Gas Store">Gas Store</option>
                     <option value="Grocery Store">Grocery Store</option>
                     <option value="Convenience Store">Convenience Store</option>
+                    <option value="Other">Other Business</option>
                 </select>
             </div>
+            {selectedBusinessType === "Other" ?
+                <div className="input-div">
+                    <label className="profile-label">Other Business Type</label>
+                    <input
+                        className="inputFieldProfile"
+                        placeholder="Other Business Type"
+                        type="text"
+                        value={businessType}
+                        onChange={(e) => setBusinessType(e.target.value)}/>
+                </div>
+                : null}
             <hr />
             <div className="input-div">
-                <label>Owner's email</label>
+                <label className="profile-label">Owner's email</label>
                 <input className="inputFieldProfile"
                     placeholder="Owner's Email"
                     value={ownerEmail}
@@ -153,7 +218,7 @@ const StoreInformation = ({ storeId, token }) => {
             </div>
             <hr />
             <div className="input-div">
-                <label>Business Name</label>
+                <label className="profile-label">Business Name</label>
                 <input className="inputFieldProfile"
                     placeholder="Business Name"
                     value={storeName}
@@ -168,7 +233,7 @@ const StoreInformation = ({ storeId, token }) => {
             </div>
             <hr /> */}
             <div className="input-div">
-                <label>Street Address</label>
+                <label className="profile-label">Street Address</label>
                 <input className="inputFieldProfile"
                     placeholder="Street Address"
                     value={streetAddress}
@@ -176,7 +241,7 @@ const StoreInformation = ({ storeId, token }) => {
             </div>
             <hr />
             <div className="input-div">
-                <label>City</label>
+                <label className="profile-label">City</label>
                 <input className="inputFieldProfile"
                     placeholder="City"
                     value={city}
@@ -184,7 +249,7 @@ const StoreInformation = ({ storeId, token }) => {
             </div>
             <hr />
             <div className="input-div">
-                <label>State</label>
+                <label className="profile-label">State</label>
                 <input className="inputFieldProfile"
                     placeholder="State"
                     value={state}
@@ -192,7 +257,7 @@ const StoreInformation = ({ storeId, token }) => {
             </div>
             <hr />
             <div className="input-div">
-                <label>Zip Code</label>
+                <label className="profile-label">Zip Code</label>
                 <input className="inputFieldProfile"
                     placeholder="Zip Code"
                     value={zipCode}
@@ -200,7 +265,7 @@ const StoreInformation = ({ storeId, token }) => {
             </div>
             <hr />
             <div className="input-div">
-                <label>Country</label>
+                <label className="profile-label">Country</label>
                 <input className="inputFieldProfile"
                     placeholder="Country"
                     value={Country}

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import TextButton from "../Common/TextButton";
 import '../SignUp/SignUp.css';
 import { useNavigate } from "react-router-dom";
-import { handleError, handleSuccess } from "../Common/utils";
+import PasswordField, { handleError, handleSuccess, baseUrl } from "../Common/utils";
 import { Images } from "../Assest/images";
 
 
@@ -12,7 +12,13 @@ function Signup() {
     const [confirmPassword, setConfirmPassword] = useState('');
     const [name, setName] = useState('');
     const [role, setRole] = useState('');
+    const [phone, setPhone] = useState('');
     const [loading, setLoading] = useState(false);
+    // const [showPassword, setShowPassword] = useState(false);
+
+    // const togglePasswordVisibility = () => {
+    //     setShowPassword(!showPassword);
+    // };
 
     const navigate = useNavigate();
 
@@ -34,16 +40,16 @@ function Signup() {
             } else {
                 //Change it in last with actual email.
                 //const url = "https://smartstorebackend-7y5w.onrender.com/auth/signup";
-                const url = "http://localhost:8080/auth/signup"
+                const url = `${baseUrl}/auth/signup`
                 const response = await fetch(url, {
                     method: "POST",
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ name, email, password, role })
+                    body: JSON.stringify({ name, email, password, role, phone })
                 })
                 const result = await response.json();
-                const { success, message, error, jwtToken} = result;
+                const { success, message, error, jwtToken } = result;
                 console.log("before success", result);
                 if (success) {
                     handleSuccess(message);
@@ -54,11 +60,11 @@ function Signup() {
                     localStorage.setItem('role', role);
 
                     console.log("Outsie of navigation")
-                    if(role === "Owner"){
+                    if (role === "Owner") {
                         console.log("navigate to profile")
-                        navigate('//Signup/store-setup');
+                        navigate('/signup/store-setup');
                     } else {
-                        navigate('/');
+                        navigate('/login');
                     }
                 } else if (error) {
                     const details = error?.details[0].message
@@ -109,20 +115,20 @@ function Signup() {
                             <option value="Manager">Manager</option>
                             <option value="Employee">Employee</option>
                         </select>
-                        <input
-                            className="inputField"
-                            type="password"
-                            placeholder="Password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                        />
-                        <input
-                            className="inputField"
-                            type="password"
-                            placeholder="Confirm Password"
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                        />
+                        <input 
+                        className="inputField"
+                        type="text"
+                        placeholder="Phone Number"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)} />
+                        <PasswordField
+                            password={password}
+                            placeholder={"Enter Password"}
+                            onChange={(e) => setPassword(e.target.value)} />
+                        <PasswordField
+                            password={confirmPassword}
+                            placeholder={"Confirm Password"}
+                            onChange={(e) => setConfirmPassword(e.target.value)} />
                     </div>
                     <button type="submit"
                         disabled={loading}
@@ -140,7 +146,7 @@ function Signup() {
                     <span className="signUptext">Have a Account? </span>
                     <TextButton className="signUptext"
                         label="Sign Ip"
-                        onClick={() => navigate('/')}
+                        onClick={() => navigate('/login')}
                     />
                 </div>
                 <div className="separator">

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Images } from "../Assest/images";
-import { handleError, handleSuccess } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 import { useNavigate } from "react-router-dom";
 
 function Reset() {
@@ -25,7 +25,7 @@ function Reset() {
             return handleError("Try again! Token is not valid");
         }
         try {
-            const url = "http://localhost:8080//auth/reset-password";
+            const url = "${baseUrl}//auth/reset-password";
             const response = await fetch(url, {
                 method: "POST",
                 headers: {
@@ -37,7 +37,7 @@ function Reset() {
             const { success, messaage, error } = result;
             if (success) {
                 handleSuccess(messaage);
-                navigate('/');
+                navigate('/login');
             } else if (error) {
                 handleError(error);
             }

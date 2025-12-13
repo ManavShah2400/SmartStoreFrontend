@@ -1,8 +1,12 @@
 .btnUpl {
+    font-size: 1.25rem;
     padding: 5px 10px;
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
     margin: 0 2px;
     border: none;
-    border-radius: 3px;
+    border-radius: 0.5rem;
     cursor: pointer;
     color: white;
     background-color: #1ABC9C;
@@ -11,10 +15,18 @@
 .modalField {
     display: flex;
     margin: 3% 0;
+    align-items: center;
     justify-content: space-between;
 }
 
 .invoice-modal {
     max-height: 50vh;
     overflow-y: auto;
+}
+
+.invoice-btn {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
 }

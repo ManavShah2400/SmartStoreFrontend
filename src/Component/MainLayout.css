@@ -1,0 +1,18 @@
+.layout-container {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  
+  .main-content {
+    flex: 1;
+    transition: margin-left 0.3s ease;
+    background-color: #f4f4f4;
+    padding: 1rem;
+    overflow: auto;
+  }
+  
+  .main-content.shifted {
+    margin-left: 250px; /* Same width as sidebar */
+  }
+  

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Icons } from "../Assest/icons";
-import { handleError, handleSuccess } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 import EditStaffModal from "./EditStaffModal";
 import DeleteTaskModal from "../Task/DeleteTaskModal";
 
@@ -17,9 +17,9 @@ const StaffInformation = ({ storeId, token }) => {
     const [selectedItem, setSelectedItem] = useState(null);
 
     //Also implement get staff list
-    const fetchStaffForStore = async (storeId) => {
+    const fetchStaffForStore = useCallback( async (storeId) => {
         try {
-            const response = await fetch(`http://localhost:8080/staff/${storeId}`, {
+            const response = await fetch(`${baseUrl}/staff/${storeId}`, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
@@ -36,19 +36,21 @@ const StaffInformation = ({ storeId, token }) => {
             console.error('Error fetching staff:', error);
             setStaffList([]); // ← important fallback on network failure too
         }
-    };
+    }, [token] );
 
     useEffect(() => {
         console.log("Fetching staff list...");
-        if (storeId) fetchStaffForStore(storeId);
-    }, [storeId]);
+        if (storeId) {
+            if (storeId) fetchStaffForStore(storeId);
+        }
+    }, [storeId, fetchStaffForStore]);
 
     const handleAddStaff = async (e) => {
         setLoading(true);
         e.preventDefault();
         try {
             if (!staffEmail) return;
-            const url = `http://localhost:8080/staff/stores/${storeId}/staff`;
+            const url = `${baseUrl}/staff/stores/${storeId}/staff`;
             const response = await fetch(url, {
                 method: "POST",
                 headers: {
@@ -94,11 +96,11 @@ const StaffInformation = ({ storeId, token }) => {
         setShowDelete(false);
         setSelectedItem(null);
     }
-    const handleRemoveStaff = (index) => {
-        const updated = [...staffList];
-        updated.splice(index, 1);
-        setStaffList(updated);
-    };
+    // const handleRemoveStaff = (index) => {
+    //     const updated = [...staffList];
+    //     updated.splice(index, 1);
+    //     setStaffList(updated);
+    // };
     return (
         <div>
             <h2>Invite Staff to store</h2>
@@ -177,13 +179,13 @@ const StaffInformation = ({ storeId, token }) => {
                 />
             )}
             {selectedItem && (
-                    <DeleteTaskModal
-                        show={showDelete}
-                        onClose={handleClose}
-                        onSuccess={() => fetchStaffForStore(storeId)}
-                        item={selectedItem}
-                    />
-                )}
+                <DeleteTaskModal
+                    show={showDelete}
+                    onClose={handleClose}
+                    onSuccess={() => fetchStaffForStore(storeId)}
+                    item={selectedItem}
+                />
+            )}
         </div>
 
     );

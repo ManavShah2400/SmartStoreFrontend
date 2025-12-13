@@ -1,31 +1,32 @@
-import React, { useEffect, useState } from "react";
-import { Calendar, dateFnsLocalizer, Views, momentLocalizer } from "react-big-calendar";
+import { useEffect, useState } from "react";
+import { Calendar, dateFnsLocalizer, Views } from "react-big-calendar";
 import { parse, startOfWeek, format, getDay } from "date-fns";
+import { Icons } from "../Assest/icons";
 import enUS from "date-fns/locale/en-US";
 import AddShiftModal from "./AddShiftModal";
-import ShiftDetailsModal from "./ShiftDetailsModal";
 import '/Users/manavshah/Study/Company/ims_frontend/src/Component/Schedule/Schdeule.css';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
-
+import Modal from "react-modal";
+import { baseUrl } from "../Common/utils";
 const locales = { "en-US": enUS };
 const localizer = dateFnsLocalizer({ format, parse, startOfWeek, getDay, locales });
 
 function Schedule() {
+    const { Add } = Icons;
     const [view, setView] = useState(Views.MONTH)
     const [date, setDate] = useState(new Date())
     const [loading, setLoading] = useState(false);
     const [events, setEvents] = useState([]);
-    const [showAddModal, setShowAddModal] = useState(false);
-    const [showDetailModal, setShowDetailModal] = useState(false);
     const [selectedEvent, setSelectedEvent] = useState(null);
     const [storeId, setStoreId] = useState(null);
+    const [modalMode, setModalMode] = useState(null);
 
     const fetchShifts = async (storeIdParam) => {
         const token = localStorage.getItem('token');
         if (!storeIdParam) return null;
         try {
             setLoading(true);
-            const response = await fetch(`http://localhost:8080/schedule/store/${storeIdParam}`, {
+            const response = await fetch(`${baseUrl}/schedule/get/${storeIdParam}`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
@@ -47,7 +48,7 @@ function Schedule() {
                 }));
 
                 setEvents(formattedEvents);
-                console.log("Schedule fetched:", formattedEvents);
+                // console.log("Schedule fetched:", formattedEvents);
             } else {
                 console.error("Error fetching schedule:", result.message);
                 setEvents([]);
@@ -74,13 +75,14 @@ function Schedule() {
         }
     }, [storeId]);
 
-    const handleSelectEvent = (event) => setSelectedEvent(event);
-    const handleCloseDetails = () => setSelectedEvent(null);
-    const handleCloseAdd = () => {
-        setShowDetailModal(false);
-        setShowAddModal(false);
-        fetchShifts(storeId);
-    };
+    const handleSelectEvent = (event) => {
+        setModalMode('edit');
+        setSelectedEvent(event);
+    }
+    const handleClose = () => {
+        setModalMode(null);
+        setSelectedEvent(null);
+    }
 
     const eventStyleGetter = (event) => {
         const roleColors = {
@@ -100,13 +102,25 @@ function Schedule() {
 
     return (
         <div className="schedule">
-            <div className="schedule__header">
-                <h2 className="schedule__title">Staff Schedule</h2>
-                <button onClick={() => setShowAddModal(true)} className="schedule__add-btn">
-                    + Add Shift
+            <div className="actionBar">
+                <h1>Staff Schedule</h1>
+                <button type="button" className="btnInv" onClick={() => setModalMode('add')}>
+                    <Add className="iconAction" /> Add Shift
                 </button>
             </div>
-
+            <Modal
+                isOpen={modalMode != null}
+                onRequestClose={handleClose}
+                ariaHideApp={false}
+                id="add-shift"
+                className="demo">
+                <AddShiftModal
+                    onClose={handleClose}
+                    event={modalMode === 'edit' ? selectedEvent : null}
+                    onSuccess={() => fetchShifts(storeId)}
+                    storeId={storeId}
+                />
+            </Modal>
             <Calendar
                 localizer={localizer}
                 events={events}
@@ -114,26 +128,13 @@ function Schedule() {
                 endAccessor="end"
                 onSelectEvent={handleSelectEvent}
                 eventPropGetter={eventStyleGetter}
-                view={view}               // controlled view
-                onView={setView}          // handle user view changes
-                date={date}               // controlled date
-                onNavigate={setDate}      // handle user navigation (prev/next)
+                view={view}
+                onView={setView}
+                date={date}
+                onNavigate={setDate}
                 style={{ height: 500 }}
             />
 
-            {showAddModal && (
-                <AddShiftModal
-                    onClose={handleCloseAdd}
-                    onSuccess={() => fetchShifts(storeId)}
-                    storeId={storeId}
-                />
-            )}
-            {selectedEvent && (
-                <ShiftDetailsModal
-                    event={selectedEvent}
-                    onClose={handleCloseDetails}
-                />
-            )}
         </div>
     );
 }

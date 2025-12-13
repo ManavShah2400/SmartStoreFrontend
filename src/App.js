@@ -17,30 +17,38 @@ import Invoice from './Component/File Upload/Invoice';
 import SalesAndProfit from './Component/SalesAndProfit/SalesAndProfit';
 import Customer from './Component/Customer/Customer';
 import Expense from './Component/Expense/Exprense';
+import UserProfile from './Component/Profile/UserProfile';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import InvoiceChecker from './Component/File Upload/invoiceChecker';
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Public Routes */}
-        <Route path='/' element={<Login />} />
-        <Route path='/signUp' element={<Signup />} />
-        <Route path='/forgot' element={<Forgot />} />
-        <Route path='/reset-password' element={<Reset />} />
-        <Route path='/signup/store-setup' element={<RequireAuth requiredRole='Owner'> <Profile /> </RequireAuth>} />
-        {/* Required Authencitation */}
-        <Route element={<MainLayout />}>
-          <Route path='/dashboard' element={<RequireAuth> <Dashboard /></RequireAuth>} />
-          <Route path='/uploadFile' element={<RequireAuth> <Invoice /> </RequireAuth>} />
-          <Route path='/sales' element={<RequireAuth><SalesAndProfit /></RequireAuth>} />
-          <Route path='/Sidebar/store-settings' element={<RequireAuth requiredRole='Owner'> <Profile /> </RequireAuth>} />
-          <Route path='/MyStore/Inventory' element={<RequireAuth requiredRole='Owner'><Inventory /></RequireAuth>} />
-          <Route path='/MyStore/Schedule' element={<Schedule />} />
-          <Route path='/MyStore/Task' element={<Tasks />} />
-          <Route path='/customer' element={<Customer />} />
-          <Route path='/Finance/expenses' element={<Expense />} />
-        </Route>
-      </Routes>
+      <LocalizationProvider dateAdapter={AdapterDateFns}>
+        <Routes>
+          {/* Public Routes */}
+          <Route path='/login' element={<Login />} />
+          <Route path='/signUp' element={<Signup />} />
+          <Route path='/forgot' element={<Forgot />} />
+          <Route path='/reset-password' element={<Reset />} />
+          <Route path='/signup/store-setup' element={<RequireAuth requiredRole='Owner'> <Profile /> </RequireAuth>} />
+          {/* Required Authencitation */}
+          <Route element={<MainLayout />}>
+            <Route path='/dashboard' element={<RequireAuth> <Dashboard /></RequireAuth>} />
+            <Route path='/uploadFile' element={<RequireAuth> <Invoice /> </RequireAuth>} />
+            <Route path='/Finance/sales' element={<RequireAuth><SalesAndProfit /></RequireAuth>} />
+            <Route path='/Sidebar/store-settings' element={<RequireAuth requiredRole='Owner'> <Profile /> </RequireAuth>} />
+            <Route path='/userProfile' element={<RequireAuth><UserProfile /></RequireAuth>} />
+            <Route path='/MyStore/Inventory' element={<RequireAuth requiredRole='Owner'><Inventory /></RequireAuth>} />
+            <Route path='/MyStore/Schedule' element={<RequireAuth> <Schedule /></RequireAuth>} />
+            <Route path='/MyStore/Task' element={<RequireAuth><Tasks /> </RequireAuth>} />
+            <Route path='/customer' element={<Customer />} />
+            <Route path='/Finance/expenses' element={<RequireAuth><Expense /></RequireAuth>} />
+            <Route path='/invoiceChecker' element={<RequireAuth><InvoiceChecker /></RequireAuth>} />
+          </Route>
+        </Routes>
+      </LocalizationProvider>
       <ToastContainer
         position="top-center"
         hideProgressBar={false}

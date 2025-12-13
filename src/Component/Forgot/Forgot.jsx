@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Images } from "../Assest/images";
 import { useNavigate } from "react-router-dom";
-import { handleError, handleSuccess } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 
 function Forgot() {
     const [loading, setLoading] = useState(false);
@@ -18,7 +18,7 @@ function Forgot() {
             return handleError("Email is required");
         }
         try {
-            const url = "http://localhost:8080//auth/forgot";
+            const url = "${baseUrl}//auth/forgot";
             const response = await fetch(url, {
                 method: "POST",
                 headers: {

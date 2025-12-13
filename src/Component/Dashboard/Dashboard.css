@@ -1,12 +1,12 @@
-.cards{
+.cards {
     margin-top: 4rem;
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: space-evenly;
 }
 
-.card{
-    background: green;
+.card {
     border-radius: 7px;
     margin: 2rem;
     padding: 5rem;
@@ -14,18 +14,111 @@
     max-height: 10rem;
 }
 
-.charts{
-    margin-top: 4rem;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-evenly;
+.responsive {
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    margin: 1rem;
+    padding: 1rem;
+    width: 40%;
+    /* height: 20rem; */
+    min-width: 20rem;
 }
 
-.chart, .task {
-    background: green;
-    border-radius: 7px;
-    margin: 2rem;
-    padding: 5rem;
-    max-width: 15rem;
-    max-height: 10rem;
+.low-stock-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.daily-grid {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1 1 0%;
+}
+
+.days {
+    display: grid;
+    margin-bottom: 0.75rem;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.month-days {
+    margin-bottom: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: #9CA3AF;
+}
+
+.manager-indi {
+    margin-top: 0.25rem;
+    border-radius: 9999px;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: 0 auto;
+    background-color: #A78BFA;
+}
+
+.header-task {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.role-based {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    color: #1F2937;
+}
+
+.task-center {
+    display: grid;
+    margin-bottom: 0.75rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.task-counter {
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    text-align: center;
+}
+
+.task-type {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    font-weight: 700;
+}
+
+.task-topic {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: #4B5563;
+}
+
+.task-list {
+    overflow-y: auto;
+    margin-top: 0.5rem;
+    flex: 1 1 0%;
+}
+
+.task-title {
+    flex: 1 1 0%;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    color: #1F2937;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.task-detail{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }

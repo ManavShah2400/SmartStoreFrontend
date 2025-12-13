@@ -4,35 +4,6 @@
     justify-content: space-between;
 }
 
-label{
-    width: 10vw;
-}
-
-
-.close-btn{
-    position: absolute;
-    top: 10px;
-    right: 15px;
-    border: none;
-    background: none;
-    font-size: 20px;
-    cursor: pointer;
-}
-
 .addProduct-table td {
     padding: 0.5rem;
-}
-
-.AddItemBtn{
-    max-height: 2rem;
-    margin: 1rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.7rem; /* space between text and icon */
-    padding: 8px 12px;
-    border: none;
-    background-color: #1ABC9C;
-    color: white;
-    border-radius: 4px;
-    cursor: pointer;
 }
