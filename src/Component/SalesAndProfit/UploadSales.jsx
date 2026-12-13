@@ -3,7 +3,6 @@ import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 
 const UploadSales = ({ onClose, storeId, onSuccess, token }) => {
     const [loading, setLoading] = useState(false);
-    const [selectedFile, setSelectedFile] = useState(null);
     const [form, setForm] = useState({
         from: '',
         to: '',
@@ -11,9 +10,6 @@ const UploadSales = ({ onClose, storeId, onSuccess, token }) => {
         totalAmount: 0
     });
     const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
-    const handleFileChange = (event) => {
-        setSelectedFile(event.target.files[0]);
-    };
 
     const handleSubmit = async (e) => {
         setLoading(true);

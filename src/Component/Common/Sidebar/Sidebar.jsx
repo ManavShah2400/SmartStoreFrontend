@@ -5,8 +5,8 @@ import { Icons } from "../../Assest/icons";
 
 const Sidebar = ({ isOpen, closeSidebar }) => {
 
-  const [openMenus, setOpenMenus] = useState({});
-  const { Home, Order, DownArrow, UpArrow, User, Store, Money, Report, AnalyticReport, Expense,
+  const [, setOpenMenus] = useState({});
+  const { Home, Order, DownArrow, User, Store, Money, Expense,
     Sale, Task, Schedule, Inventory, Upload } = Icons;
   const toggleMenu = (menu) => {
     setOpenMenus((prev) => ({

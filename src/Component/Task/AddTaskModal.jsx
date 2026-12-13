@@ -44,28 +44,26 @@ function AddTaskModal({ onClose, storeId, onSuccess, item }) {
         setForm({ ...form, [name]: value });
     };
 
-    const fetchStaffForStore = async (storeId) => {
-        console.log(userId);
-        try {
-            const token = localStorage.getItem('token');
-            const response = await fetch(`${baseUrl}/staff/${storeId}`, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-            const result = await response.json();
-            if (result.success) {
-                setStaffOptions(result.data);
-            } else {
-                setStaffOptions([]); // ← important fallback
-            }
-        } catch (error) {
-            console.error('Error fetching staff:', error);
-            setStaffOptions([]); // ← important fallback on network failure too
-        }
-    };
-
     useEffect(() => {
+        const fetchStaffForStore = async (storeId) => {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${baseUrl}/staff/${storeId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const result = await response.json();
+                if (result.success) {
+                    setStaffOptions(result.data);
+                } else {
+                    setStaffOptions([]); // ← important fallback
+                }
+            } catch (error) {
+                console.error('Error fetching staff:', error);
+                setStaffOptions([]); // ← important fallback on network failure too
+            }
+        };
         if (storeId) {
             fetchStaffForStore(storeId);
         }

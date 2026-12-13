@@ -11,7 +11,6 @@ function TopNavBar({ toggleSidebar }) {
   const storeName = localStorage.getItem("storeName");
   const dropdownRef = useRef(null);
   const avatarRef = useRef(null);
-  const [isOpen, setIsOpen] = useState(true);
 
   const confirmLogout = () => setLogout(true);
   const confirmCancel = () => setLogout(false);
