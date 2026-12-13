@@ -8,7 +8,7 @@ import { handleError, handleSuccess, baseUrl, dateFormat } from "../Common/utils
 import Modal from "react-modal";
 
 function Tasks() {
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [storeId, setStoreId] = useState(null);
     const [task, setTask] = useState([]);
     const [selectedItem, setSelectedItem] = useState(null);

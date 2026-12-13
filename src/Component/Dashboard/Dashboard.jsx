@@ -14,7 +14,7 @@ import {
 import { handleError, baseUrl, dateFormat, toDateInput, toLocalDate } from "../Common/utils";
 
 function Dashboard() {
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [role, setRole] = useState('');
     const [userId, setUserId] = useState('');
     const [token, setToken] = useState('');

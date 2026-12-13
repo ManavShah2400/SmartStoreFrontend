@@ -1,10 +1,6 @@
-import React, { useState, useCallback, useEffect } from "react";
-import { baseUrl } from "../Common/utils";
+import React, { useState } from "react";
 
 function FilterTaskModal({ show, onClose, onSuccess, storeId }) {
-    const [staffOptions, setStaffOptions] = useState([]);
-    const [selectedStaffId, setSelectedStaffId] = useState('');
-    const userId = localStorage.getItem('UserId');
     const [form, setForm] = useState({
         title: "",
         description: "",
@@ -13,31 +9,6 @@ function FilterTaskModal({ show, onClose, onSuccess, storeId }) {
     });
     const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
 
-    const fetchStaffForStore = useCallback(async (storeId) => {
-        try {
-            const token = localStorage.getItem('token');
-            const response = await fetch(`${baseUrl}/staff/${storeId}`, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-            const result = await response.json();
-            if (result.success) {
-                setStaffOptions(result.data);
-            } else {
-                setStaffOptions([]); // ← important fallback
-            }
-        } catch (error) {
-            console.error('Error fetching staff:', error);
-            setStaffOptions([]); // ← important fallback on network failure too
-        }
-    }, [userId]);
-
-    useEffect(() => {
-        if (storeId) {
-            fetchStaffForStore(storeId);
-        }
-    }, [storeId, fetchStaffForStore]);
 
     const handleSubmit = (e) => {
         e.preventDefault();
