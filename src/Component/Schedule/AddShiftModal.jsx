@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Modal from "react-modal";
-import { handleError, handleSuccess, baseUrl } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl, toDateInput, apiError } from "../Common/utils";
 import DeleteTaskModal from "../Task/DeleteTaskModal";
 
 function AddShiftModal({ onClose, onSuccess, storeId, event }) {
@@ -44,21 +44,17 @@ function AddShiftModal({ onClose, onSuccess, storeId, event }) {
     }
   };
   useEffect(() => {
-    // console.log("In useEffect", event);
-    // console.log("show", show);
-    // console.log("event", event);
     if (event) {
       const { raw } = event;
-      // console.log(raw);
       setRaw(raw);
       setForm({
-        startDate: raw.shiftDate.split('T')[0] || '',
-        startTime: raw.startTime || '',
-        endTime: raw.endTime || '',
+        startDate: toDateInput(raw.shift_date),
+        startTime: raw.start_time.slice(0, 5),
+        endTime: raw.end_time.slice(0, 5),
         notes: raw.notes || ''
       });
-      setSelectedStaffId(raw.staffId._id || '');
-      setScheduleId(raw._id);
+      setSelectedStaffId(String(raw.user_id));
+      setScheduleId(raw.id);
     } else if (!event) {
       setForm({
         startDate: "",
@@ -117,59 +113,53 @@ function AddShiftModal({ onClose, onSuccess, storeId, event }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
 
-    if (
-      !selectedStaffId ||
-        !form.startDate ||
-        isEdit ? '' : !form.endDate ||
-        !form.startTime ||
-      !form.endTime
-    ) {
-      setLoading(false);
+    if (!selectedStaffId || !form.startDate || (!isEdit && !form.endDate) || !form.startTime || !form.endTime) {
       return handleError("All fields are required.");
     }
+    if (form.startTime === form.endTime) {
+      return handleError("Start and end time cannot be the same.");
+    }
+    const dates = isEdit ? [form.startDate] : generateDates(form.startDate, form.endDate, selectedDays);
+    if (dates.length === 0) {
+      return handleError("Select at least one weekday that falls between the start and end date.");
+    }
 
+    setLoading(true);
+    let saved = 0;
     try {
-      const dates = generateDates(form.startDate, form.endDate, selectedDays);
-      const shifts = dates.map((d) => ({
-        shiftDate: d, // "YYYY-MM-DD"
-        startTime: form.startTime,
-        endTime: form.endTime,
-        notes: form.notes,
-      }));
       const token = localStorage.getItem("token");
-      console.log("edit date", form.startDate);
-      console.log("edit time", form.startTime);
-      console.log("edit end time", form.endTime);
-      console.log(scheduleId);
-      const url = isEdit ? `${baseUrl}/schedule/scheduleId/${scheduleId}`
+      const staff = staffOptions.find((s) => String(s.id) === selectedStaffId);
+      const url = isEdit ? `${baseUrl}/schedule/${storeId}/scheduleId/${scheduleId}`
         : `${baseUrl}/schedule/create-schedule`;
-      const response = await fetch(url, {
-        method: isEdit ? "PUT" : "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: isEdit ? JSON.stringify({
-          storeId: storeId,
-          staffId: selectedStaffId,
-          shiftDate: form.startDate,
-          startTime: form.startTime,
-          endTime: form.endTime,
-          note: form.notes
-        }) : JSON.stringify({
-          storeId: storeId,
-          staffId: selectedStaffId,
-          shifts,
-        }),
-      });
+      let result;
+      // The API saves one shift per request
+      for (const shift_date of dates) {
+        const response = await fetch(url, {
+          method: isEdit ? "PUT" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            shift_date, // "YYYY-MM-DD"
+            start_time: form.startTime,
+            end_time: form.endTime,
+            notes: form.notes,
+            ...(isEdit ? {} : {
+              storeId,
+              userId: Number(selectedStaffId),
+              role_in_store: staff?.role_in_store || staff?.role,
+            }),
+          }),
+        });
+        result = await response.json();
+        if (!result.success) break;
+        saved++;
+      }
 
-      const result = await response.json();
-      const { message, success } = result;
-
-      if (success) {
-        handleSuccess(message);
+      if (result.success) {
+        handleSuccess(isEdit ? result.message : `${saved} shift${saved === 1 ? '' : 's'} added`);
         if (onSuccess) await onSuccess();
         setSelectedStaffId("");
         setForm({
@@ -182,7 +172,12 @@ function AddShiftModal({ onClose, onSuccess, storeId, event }) {
         setSelectedDays([]);
         onClose();
       } else {
-        handleError(message);
+        // Close when some shifts were saved, so trying again cannot add them twice
+        handleError(saved ? `Only ${saved} of ${dates.length} shifts were added: ${apiError(result)}` : apiError(result));
+        if (saved) {
+          if (onSuccess) await onSuccess();
+          onClose();
+        }
       }
     } catch (err) {
       handleError(err.message || "Something went wrong");
@@ -204,11 +199,14 @@ function AddShiftModal({ onClose, onSuccess, storeId, event }) {
             <select
               className="inputFieldProfile"
               value={selectedStaffId}
+              disabled={isEdit}
               onChange={(e) => setSelectedStaffId(e.target.value)}
             >
-              <option value="">Select Staff</option>
-              {(staffOptions || []).map((staff) => (
-                <option key={staff._id} value={staff._id}>
+              {/* A saved shift stays with its person: delete it and add a new one to reassign it */}
+              {isEdit ? <option value={selectedStaffId}>{event.staffName}</option>
+                : <option value="">Select Staff</option>}
+              {isEdit ? null : staffOptions.map((staff) => (
+                <option key={staff.id} value={staff.id}>
                   {staff.name} — {staff.role}
                 </option>
               ))}
@@ -272,6 +270,7 @@ function AddShiftModal({ onClose, onSuccess, storeId, event }) {
           onClose={() => setDeleteModal(false)}
           onSuccess={() => { onClose(); onSuccess() }}
           item={raw}
+          storeId={storeId}
         />
       </Modal>
     </div>

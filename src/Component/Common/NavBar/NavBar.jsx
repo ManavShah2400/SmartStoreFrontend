@@ -54,7 +54,7 @@ function TopNavBar({ toggleSidebar }) {
       </div>
       {open && (
         <div className="dropdown" ref={dropdownRef}>
-          <button className="dropdown-item">User Profile</button>
+          <button className="dropdown-item" onClick={() => navigation('/userProfile')}>User Profile</button>
           <button className="dropdown-item" onClick={() => navigation('/Sidebar/store-settings')}> Store Settings</button>
           <button className="dropdown-item logout" type='button' onClick={confirmLogout}>Logout</button>
         </div>

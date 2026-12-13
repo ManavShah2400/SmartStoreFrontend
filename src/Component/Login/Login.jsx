@@ -3,7 +3,7 @@ import TextButton from "../Common/TextButton";
 import { Images } from "../Assest/images";
 import "../Login/Login.css";
 import { useNavigate } from "react-router-dom";
-import PasswordField, { handleError, handleSuccess, baseUrl } from "../Common/utils";
+import PasswordField, { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
 import StoreSelectionModal from './storeSelectionModal.jsx'
 
 function Login() {
@@ -15,12 +15,11 @@ function Login() {
     const [showStoreModal, setShowStoreModal] = useState(false);
 
     const handleSubmit = async (event) => {
-        setLoading(true);
         event.preventDefault();
-        console.log('Press Login Button')
         if (!email || !password) {
             return handleError('All fields are required!');
         }
+        setLoading(true);
         try {
             //Change it in last with actual email.
             //const url = "https://smartstorebackend-7y5w.onrender.com/auth/login";
@@ -33,37 +32,33 @@ function Login() {
                 body: JSON.stringify({ email, password })
             })
             const result = await response.json();
-            const { success, message, error, jwtToken, role, userId, storeIds } = result;
+            const { success, message, jwtToken, role, userId, storeIds = [] } = result;
             if (success) {
+                if (storeIds.length === 0 && role !== 'Owner') {
+                    return handleError('Your account is not linked to a store yet. Ask the store owner to add you.');
+                }
                 handleSuccess(message);
-                console.log("Going to DashBoard");
+                // Do not carry over the store of whoever was logged in before
+                localStorage.removeItem('storeId');
+                localStorage.removeItem('storeName');
                 localStorage.setItem('token', jwtToken);
                 localStorage.setItem('email', email);
                 localStorage.setItem('role', role);
-                console.log('user id', userId);
                 localStorage.setItem('UserId', userId);
-                if (storeIds && storeIds.length > 1) {
+                if (storeIds.length > 1) {
                     // Multiple stores: show modal for selection
                     setStores(storeIds);
                     setShowStoreModal(true);
+                } else if (storeIds.length === 1) {
+                    handleStoreSelect(storeIds[0].id, storeIds[0].name);
                 } else {
-
-                    // Single or no store: proceed directly
-                    const storeId = storeIds.length === 1 ? storeIds[0].id : null;
-                    const storeName = storeIds.length === 1 ? storeIds[0].name : null;
-                    localStorage.setItem('storeId', storeId);
-                    console.log("Store Name: ", storeIds[0].name);
-                    localStorage.setItem('storeName', storeName);
-                    // Navigate to dashboard immediately
-                    navigate('/dashboard');
+                    // An owner who has not set up a store yet
+                    navigate('/signup/store-setup');
                 }
-            } else if (error) {
-                console.log(error);
-                handleError(error);
+            } else {
+                handleError(apiError(result));
                 setPassword('');
             }
-            console.log(result);
-
         } catch (err) {
             handleError(err);
             console.log("err", err);

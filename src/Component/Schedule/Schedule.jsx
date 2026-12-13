@@ -4,12 +4,21 @@ import { parse, startOfWeek, format, getDay } from "date-fns";
 import { Icons } from "../Assest/icons";
 import enUS from "date-fns/locale/en-US";
 import AddShiftModal from "./AddShiftModal";
-import '/Users/manavshah/Study/Company/ims_frontend/src/Component/Schedule/Schdeule.css';
+import './Schdeule.css';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import Modal from "react-modal";
-import { baseUrl } from "../Common/utils";
+import { baseUrl, toLocalDate } from "../Common/utils";
 const locales = { "en-US": enUS };
 const localizer = dateFnsLocalizer({ format, parse, startOfWeek, getDay, locales });
+
+// Join a shift's date with a "HH:mm:ss" time
+const shiftTime = (shift, time, addDays = 0) => {
+    const date = toLocalDate(shift.shift_date);
+    const [hours, minutes] = time.split(':').map(Number);
+    date.setDate(date.getDate() + addDays);
+    date.setHours(hours, minutes);
+    return date;
+};
 
 function Schedule() {
     const { Add } = Icons;
@@ -38,12 +47,12 @@ function Schedule() {
 
             if (response.ok) {
                 const formattedEvents = result.data.map(item => ({
-                    title: `${item.staffId?.name || 'Unknown Staff'} (${item.startTime}-${item.endTime})`,
-                    start: new Date(`${item.shiftDate.slice(0, 10)}T${item.startTime}`),
-                    end: new Date(`${item.shiftDate.slice(0, 10)}T${item.endTime}`),
-                    role: item.staffId?.role || 'Unknown',
-                    location: item.location,
-                    staffName: item.staffId?.name || 'Unknown',
+                    title: `${item.name || 'Unknown Staff'} (${item.start_time.slice(0, 5)}-${item.end_time.slice(0, 5)})`,
+                    start: shiftTime(item, item.start_time),
+                    // A shift that ends before it starts runs past midnight
+                    end: shiftTime(item, item.end_time, item.end_time <= item.start_time ? 1 : 0),
+                    role: item.role || 'Unknown',
+                    staffName: item.name || 'Unknown',
                     raw: item
                 }));
 

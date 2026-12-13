@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Images } from "../Assest/images";
 import { useNavigate } from "react-router-dom";
-import { handleError, handleSuccess, baseUrl } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
 
 function Forgot() {
     const [loading, setLoading] = useState(false);
@@ -11,14 +11,13 @@ function Forgot() {
     });
     const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
     const handleSubmit = async (event) => {
-        setLoading(true);
         event.preventDefault();
-        console.log("After email")
         if (!form.email) {
             return handleError("Email is required");
         }
+        setLoading(true);
         try {
-            const url = "${baseUrl}//auth/forgot";
+            const url = `${baseUrl}/auth/forgot`;
             const response = await fetch(url, {
                 method: "POST",
                 headers: {
@@ -27,12 +26,12 @@ function Forgot() {
                 body: JSON.stringify({ email: form.email })
             })
             const result = await response.json();
-            const { success, messaage, error } = result;
-            if (success) {
-                handleSuccess(messaage);
-                navigate('/reset-password');
-            } else if (error) {
-                handleError(error);
+            if (result.success) {
+                // The reset page only works from the link in the email
+                handleSuccess(`${result.message}. Open the link in it to set a new password.`);
+                navigate('/login');
+            } else {
+                handleError(apiError(result));
             }
         } catch (err) {
             console.log("err: ", err);
@@ -61,6 +60,7 @@ function Forgot() {
                         </div>
                         <button
                             type="submit"
+                            disabled={loading}
                             className="submitButton">
                             {loading ? (
                             <span>

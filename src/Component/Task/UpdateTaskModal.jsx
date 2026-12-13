@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Modal from "react-modal";
 import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 
-function UpdateTaskModal({ show, onClose, onSuccess, item }) {
+function UpdateTaskModal({ show, onClose, onSuccess, item, storeId }) {
     const [loading, setLoading] = useState(false);
     const [title, setTitle] = useState(item.title);
     const [description, setDescription] = useState(item.description);
@@ -28,7 +28,7 @@ function UpdateTaskModal({ show, onClose, onSuccess, item }) {
         }
         try {
             const token = localStorage.getItem('token');
-            const url = `${baseUrl}/task/taskId/${item._id}`;
+            const url = `${baseUrl}/task/${storeId}/taskId/${item.id}`;
 
             const response = await fetch(url, {
                 method: "PUT",

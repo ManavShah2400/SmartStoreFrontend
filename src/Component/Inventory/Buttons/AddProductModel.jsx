@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import './AddButton.css'
-import { handleError, handleSuccess, baseUrl } from "../../Common/utils";
+import { handleError, handleSuccess, baseUrl, apiError } from "../../Common/utils";
 
 function AddProductModel({ onClose, onSuccess, storeId }) {
     const [loading, setLoading] = useState(false);
@@ -18,14 +18,15 @@ function AddProductModel({ onClose, onSuccess, storeId }) {
         setSellPrice('');
         setCostPrice('');
         setQuantity('');
+        setThreshold('');
     }
     const handleSubmit = async (e) => {
-        setLoading(true);
         e.preventDefault();
-        console.log('Tried to add an item.')
         if (!itemName || !sku || !category || !sellPrice || !costPrice || !quantity) {
             return handleError("All fields are required")
-        } try {
+        }
+        setLoading(true);
+        try {
             //Change url before hosting
             const token = localStorage.getItem('token');
             const url = `${baseUrl}/inventory/add`;
@@ -37,16 +38,14 @@ function AddProductModel({ onClose, onSuccess, storeId }) {
                     'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify({
-                    storeId: storeId,
-                    itemName: itemName,
-                    sku: sku,
+                    store_id: storeId,
+                    store_item_name: itemName,
+                    store_item_sku: sku,
                     category: category,
-                    price: sellPrice,
-                    stock: quantity,
-                    costPrice: costPrice,
-                    status: 'In Stock',
+                    sell_price: sellPrice,
+                    cost_price: costPrice,
+                    quantity: quantity,
                     threshold: threshold
-
                 })
             });
             const result = await response.json();
@@ -57,7 +56,7 @@ function AddProductModel({ onClose, onSuccess, storeId }) {
                 clearFields();
                 onClose();
             } else {
-                handleError(message);
+                handleError(apiError(result));
             }
 
         } catch (err) {
@@ -97,6 +96,7 @@ function AddProductModel({ onClose, onSuccess, storeId }) {
                     <div className="modalField">
                         <label>Sell Price</label>
                         <input
+                            type="number" min="0" step="0.01"
                             placeholder="Enter Sell Price"
                             value={sellPrice}
                             onChange={(e) => setSellPrice(e.target.value)} />
@@ -104,6 +104,7 @@ function AddProductModel({ onClose, onSuccess, storeId }) {
                     <div className="modalField">
                         <label>Cost Price</label>
                         <input
+                            type="number" min="0" step="0.01"
                             placeholder="Enter Cost Price"
                             value={costPrice}
                             onChange={(e) => setCostPrice(e.target.value)} />
@@ -111,6 +112,7 @@ function AddProductModel({ onClose, onSuccess, storeId }) {
                     <div className="modalField">
                         <label>Quantity</label>
                         <input
+                            type="number" min="0" step="1"
                             placeholder="Enter Quantity"
                             value={quantity}
                             onChange={(e) => setQuantity(e.target.value)} />
@@ -118,12 +120,13 @@ function AddProductModel({ onClose, onSuccess, storeId }) {
                     <div className="modalField">
                         <label>Minimum Stock</label>
                         <input
+                            type="number" min="0" step="1"
                             placeholder="Enter threshold"
                             value={threshold}
                             onChange={(e) => setThreshold(e.target.value)} />
                     </div>
                 </div>
-                <button type="Submit">
+                <button type="submit" disabled={loading}>
                     {loading ? (
                         <span>
                             <span className="loader mr-2 inline-block"></span> Loading...

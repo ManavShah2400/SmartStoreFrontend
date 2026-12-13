@@ -3,7 +3,7 @@ import { Icons } from "../Assest/icons";
 import './Expense.css';
 import AddExpenseModal from "./Buttons/AddExpenseModal";
 import UploadFileModal from "../File Upload/uploadFileModal";
-import { dateFormat, handleError, baseUrl } from "../Common/utils";
+import { dateFormat, handleError, baseUrl, apiError } from "../Common/utils";
 import Modal from "react-modal";
 import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
 import { format } from 'date-fns';
@@ -17,18 +17,19 @@ function Expense() {
     const [invoice, setInvoice] = useState([]);
     const [cost, setCost] = useState([]);
     const { Search, Add } = Icons;
-    const [totalAmount, setTotalAmount] = useState(null);
-    const [totalOptAmount, setTotalOptAmount] = useState(null);
+    const [totalAmount, setTotalAmount] = useState(0);
+    const [totalOptAmount, setTotalOptAmount] = useState(0);
+    const [staffNames, setStaffNames] = useState({});
     const [showDeleteBox, setShowDeleteBox] = useState(false);
     const [modalMode, setModalMode] = useState(null);
     const [expenseModalMode, setExpenseModalMode] = useState(null);
     const [showExpDeleteBox, setShowExpDeleteBox] = useState(false);
-    const [selectCost, setSelectCost] = useState([]);
-    const [selectedMonth, setSelectedMonth] = useState(null);
+    const [selectCost, setSelectCost] = useState(null);
+    const [selectedMonth, setSelectedMonth] = useState(() => new Date());
     const [isPickerOpen, setIsPickerOpen] = useState(false);
 
     const handleMonthChange = (newDate) => {
-        setSelectedMonth(newDate);
+        if (newDate && !isNaN(newDate)) setSelectedMonth(newDate);
         setIsPickerOpen(false);
     };
     const handleClose = () => {
@@ -38,12 +39,12 @@ function Expense() {
         setShowDeleteBox(false);
     }
 
-    const fetchExpense = useCallback(async (storeId, monthYear) => {
-        setLoading(true);
+    const fetchExpense = useCallback(async (storeId, month) => {
         if (!storeId) return null;
+        setLoading(true);
         try {
             const response = await fetch(
-                `${baseUrl}/invoice/getInvoice/${storeId}/${monthYear}`, {
+                `${baseUrl}/invoice/getInvoice/${storeId}/${format(month, 'MMMM yyyy')}`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
@@ -51,13 +52,12 @@ function Expense() {
                 }
             });
             const result = await response.json();
-            const { success, total } = result;
-            if (success) {
-                setTotalAmount(total);
+            if (result.success) {
+                setTotalAmount(result.total_amount);
                 setInvoice(result.data);
-                // console.log("Inventory fetched:", result.data);
             } else {
-                console.error("Error fetching inventory:", result.message);
+                handleError(apiError(result));
+                setTotalAmount(0);
                 setInvoice([]);
             }
         } catch (err) {
@@ -67,12 +67,12 @@ function Expense() {
         }
     }, [token]);
 
-    const fetchOperatingCost = useCallback(async (storeId, monthYear) => {
-        setLoading(true);
+    const fetchOperatingCost = useCallback(async (storeId, month) => {
         if (!storeId) return null;
+        setLoading(true);
         try {
             const response = await fetch(
-                `${baseUrl}/operatingCost/getCost/${storeId}/${monthYear}`, {
+                `${baseUrl}/operatingCost/getCost/${storeId}/${format(month, 'MMMM yyyy')}`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
@@ -80,14 +80,13 @@ function Expense() {
                 }
             });
             const result = await response.json();
-            const { success, totalAmount } = result;
-            if (success) {
+            if (result.success) {
                 setCost(result.data);
-                setTotalOptAmount(totalAmount);
-                // console.log("Inventory fetched:", result.data);
+                setTotalOptAmount(result.total_amount);
             } else {
-                console.error("Error fetching inventory:", result.message);
+                // The API also answers this way when the month has no costs yet
                 setCost([]);
+                setTotalOptAmount(0);
             }
         } catch (err) {
             handleError(err.message);
@@ -97,8 +96,22 @@ function Expense() {
         }
     }, [token]);
 
+    // Costs only carry a staff id, so look the names up
+    const fetchStaffNames = useCallback(async (storeId) => {
+        try {
+            const response = await fetch(`${baseUrl}/staff/${storeId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const result = await response.json();
+            if (result.success) {
+                setStaffNames(Object.fromEntries(result.data.map(s => [s.id, `${s.name} - ${s.role}`])));
+            }
+        } catch (err) {
+            console.log("Error: ", err);
+        }
+    }, [token]);
+
     useEffect(() => {
-        setSelectedMonth(new Date().toLocaleString("default", { month: "long", year: "numeric" }));
         const savedStoreId = localStorage.getItem('storeId');
         setToken(localStorage.getItem('token'));
         setStoreId(savedStoreId);
@@ -116,6 +129,10 @@ function Expense() {
             fetchOperatingCost(storeId, selectedMonth)
         };
     }, [storeId, token, fetchExpense, fetchOperatingCost, selectedMonth]);
+
+    useEffect(() => {
+        if (storeId && token) fetchStaffNames(storeId);
+    }, [storeId, token, fetchStaffNames]);
 
     const handleRowClick = (cost, action, type) => {
         setSelectCost(cost);
@@ -176,6 +193,7 @@ function Expense() {
                         onClose={handleClose}
                         onSuccess={() => fetchExpense(storeId, selectedMonth)}
                         item={selectCost}
+                        storeId={storeId}
                     />
                 </Modal>
                 <Modal
@@ -189,6 +207,7 @@ function Expense() {
                         onClose={handleClose}
                         onSuccess={() => fetchOperatingCost(storeId, selectedMonth)}
                         item={selectCost}
+                        storeId={storeId}
                     />
                 </Modal>
                 {/* Add Button */}
@@ -205,7 +224,7 @@ function Expense() {
                         path='Expense'
                         onClose={handleClose}
                         storeId={storeId}
-                        onSuccess={() => fetchExpense(storeId)}
+                        onSuccess={() => fetchExpense(storeId, selectedMonth)}
                         expense={expenseModalMode === 'edit' ? selectCost : null}
                     />
                 </Modal>
@@ -235,9 +254,9 @@ function Expense() {
                 </thead>
                 <tbody>
                     {invoice.map((item, index) => (
-                        <tr key={item._id}>
+                        <tr key={item.id}>
                             <td>{index + 1}</td>
-                            <td>{item.expense_id}</td>
+                            <td>{item.id}</td>
                             <td>{item.invoice_number}</td>
                             <td>{item.category}</td>
                             <td>{item.company_name}</td>
@@ -263,14 +282,14 @@ function Expense() {
                     Add <Add className="classAction" />
                 </button>
                 <Modal
-                    isOpen={modalMode}
+                    isOpen={modalMode !== null}
                     onRequestClose={handleClose}
                     ariaHideApp={false}
                     id="opterating-modal"
                     className="demo">
                     <AddExpenseModal
                         onClose={handleClose}
-                        onSuccess={() => fetchOperatingCost(storeId)}
+                        onSuccess={() => fetchOperatingCost(storeId, selectedMonth)}
                         storeId={storeId}
                         token={token}
                         cost={modalMode === 'edit' ? selectCost : null} />
@@ -287,22 +306,20 @@ function Expense() {
                         <th>Date</th>
                         <th>Category</th>
                         <th>Amount</th>
-                        <th>Accociate</th>
+                        <th>Associate</th>
                         <th>Description</th>
-                        <th>Notes</th>
                         <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     {cost.map((item, index) => (
-                        <tr key={item._id}>
+                        <tr key={item.id}>
                             <td>{index + 1}</td>
-                            <td>{dateFormat(item.invoice_date)}</td>
+                            <td>{dateFormat(item.date)}</td>
                             <td>{item.category}</td>
                             <td>${item.amount}</td>
-                            <td>{item.staffId?.name || ''} - {item.staffId?.role || ''}</td>
+                            <td>{item.staff_id ? staffNames[item.staff_id] || 'Former staff' : '-'}</td>
                             <td>{item.description || '-'}</td>
-                            <td>{item.notes}</td>
                             <td>
                                 <button className="btn edit"
                                     onClick={() => handleRowClick(item, 'edit', 'operating')}>Edit</button>

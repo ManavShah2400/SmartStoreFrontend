@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
 import Modal from "react-modal";
-import { handleError, handleSuccess, baseUrl } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
 
-function EditStaffModal({ show, onClose, onSuccess, item, token }) {
+function EditStaffModal({ show, onClose, onSuccess, item, token, storeId }) {
 
     const [loading, setLoading] = useState(false);
+    // The email is the person's login, so only they may change it
+    const isSelf = String(item?.id) === localStorage.getItem('UserId');
     const [form, setForm] = useState({
         name: "",
         role: "",
@@ -30,11 +32,8 @@ function EditStaffModal({ show, onClose, onSuccess, item, token }) {
     const handleSubmit = async e => {
         e.preventDefault();
         setLoading(true);
-        // if (!selectedStaffId || !form.date || !form.startTime || !form.endTime) {
-        //   return handleError("All fields are required")
-        // }
         try {
-            const url = `${baseUrl}/staff/staffId/${item._id}`;
+            const url = `${baseUrl}/staff/${storeId}/staffId/${item.id}`;
 
             const response = await fetch(url, {
                 method: "PUT",
@@ -45,6 +44,7 @@ function EditStaffModal({ show, onClose, onSuccess, item, token }) {
                 body: JSON.stringify({
                     name: form.name,
                     role: form.role,
+                    role_in_store: form.role,
                     email: form.email,
                     phone: form.phone
                 })
@@ -54,10 +54,9 @@ function EditStaffModal({ show, onClose, onSuccess, item, token }) {
             if (success) {
                 handleSuccess(message);
                 if (onSuccess) await onSuccess();
-                setForm('');
                 onClose();
             } else {
-                handleError(message);
+                handleError(apiError(result));
             }
         } catch (err) {
             handleError(err);
@@ -73,14 +72,16 @@ function EditStaffModal({ show, onClose, onSuccess, item, token }) {
             <h3 >Edit Staff Details</h3>
             <form onSubmit={handleSubmit}>
                 <input name="name" value={form.name} type="text" placeholder="Full Name" onChange={handleChange} required />
-                <select value={form.role} onChange={handleChange}>
+                <select name="role" value={form.role} onChange={handleChange} required disabled={form.role === 'Owner'}>
                     <option value="">Select Role</option>
+                    {form.role === 'Owner' ? <option value="Owner">Owner</option> : null}
                     <option value="Manager">Manager</option>
                     <option value="Employee">Employee</option>
                 </select>
-                <input name="email" value={form.email} type="text" placeholder="Email" onChange={handleChange} required />
+                <input name="email" value={form.email} type="text" placeholder="Email" onChange={handleChange} required
+                    readOnly={!isSelf} title={isSelf ? undefined : 'Only the staff member can change their own email'} />
                 <input name="phone" value={form.phone} type="text" placeholder="Phone Number" onChange={handleChange} />
-                <button type="submit">Edit</button>
+                <button type="submit" disabled={loading}>Edit</button>
                 <button onClick={onClose} type="button">Cancel</button>
             </form>
         </Modal>

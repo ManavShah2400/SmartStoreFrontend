@@ -1,22 +1,22 @@
 import React from "react";
 import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 
-function DeleteTaskModal({ path, onClose, onSuccess, item }) {
+function DeleteTaskModal({ path, onClose, onSuccess, item, storeId }) {
 
     const handleDeleteTask = async (event) => {
         event.preventDefault();
-        console.log('Delete a Task');
-        if (!item._id) {
-            return handleError('Task was not found! Please try again');
+        if (!item?.id || !storeId) {
+            return handleError('Item was not found! Please try again');
         }
         try {
             const token = localStorage.getItem('token');
-            const url = path === "Schedule" ? `${baseUrl}/schedule/delete/${item._id}`
-                : path === "Inventory" ? `${baseUrl}/inventory/delete/${item._id}`
-                    : path === "Invoice" ? `${baseUrl}/invoice/delete/${item._id}`
-                        : path === "Operating" ? `${baseUrl}/operatingCost/delete/${item._id}`
-                            : path === "Sales" ? `${baseUrl}/salesAndProfile/delete/${item._id}`
-                                : `${baseUrl}/task/taskId/${item._id}`;
+            const url = path === "Schedule" ? `${baseUrl}/schedule/${storeId}/delete/${item.id}`
+                : path === "Inventory" ? `${baseUrl}/inventory/${storeId}/delete/${item.id}`
+                    : path === "Invoice" ? `${baseUrl}/invoice/${storeId}/delete/${item.id}`
+                        : path === "Operating" ? `${baseUrl}/operatingCost/${storeId}/delete/${item.id}`
+                            : path === "Sales" ? `${baseUrl}/salesAndProfile/${storeId}/delete/${item.id}`
+                                : path === "Staff" ? `${baseUrl}/staff/${storeId}/staffId/${item.id}`
+                                    : `${baseUrl}/task/${storeId}/taskId/${item.id}`;
 
             const response = await fetch(url, {
                 method: "DELETE",

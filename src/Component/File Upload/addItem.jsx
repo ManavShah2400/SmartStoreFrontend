@@ -6,11 +6,10 @@ const AddItem = ({ onClose, onSuccess }) => {
     const [form, setForm] = useState({
         vendorId: '',
         itemName: '',
-        unitPrice: 0,
+        unitPrice: '',
         size: '',
     });
-    // console.log(items);
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
         try {
@@ -18,13 +17,12 @@ const AddItem = ({ onClose, onSuccess }) => {
                 return handleError("All fields are required");
             }
             const newItem = {
-                'Vendor Item Id': form.vendorId,
-                'Item Name': form.itemName,
-                'Unit Price': form.unitPrice,
-                'Size': form.size
+                vendor_item_id: form.vendorId,
+                item_name: form.itemName,
+                unit_price: Number(form.unitPrice),
+                size: form.size
             }
-            console.log(newItem);
-            if (onSuccess) onSuccess(newItem);
+            if (onSuccess) await onSuccess(newItem);
         } catch (err) {
             console.log('Error:', err);
             handleError(err);
@@ -56,7 +54,7 @@ const AddItem = ({ onClose, onSuccess }) => {
                 </div>
                 <div className="modalField">
                     <label>Unit Price ($) :</label>
-                    <input type="number"
+                    <input type="number" min="0" step="0.01"
                         placeholder="Unit Price ($)"
                         name="unitPrice"
                         value={form.unitPrice}

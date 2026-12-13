@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Icons } from "../Assest/icons";
 import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
-import { handleError, handleSuccess, baseUrl, dateFormat } from "../Common/utils";
+import { handleError, baseUrl, dateFormat, apiError } from "../Common/utils";
 import Modal from "react-modal";
 import UploadSales from "./UploadSales";
 import { Grid, Paper, Typography } from '@mui/material';
@@ -22,28 +22,28 @@ const SalesAndProfit = () => {
     const [netProfit, setNetProfit] = useState('');
     const [grandTotal, setGrandTotal] = useState('');
     const profitColor = netProfit > 0 ? '#388e3c' : '#d32f2f';
-    const [selectedMonth, setSelectedMonth] = useState(null);
+    const [selectedMonth, setSelectedMonth] = useState(() => new Date());
     const [isPickerOpen, setIsPickerOpen] = useState(false);
     const [salesDisplay, setSalesDisplay] = useState([]);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
-    const [totalSales, setTotalSales] = useState(1);
     const limit = 10;
     const [showDelete, setShowDelete] = useState(false);
     const [selectedSale, setSelectedSale] = useState(null);
 
     const handleMonthChange = (newDate) => {
-        setSelectedMonth(newDate);
+        if (newDate && !isNaN(newDate)) {
+            setSelectedMonth(newDate);
+            setPage(1);
+        }
         setIsPickerOpen(false);
     };
 
-    const getExpenseSummary = useCallback(async (storeId, monthYear, pageNumber) => {
+    const getExpenseSummary = useCallback(async (storeId, month, pageNumber) => {
         setLoading(true);
         try {
-            console.log(monthYear);
             const response = await
-                fetch(`${baseUrl}/salesAndProfile/getTotal/${storeId}?month=${monthYear}&
-                    limit=${limit}&page=${pageNumber}`, {
+                fetch(`${baseUrl}/salesAndProfile/getTotal/${storeId}?month=${format(month, 'MMMM yyyy')}&limit=${limit}&page=${pageNumber}`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -54,8 +54,8 @@ const SalesAndProfit = () => {
             const { success, totalExpense, operatingCosts, grandTotal, totalSales, netProfit, mergedData, sales } = result;
             if (success) {
                 setTotalPages(sales.totalPages);
-                setTotalSales(sales.total);
-                setPage(sales.currentPage);
+                // Deleting the last sale of a page leaves that page empty
+                if (pageNumber > 1 && pageNumber > sales.totalPages) setPage(Math.max(sales.totalPages, 1));
                 setGrandTotal(grandTotal);
                 setNetProfit(netProfit);
                 setSales(totalSales);
@@ -68,10 +68,9 @@ const SalesAndProfit = () => {
                     { name: "Payroll", value: operatingCosts.payroll },
                     { name: "Other", value: operatingCosts.other }
                 ];
-                setData(formatedData);
-                // console.log("Inventory fetched:", result.data);
+                setData(formatedData.filter(entry => entry.value > 0));
             } else {
-                console.error("Error fetching sales:", result.message);
+                handleError(apiError(result));
             }
         } catch (err) {
             console.log(err);
@@ -82,7 +81,6 @@ const SalesAndProfit = () => {
     }, [token]);
 
     useEffect(() => {
-        setSelectedMonth(new Date().toLocaleString("default", { month: "long", year: "numeric" }));
         const savedStoreId = localStorage.getItem('storeId');
         setToken(localStorage.getItem('token'));
         setStoreId(savedStoreId);
@@ -178,6 +176,7 @@ const SalesAndProfit = () => {
                         onClose={() => setShowDelete(false)}
                         onSuccess={() => getExpenseSummary(storeId, selectedMonth, page)}
                         item={selectedSale}
+                        storeId={storeId}
                     />
                 </Modal>
                 {/* Add */}
@@ -194,7 +193,7 @@ const SalesAndProfit = () => {
                     <UploadSales
                         onClose={handleClose}
                         token={token}
-                        onSuccess={() => getExpenseSummary(storeId, selectedMonth)}
+                        onSuccess={() => getExpenseSummary(storeId, selectedMonth, page)}
                         storeId={storeId} />
                 </Modal>
                 {/* <button type="button" className="btnInv">Import CSV</button> */}
@@ -235,12 +234,12 @@ const SalesAndProfit = () => {
                         </thead>
                         <tbody>
                             {salesDisplay.map((item, index) => (
-                                <tr key={item._id}>
-                                    <td>{index + 1}</td>
+                                <tr key={item.id}>
+                                    <td>{(page - 1) * limit + index + 1}</td>
                                     <td>{dateFormat(item.from)}</td>
                                     <td>{dateFormat(item.to)}</td>
                                     <td>{item.note}</td>
-                                    <td>{item.sale}</td>
+                                    <td>${item.sale_amount}</td>
                                     <td>
                                         <button className="btn delete" onClick={() => handleDelete(item)}>Delete</button>
                                     </td>
@@ -249,7 +248,7 @@ const SalesAndProfit = () => {
                             )}
                         </tbody>
                     </table>
-                    {(totalSales > 5 ?
+                    {(totalPages > 1 ?
                         <div className="pagination" style={{
                             marginTop: '20px',
                             display: 'flex', justifyContent: 'center'

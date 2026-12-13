@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import Modal from "react-modal";
-import { handleError, handleSuccess, baseUrl } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl, toDateInput, apiError } from "../Common/utils";
 
 function AddTaskModal({ onClose, storeId, onSuccess, item }) {
     const [loading, setLoading] = useState(false);
@@ -21,12 +20,11 @@ function AddTaskModal({ onClose, storeId, onSuccess, item }) {
             setForm({
                 title: item.title || '',
                 description: item.description || '',
-                // assignedTo: item.assignedTo._id || '',
                 status: item.status || '',
                 notes: item.note || '',
-                dueDate: item.dueDate || ''
+                dueDate: toDateInput(item.dueDate)
             });
-            setSelectedStaffId(item.assignedTo._id || '');
+            setSelectedStaffId(item.assignedTo ? String(item.assignedTo) : '');
         } else {
             setForm({
                 title: "",
@@ -44,7 +42,6 @@ function AddTaskModal({ onClose, storeId, onSuccess, item }) {
     };
 
     const fetchStaffForStore = async (storeId) => {
-        console.log(userId);
         try {
             const token = localStorage.getItem('token');
             const response = await fetch(`${baseUrl}/staff/${storeId}`, {
@@ -72,17 +69,14 @@ function AddTaskModal({ onClose, storeId, onSuccess, item }) {
 
     const handleSubmit = async e => {
         e.preventDefault();
-        setLoading(true);
-        console.log(form.title);
-        console.log(selectedStaffId);
-        if (!form.title || !selectedStaffId) {
+        if (!form.title || !selectedStaffId || !form.dueDate) {
             return handleError("All fields are required")
-        } try {
-            console.log(userId);
+        }
+        setLoading(true);
+        try {
             const token = localStorage.getItem('token');
-            const url = isEdit ? `${baseUrl}/task/taskId/${item._id}`
-                : `${baseUrl}/task/create-task`;
-            console.log("DueDate", form.dueDate)
+            const url = isEdit ? `${baseUrl}/task/${storeId}/taskId/${item.id}`
+                : `${baseUrl}/task/create-task/${storeId}`;
             const response = await fetch(url, {
                 method: isEdit ? "PUT" : "POST",
                 headers: {
@@ -90,15 +84,13 @@ function AddTaskModal({ onClose, storeId, onSuccess, item }) {
                     'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify({
-                    storeId: storeId,
                     title: form.title,
                     description: form.description,
-                    assignedTo: selectedStaffId === "Me" ? userId : selectedStaffId,
-                    assignedBy: userId,
+                    assignedTo: Number(selectedStaffId === "Me" ? userId : selectedStaffId),
                     dueDate: form.dueDate,
-                    status: 'Pending',
                     note: form.notes,
-                    isPersonal: selectedStaffId === "Me" ? true : false
+                    // The API starts new tasks as Pending
+                    ...(isEdit ? { status: form.status } : { assignedBy: Number(userId) })
                 })
             });
             const result = await response.json();
@@ -116,7 +108,7 @@ function AddTaskModal({ onClose, storeId, onSuccess, item }) {
                 });
                 onClose();
             } else {
-                handleError(message);
+                handleError(apiError(result));
             }
         } catch (err) {
             handleError(err);
@@ -153,11 +145,15 @@ function AddTaskModal({ onClose, storeId, onSuccess, item }) {
                         >
                             <option value="">Select Staff</option>
                             <option value="Me">Personal</option>
-                            {(staffOptions || []).map((staff) => (
-                                <option key={staff._id} value={staff._id}>
+                            {staffOptions.filter((staff) => String(staff.id) !== userId).map((staff) => (
+                                <option key={staff.id} value={staff.id}>
                                     {staff.name} — {staff.role}
                                 </option>
                             ))}
+                            {/* Employees cannot load the staff list, so keep the current person selectable */}
+                            {item && String(item.assignedTo) !== userId
+                                && !staffOptions.some((staff) => staff.id === item.assignedTo) ?
+                                <option value={item.assignedTo}>{item.assigned_to_name || 'Former staff'}</option> : null}
                         </select>
                     </div>
                     <div className="modalField">
@@ -170,10 +166,18 @@ function AddTaskModal({ onClose, storeId, onSuccess, item }) {
                             placeholder="Due Date"
                             type="date"
                             value={form.dueDate}
-                            onChange={handleChange} />
+                            onChange={handleChange} required />
                     </div>
+                    {isEdit ? <div className="modalField">
+                        <label>Status</label>
+                        <select name="status" value={form.status} onChange={handleChange}>
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div> : null}
                 </div>
-                <button type="submit">{isEdit ? 'Update Task' : 'Add Task'}</button>
+                <button type="submit" disabled={loading}>{isEdit ? 'Update Task' : 'Add Task'}</button>
                 <button onClick={onClose} type="button">Cancel</button>
             </form>
         </div>

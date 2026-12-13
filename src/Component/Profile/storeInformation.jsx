@@ -1,34 +1,23 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { handleError, handleSuccess, baseUrl } from "../Common/utils";
+import { useNavigate } from "react-router-dom";
+import { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
 
-const StoreInformation = ({ storeId, token }) => {
+const BUSINESS_TYPES = ["Liquor Store", "Gas Store", "Grocery Store", "Convenience Store"];
+
+const StoreInformation = ({ storeId, token, isSetup = false }) => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
-    const [businessType, setBusinessType] = useState("");
     const [selectedBusinessType, setSelectedBusinessType] = useState('');
-    const [ownerEmail, setOwnerEmail] = useState('');
+    const [otherBusinessType, setOtherBusinessType] = useState("");
     const [storeName, setStoreName] = useState('');
+    const [phone, setPhone] = useState('');
     const [streetAddress, setStreetAddress] = useState('');
     const [city, setCity] = useState('');
     const [zipCode, setZipCode] = useState('');
     const [state, setState] = useState('');
-    const [getmasterList, setMasterList] = useState(false);
-    const [Country, setCountry] = useState('United States of America');
-    const location = useLocation();
     const [selectedFile, setSelectedFile] = useState(null);
 
-    const getButtonText = () => {
-        if (location.pathname === '/signup/store-setup') {
-            return 'Create Store';
-        } else if (location.pathname === '/Sidebar/store-settings') {
-            return 'Update'
-        }
-    }
     const fetchStoreDetails = useCallback(async (storeIdParam) => {
-        // console.log(storeIdParam);
-        // console.log('Using token:', token);
-        if (!storeIdParam) return null;
         try {
             setLoading(true);
             const response = await fetch(`${baseUrl}/store/storeId/${storeIdParam}`, {
@@ -40,36 +29,34 @@ const StoreInformation = ({ storeId, token }) => {
             });
 
             const result = await response.json();
-            if (result.success) {
-                console.log(result.data.masterList);
-                console.log(result.data.businessType);
-                setOwnerEmail(result.data.ownerId.email);
-                setBusinessType(result.data.businessType);
-                setStoreName(result.data.businessName);
-                setStreetAddress(result.data.streetAddress);
-                setCity(result.data.city);
-                setState(result.data.state);
-                setZipCode(result.data.zipCode);
-                setCountry(result.data.country);
-                setMasterList(result.data.masterList);
-                console.log('after', getmasterList);
+            const store = result.data?.[0];
+            if (result.success && store) {
+                const type = store.business_type || '';
+                const isListed = type === '' || BUSINESS_TYPES.includes(type);
+                setSelectedBusinessType(isListed ? type : 'Other');
+                setOtherBusinessType(isListed ? '' : type);
+                setStoreName(store.business_name || '');
+                setPhone(store.phone || '');
+                setStreetAddress(store.address || '');
+                setCity(store.city || '');
+                setState(store.state || '');
+                setZipCode(store.zipcode || '');
             } else {
-                // setTypes([]); // ← important fallback
+                handleError(apiError(result));
             }
         } catch (error) {
-            console.error('Error fetching staff:', error);
-            // setTypes([]); // ← important fallback on network failure too
+            console.error('Error fetching store:', error);
+            handleError(error);
         } finally {
             setLoading(false);
         }
-    }, [getmasterList, token]);
+    }, [token]);
     useEffect(() => {
-        if (storeId) {
+        if (storeId && token) {
             fetchStoreDetails(storeId);
         }
-    }, [storeId, fetchStoreDetails]);
+    }, [storeId, token, fetchStoreDetails]);
 
-    //${baseUrl}/store/684dfb4209a14521f8842736
     const handleUpload = async () => {
         // e.preventDefault();
         setLoading(true);
@@ -84,14 +71,14 @@ const StoreInformation = ({ storeId, token }) => {
         try {
             const response = await fetch(`${baseUrl}/invoice/sync-master-inventory/${storeId}`, {
                 method: "POST",
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
                 body: formData,
             });
             const result = await response.json();
-            console.log(result);
             if (result.success) {
-                handleSuccess('File Uploaded successfully');
+                handleSuccess(result.message);
             } else {
-                handleError("Invalid data received from server.");
+                handleError(apiError(result));
             }
             setSelectedFile(null); // reset file input
         } catch (error) {
@@ -108,80 +95,61 @@ const StoreInformation = ({ storeId, token }) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        navigate('/Sidebar/store-settings');
-        if (!ownerEmail) {
-            console.log("owner email");
+        const businessType = selectedBusinessType === 'Other' ? otherBusinessType.trim() : selectedBusinessType;
+        if (!businessType || !storeName || !streetAddress || !city || !zipCode || !state) {
+            return handleError('All fields except the phone number are required');
         }
-        console.log(ownerEmail, businessType, storeName, streetAddress, city, zipCode, state, Country);
-        if (!businessType || !ownerEmail || !storeName || !streetAddress || !city || !zipCode || !state || !Country) {
-            console.log(ownerEmail, businessType, storeName, streetAddress, city, zipCode, state, Country);
-            return handleError('Marked Fields are required');
-        }
-
         if (!token) {
             return handleError('User not authenticated. Please log in.');
         }
-        let response;
-        if (location.pathname === '/Signup/store-setup') {
-            const url = "${baseUrl}/store/create-store"
-            response = await fetch(url, {
-                method: "POST",
+        setLoading(true);
+        try {
+            const response = await fetch(isSetup ? `${baseUrl}/store/create` : `${baseUrl}/store/storeId/${storeId}`, {
+                method: isSetup ? "POST" : "PUT",
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify({
-                    owner_email: ownerEmail,
+                    ...(isSetup ? { ownerId: localStorage.getItem('UserId') } : {}),
                     business_type: businessType,
                     business_name: storeName,
-                    street_address: streetAddress,
+                    address: streetAddress,
                     city,
                     state,
-                    zip_code: zipCode,
-                    country: Country
+                    zipcode: zipCode,
+                    phone
                 })
-            })
-        } else if (location.pathname === '/Sidebar/store-settings') {
-            const url = `${baseUrl}/store/storeId/${storeId}`
-            response = await fetch(url, {
-                method: "PUT",
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    owner_email: ownerEmail,
-                    business_type: businessType,
-                    business_name: storeName,
-                    street_address: streetAddress,
-                    city,
-                    state,
-                    zip_code: zipCode,
-                    country: Country
-                })
-            })
-        }
-
-        const result = await response.json();
-        const { success, message } = result
-        if (success) {
-            handleSuccess(message);
+            });
+            const result = await response.json();
+            if (result.success) {
+                handleSuccess(result.message);
+                localStorage.setItem('storeName', storeName);
+                if (isSetup) {
+                    localStorage.setItem('storeId', result.storeId);
+                    navigate('/dashboard');
+                }
+            } else {
+                handleError(apiError(result));
+            }
+        } catch (err) {
+            handleError(err);
+        } finally {
+            setLoading(false);
         }
     }
 
     return (
         <form onSubmit={handleSubmit}>
             {loading && <p>Loading...</p>}
-            <div className="master-list" style={{
-                background: getmasterList === false ? 'transparent' : 'rgb(240 223 223)',
-                border: getmasterList === false ? 'transparent' : '2px solid rgb(255 187 187)'
-            }}>
+            {/* Items are imported into a store, so the store has to exist first */}
+            {!isSetup && <div className="master-list" style={{ background: 'transparent' }}>
                 <h3>Master Inventory List</h3>
                 <div>
-                    <input type="file" className="mb-4" onChange={handleFileChange} />
+                    <input type="file" accept=".csv" className="mb-4" onChange={handleFileChange} />
                     <button type="button" className="btnInv" onClick={handleUpload} disabled={loading} >Upload</button>
                 </div>
-            </div>
+            </div>}
             <div className="input-div">
                 <label className="profile-label">Business Type</label>
                 <select
@@ -204,17 +172,17 @@ const StoreInformation = ({ storeId, token }) => {
                         className="inputFieldProfile"
                         placeholder="Other Business Type"
                         type="text"
-                        value={businessType}
-                        onChange={(e) => setBusinessType(e.target.value)}/>
+                        value={otherBusinessType}
+                        onChange={(e) => setOtherBusinessType(e.target.value)}/>
                 </div>
                 : null}
             <hr />
             <div className="input-div">
-                <label className="profile-label">Owner's email</label>
+                <label className="profile-label">Store Phone</label>
                 <input className="inputFieldProfile"
-                    placeholder="Owner's Email"
-                    value={ownerEmail}
-                    onChange={(e) => setOwnerEmail(e.target.value)} />
+                    placeholder="Store Phone (Optional)"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)} />
             </div>
             <hr />
             <div className="input-div">
@@ -264,16 +232,8 @@ const StoreInformation = ({ storeId, token }) => {
                     onChange={(e) => setZipCode(e.target.value)} />
             </div>
             <hr />
-            <div className="input-div">
-                <label className="profile-label">Country</label>
-                <input className="inputFieldProfile"
-                    placeholder="Country"
-                    value={Country}
-                    onChange={(e) => setCountry(e.target.value)} />
-            </div>
-            <hr />
             <div className="button-container">
-                <button type="submit" className="submitButtonProfile" >{getButtonText()}</button>
+                <button type="submit" className="submitButtonProfile" disabled={loading}>{isSetup ? 'Create Store' : 'Update'}</button>
             </div>
         </form>
     );
