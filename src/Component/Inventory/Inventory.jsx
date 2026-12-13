@@ -25,6 +25,8 @@ function Inventory() {
     const [selectedItem, setSelectedItem] = useState(null);
     const [search, setSearch] = useState('');
     const [token, setToken] = useState(null);
+    // Search and filter results come back as one unpaged list
+    const [isFiltered, setIsFiltered] = useState(false);
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const filter = queryParams.get("filter");
@@ -32,11 +34,10 @@ function Inventory() {
     // Fetch inventory
     const fetchInventory = useCallback(async (storeIdParam, pageNumber) => {
         try {
-            setLoading(true);
-            console.log(storeIdParam);
             if (!storeIdParam) return null;
+            setLoading(true);
             const response = await fetch(
-                filter === "low-stock" ? `${baseUrl}/inventory/get/low-stock/${storeIdParam}`
+                filter === "low-stock" ? `${baseUrl}/inventory/get/low-stock/${storeIdParam}?limit=${limit}&page=${pageNumber}`
                     : `${baseUrl}/inventory/get/${storeIdParam}?limit=${limit}&page=${pageNumber}`, {
                 method: 'GET',
                 headers: {
@@ -48,9 +49,11 @@ function Inventory() {
             const { success } = result;
             if (success) {
                 setInventory(result.data);
-                console.log(result.pagination.totalPages);
-                setTotalPages(result.pagination.totalPages);
-                setPage(result.pagination.currentPage);
+                const pages = Math.max(result.pagination.totalPages, 1);
+                setTotalPages(pages);
+                setIsFiltered(false);
+                // Deleting the last item of a page leaves that page empty
+                if (pageNumber > pages) setPage(pages);
             } else {
                 console.error("Error fetching inventory:", result.message);
                 setInventory([]);
@@ -64,9 +67,10 @@ function Inventory() {
     }, [token, filter]);
 
     const fetchInventorySearch = async (query, storeIdParam) => {
+        if (!query.trim()) return fetchInventory(storeIdParam, page);
         setLoading(true);
         try {
-            const response = await fetch(`${baseUrl}/inventory/${storeIdParam}/search?query=${query}`, {
+            const response = await fetch(`${baseUrl}/inventory/${storeIdParam}/search?query=${encodeURIComponent(query)}`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
@@ -78,11 +82,12 @@ function Inventory() {
             if (success) {
                 handleSuccess(message);
                 setInventory(result.data);
-                console.log("Inventory fetched:", result.data);
             } else {
-                console.error("Error fetching inventory:", result.message);
+                // 404 only means nothing matched
+                if (response.status !== 404) handleError(message);
                 setInventory([]);
             }
+            setIsFiltered(true);
         } catch (err) {
             console.log("Error: ", err.message);
             handleError(err.message);
@@ -92,16 +97,20 @@ function Inventory() {
     }
 
     const fetchInventoryFilter = async (filters, storeIdParam) => {
-        setLoading(true);
         if (!storeIdParam || !filters) return null;
+        setLoading(true);
         const params = new URLSearchParams();
         if (filters.sku) params.append("sku", filters.sku);
         if (filters.category) params.append("category", filters.category);
         if (filters.status) params.append("status", filters.status);
-        if (filters.minStock) params.append("minStock", filters.minStock);
-        if (filters.maxStock) params.append("maxStock", filters.maxStock);
-        if (filters.minPrice) params.append("minPrice", filters.minPrice);
-        if (filters.maxPrice) params.append("maxPrice", filters.maxPrice);
+        if (filters.minStock !== undefined) params.append("minStock", filters.minStock);
+        if (filters.maxStock !== undefined) params.append("maxStock", filters.maxStock);
+        if (filters.minPrice !== undefined) params.append("minPrice", filters.minPrice);
+        if (filters.maxPrice !== undefined) params.append("maxPrice", filters.maxPrice);
+        if (!params.toString()) {
+            // An empty filter goes back to the full list
+            return fetchInventory(storeIdParam, page);
+        }
         try {
             const response = await fetch(`${baseUrl}/inventory/${storeIdParam}/filter?${params.toString()}`, {
                 method: 'GET',
@@ -115,11 +124,12 @@ function Inventory() {
             if (success) {
                 handleSuccess(message);
                 setInventory(result.data);
-                console.log("Inventory fetched:", result.data);
             } else {
-                console.error("Error fetching inventory:", result.message);
+                // 404 only means nothing matched
+                if (response.status !== 404) handleError(message);
                 setInventory([]);
             }
+            setIsFiltered(true);
         } catch (err) {
             console.log("Error: ", err.message);
             handleError(err.message);
@@ -213,7 +223,7 @@ function Inventory() {
                     className="demo">
                     <AddProductModel
                         onClose={handleClose}
-                        onSuccess={() => fetchInventory(storeId)}
+                        onSuccess={() => fetchInventory(storeId, page)}
                         storeId={storeId} />
                 </Modal>
 
@@ -244,15 +254,10 @@ function Inventory() {
                 </thead>
                 <tbody>
                     {inventory.map((item, index) => {
-                        const status = item.isLowStock
-                            ? 'Low Stock'
-                            : item.stock === 0
-                                ? 'Out of Stock'
-                                : 'In Stock'
                         return (
 
                             <tr key={item.id} >
-                                <td>{(page - 1) * limit + (index + 1)}</td>
+                                <td>{(isFiltered ? 0 : (page - 1) * limit) + (index + 1)}</td>
                                 <td style={{
                                     background:
                                         item.threshold != null
@@ -264,7 +269,7 @@ function Inventory() {
                                 <td>${item.sell_price}</td>
                                 <td>{item.quantity}</td>
                                 <td>
-                                    <span className={getStatusClass(status)}>{status}</span>
+                                    <span className={getStatusClass(item.status)}>{item.status}</span>
                                 </td>
                                 <td>
                                     <button className="btn edit" onClick={() => handleEdit(item)}>Edit</button>
@@ -283,7 +288,7 @@ function Inventory() {
                         <EditButtonModal
                             onClose={handleClose}
                             storeId={storeId}
-                            onSuccess={() => fetchInventory(storeId)}
+                            onSuccess={() => fetchInventory(storeId, page)}
                             item={selectedItem}
                         />
                     </Modal>
@@ -296,13 +301,14 @@ function Inventory() {
                         <DeleteTaskModal
                             path={"Inventory"}
                             onClose={handleClose}
-                            onSuccess={() => fetchInventory(storeId)}
+                            onSuccess={() => fetchInventory(storeId, page)}
                             item={selectedItem}
+                            storeId={storeId}
                         />
                     </Modal>
                 </tbody>
             </table>
-            {(inventory.length > 10 ?
+            {(!isFiltered && totalPages > 1 ?
                     <div className="pagination" style={{ marginTop: '20px', display: 'flex', justifyContent: 'center' }}>
                         <button onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
                             disabled={page === 1 || loading}

@@ -1,18 +1,16 @@
 import React, { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import '../Profile/Profile.css';
 import StoreInformation from "./storeInformation";
 import StaffInformation from "./staffInformation";
 import InvoiceInformation from "./InvoiceInformation";
 
 function Profile() {
+    const location = useLocation();
+    // A new owner lands here right after sign up, before any store exists
+    const isSetup = location.pathname.toLowerCase() === '/signup/store-setup';
     const [storeId, setStoreId] = useState('');
     const [token, setToken] = useState('');
-
-    useEffect(() => {
-        // Fetch the email from localStorage when the component loads
-        const storeIdFrom = localStorage.getItem('storeId');
-        setStoreId(storeIdFrom);
-    }, []);
 
     useEffect(() => {
         const storedToken = localStorage.getItem("token");
@@ -25,7 +23,8 @@ function Profile() {
     const [activeSection, setActiveSection] = useState("Store Info");
 
     const renderSection = () => {
-        if (!storeId) return <p>Loading...</p>;
+        if (isSetup) return <StoreInformation token={token} isSetup />;
+        if (!storeId) return <p>No store selected. Please log in again.</p>;
         switch (activeSection) {
             case "Store Info":
                 return <StoreInformation storeId={storeId} token={token} />;
@@ -50,18 +49,18 @@ function Profile() {
                 >
                     Store Information
                 </button>
-                <button
+                {!isSetup && <button
                     className={activeSection === "Staff" ? "active" : ""}
                     onClick={() => setActiveSection("Staff")}
                 >
                     Staff Information
-                </button>
-                <button
+                </button>}
+                {!isSetup && <button
                     className={activeSection === "Invoice" ? "active" : ""}
                     onClick={() => setActiveSection("Invoice")}
                 >
-                    Invoice
-                </button>
+                    Invoice Types
+                </button>}
             </div>
 
             {/* Content */}

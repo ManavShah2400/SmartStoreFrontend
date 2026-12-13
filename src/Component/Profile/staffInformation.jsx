@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
+import Modal from "react-modal";
 import { Icons } from "../Assest/icons";
-import { handleError, handleSuccess, baseUrl } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
 import EditStaffModal from "./EditStaffModal";
 import DeleteTaskModal from "../Task/DeleteTaskModal";
 
@@ -26,9 +27,7 @@ const StaffInformation = ({ storeId, token }) => {
             });
             const result = await response.json();
             if (result.success) {
-                console.log(result.data);
                 setStaffList(result.data);
-                // setStaffList([...staffList, { staffFullName, staffNumber, staffEmail, role }]);
             } else {
                 setStaffList([]); // ← important fallback
             }
@@ -39,18 +38,17 @@ const StaffInformation = ({ storeId, token }) => {
     }, [token] );
 
     useEffect(() => {
-        console.log("Fetching staff list...");
-        if (storeId) {
-            if (storeId) fetchStaffForStore(storeId);
-        }
-    }, [storeId, fetchStaffForStore]);
+        if (storeId && token) fetchStaffForStore(storeId);
+    }, [storeId, token, fetchStaffForStore]);
 
     const handleAddStaff = async (e) => {
-        setLoading(true);
         e.preventDefault();
+        if (!staffFullName || !staffEmail || !staffNumber || !role) {
+            return handleError('All fields are required');
+        }
+        setLoading(true);
         try {
-            if (!staffEmail) return;
-            const url = `${baseUrl}/staff/stores/${storeId}/staff`;
+            const url = `${baseUrl}/staff/create`;
             const response = await fetch(url, {
                 method: "POST",
                 headers: {
@@ -61,13 +59,13 @@ const StaffInformation = ({ storeId, token }) => {
                     name: staffFullName,
                     email: staffEmail,
                     phone: staffNumber,
-                    role: role
+                    role: role,
+                    storeId: storeId
                 })
             });
             const result = await response.json();
-            const { success, message, error } = result;
+            const { success, message } = result;
             if (success) {
-                console.log("In success");
                 handleSuccess(message);
                 await fetchStaffForStore(storeId);
                 setStaffEmail('');
@@ -75,11 +73,13 @@ const StaffInformation = ({ storeId, token }) => {
                 setStaffNUmber('');
                 setRole('');
             } else {
-                handleError(error);
+                handleError(apiError(result));
             }
         } catch (err) {
             console.log("Error: ", err);
             handleError(`Something went wrong: ${err}`);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -140,7 +140,7 @@ const StaffInformation = ({ storeId, token }) => {
             </div>
             <hr />
             <div className="button-container">
-                <button type="button" onClick={handleAddStaff} className="submitButton">
+                <button type="button" onClick={handleAddStaff} disabled={loading} className="submitButton">
                     {loading ? (
                         <span>
                             <span className="loader mr-2 inline-block"></span> Loading...
@@ -154,7 +154,7 @@ const StaffInformation = ({ storeId, token }) => {
                 <h3>Current Staff List</h3>
                 <ul className="staff-list mt-2">
                     {staffList.map((member) => (
-                        <li key={member._id} className="staff-underlist">
+                        <li key={member.id} className="staff-underlist">
                             <div className="staff-div">
                                 <span>Name: {member.staffFullName || member.name} — Role: {member.role}</span>
                                 <span>Email: {member.staffEmail || member.email} - Phone Number: {member.staffNumber || member.phone}</span>
@@ -169,23 +169,30 @@ const StaffInformation = ({ storeId, token }) => {
                     ))}
                 </ul>
             </div>
-            {selectedItem && (
+            {showEdit && (
                 <EditStaffModal
                     show={showEdit}
                     onClose={handleClose}
                     onSuccess={() => fetchStaffForStore(storeId)}
                     item={selectedItem}
+                    storeId={storeId}
                     token={token}
                 />
             )}
-            {selectedItem && (
+            <Modal
+                isOpen={showDelete}
+                onRequestClose={handleClose}
+                ariaHideApp={false}
+                id="delete-modal"
+                className="demo">
                 <DeleteTaskModal
-                    show={showDelete}
+                    path={"Staff"}
                     onClose={handleClose}
                     onSuccess={() => fetchStaffForStore(storeId)}
                     item={selectedItem}
+                    storeId={storeId}
                 />
-            )}
+            </Modal>
         </div>
 
     );

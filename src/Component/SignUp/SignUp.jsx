@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import TextButton from "../Common/TextButton";
 import '../SignUp/SignUp.css';
 import { useNavigate } from "react-router-dom";
-import PasswordField, { handleError, handleSuccess, baseUrl } from "../Common/utils";
+import PasswordField, { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
 import { Images } from "../Assest/images";
 
 
@@ -24,14 +24,13 @@ function Signup() {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        setLoading(true);
-        console.log(name, email, password, role);
-        if (!name || !email || !password || !role) {
+        if (!name || !email || !password || !role || !phone) {
             return handleError('All fields are required!');
         }
-        if (role === "") {
-            return handleError('Please select the role');
+        if (!/^\d{10}$/.test(phone)) {
+            return handleError('Phone number must be exactly 10 digits');
         }
+        setLoading(true);
         try {
             if (password !== confirmPassword) {
                 handleError("Password didn't matched");
@@ -49,34 +48,26 @@ function Signup() {
                     body: JSON.stringify({ name, email, password, role, phone })
                 })
                 const result = await response.json();
-                const { success, message, error, jwtToken } = result;
-                console.log("before success", result);
+                const { success, message, jwtToken, userId } = result;
                 if (success) {
                     handleSuccess(message);
 
-                    // Store values in localStorage
-                    localStorage.setItem('token', jwtToken);
-                    localStorage.setItem('email', email);
-                    localStorage.setItem('role', role);
-
-                    console.log("Outsie of navigation")
                     if (role === "Owner") {
-                        console.log("navigate to profile")
+                        // Start clean, then keep the owner signed in to create their store
+                        localStorage.clear();
+                        localStorage.setItem('token', jwtToken);
+                        localStorage.setItem('email', email);
+                        localStorage.setItem('role', role);
+                        localStorage.setItem('UserId', userId);
                         navigate('/signup/store-setup');
                     } else {
                         navigate('/login');
                     }
-                } else if (error) {
-                    const details = error?.details[0].message
-                    handleError(details);
-                    setPassword('');
-                    setConfirmPassword('');
-                } else if (!success) {
-                    handleError(message);
+                } else {
+                    handleError(apiError(result));
                     setPassword('');
                     setConfirmPassword('');
                 }
-                console.log(result);
             }
         } catch (err) {
             handleError(err);
@@ -145,7 +136,7 @@ function Signup() {
                 <div>
                     <span className="signUptext">Have a Account? </span>
                     <TextButton className="signUptext"
-                        label="Sign Ip"
+                        label="Sign In"
                         onClick={() => navigate('/login')}
                     />
                 </div>

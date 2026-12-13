@@ -1,64 +1,125 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Icons } from "../Assest/icons";
-import { handleError, baseUrl } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
 
 const InvoiceInformation = ({ storeId, token }) => {
     const [invoiceType, setInvoiceType] = useState([]);
+    const [name, setName] = useState('');
+    const [editingId, setEditingId] = useState(null);
+    const [loading, setLoading] = useState(false);
     const { Edit, Delete } = Icons;
 
-    const fetchInvoiceType = useCallback(async (storeId) => {
+    const request = useCallback(async (path, method = 'GET', body) => {
+        const response = await fetch(`${baseUrl}/invoiceType/${storeId}${path}`, {
+            method,
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: body ? JSON.stringify(body) : undefined
+        });
+        return response.json();
+    }, [storeId, token]);
+
+    const fetchInvoiceType = useCallback(async () => {
         try {
-            const response = await fetch(`${baseUrl}/invoiceType/get/${storeId}`, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-            const result = await response.json();
-            if (result.success) {
-                console.log(result.data);
-                setInvoiceType(result.data);
-                // setStaffList([...staffList, { staffFullName, staffNumber, staffEmail, role }]);
-            } else {
-                setInvoiceType([]); // ← important fallback
+            const result = await request('');
+            if (result.success) setInvoiceType(result.data);
+            else {
+                handleError(apiError(result));
+                setInvoiceType([]);
             }
         } catch (err) {
             handleError(`Something went wrong: ${err}`);
         }
-    }, [token])
+    }, [request]);
+
     useEffect(() => {
-        console.log("Fetching staff list...");
-        if (storeId) fetchInvoiceType(storeId);
-    }, [storeId, fetchInvoiceType]);
+        if (storeId && token) fetchInvoiceType();
+    }, [storeId, token, fetchInvoiceType]);
+
+    const resetForm = () => {
+        setName('');
+        setEditingId(null);
+    };
+
+    const handleSave = async (e) => {
+        e.preventDefault();
+        if (!name.trim()) return handleError('Name is required');
+        setLoading(true);
+        try {
+            const result = editingId
+                ? await request(`/${editingId}`, 'PUT', { name })
+                : await request('', 'POST', { name });
+            if (result.success) {
+                handleSuccess(result.message);
+                resetForm();
+                fetchInvoiceType();
+            } else {
+                handleError(apiError(result));
+            }
+        } catch (err) {
+            handleError(`Something went wrong: ${err}`);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDelete = async (id) => {
+        if (!window.confirm('Delete this invoice type?')) return;
+        try {
+            const result = await request(`/${id}`, 'DELETE');
+            if (result.success) {
+                handleSuccess(result.message);
+                if (editingId === id) resetForm();
+                fetchInvoiceType();
+            } else {
+                handleError(apiError(result));
+            }
+        } catch (err) {
+            handleError(`Something went wrong: ${err}`);
+        }
+    };
 
     return (
-        <div>
+        <form onSubmit={handleSave}>
             <div className="input-div">
                 <label>Invoice Type</label>
-                <input className="inputFieldProfile" placeholder="Name" />
+                <input
+                    className="inputFieldProfile"
+                    placeholder="Name"
+                    value={name}
+                    maxLength={50}
+                    onChange={(e) => setName(e.target.value)} />
             </div>
             <hr />
             <div className="button-container">
-                <button type="button" className="submitButton">Add Type</button>
+                <button type="submit" className="submitButton" disabled={loading}>
+                    {loading ? 'Saving...' : editingId ? 'Save Type' : 'Add Type'}
+                </button>
+                {editingId && <button type="button" className="submitButton" onClick={resetForm}>Cancel</button>}
             </div>
             <div>
                 <h3>Current Invoice List</h3>
+                {invoiceType.length === 0 && <p>No invoice types yet.</p>}
                 <ul className="staff-list mt-2">
                     {invoiceType.map((type) => (
-                        <li key={type._id} className="staff-underlist">
+                        <li key={type.id} className="staff-underlist">
                             <div className="staff-div">
                                 <span>Name: {type.name}</span>
                             </div>
-                            <button className="btnStaff edit">Edit
+                            <button type="button" className="btnStaff edit"
+                                onClick={() => { setEditingId(type.id); setName(type.name); }}>Edit
                                 <Edit style={{ padding: '0 5px' }} />
                             </button>
-                            <button className="btnStaff delete">Delete
+                            <button type="button" className="btnStaff delete" onClick={() => handleDelete(type.id)}>Delete
                                 <Delete style={{ padding: '0 5px' }} />
                             </button>
                         </li>
                     ))}
                 </ul>
             </div>
-        </div>
+        </form>
     );
 }
 

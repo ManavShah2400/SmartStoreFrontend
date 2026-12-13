@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { handleError, handleSuccess, baseUrl } from "../../Common/utils";
+import { handleError, handleSuccess, baseUrl, toDateInput, apiError } from "../../Common/utils";
 
 const AddExpenseModal = ({ onClose, onSuccess, storeId, token, cost }) => {
     const [loading, setLoading] = useState(false);
@@ -9,9 +9,7 @@ const AddExpenseModal = ({ onClose, onSuccess, storeId, token, cost }) => {
     const [form, setForm] = useState({
         category: '',
         date: '',
-        note: '',
         description: '',
-        // paymentMethod: '',
         totalAmount: ''
     });
     const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
@@ -36,21 +34,18 @@ const AddExpenseModal = ({ onClose, onSuccess, storeId, token, cost }) => {
         }
     };
     useEffect(() => {
-        // console.log(cost);
         if (isEditing && cost) {
             setForm({
                 category: cost.category || '',
-                date: cost.date.split('T')[0] || '',
-                note: cost.note || '',
+                date: toDateInput(cost.date),
                 description: cost.description || '',
                 totalAmount: cost.amount || '',
             });
-            setSelectedStaffId(cost.staffId != null ? cost.staffId._id : '');
+            setSelectedStaffId(cost.staff_id != null ? String(cost.staff_id) : '');
         } else if (!cost) {
             setForm({
                 category: '',
                 date: '',
-                note: '',
                 description: '',
                 totalAmount: '',
             });
@@ -63,15 +58,19 @@ const AddExpenseModal = ({ onClose, onSuccess, storeId, token, cost }) => {
         }
     }, [storeId]);
     const handleSubmit = async (e) => {
-        setLoading(true);
         e.preventDefault();
-        console.log("StoreId: ", storeId);
+        const amount = Number(form.totalAmount);
+        if (!form.category || !form.date || !(amount > 0)) {
+            return handleError('Category, date and an amount above 0 are required');
+        }
+        setLoading(true);
         try {
             //Change url before hosting
-            const url = `${baseUrl}/operatingCost/add/${storeId}`;
+            const url = isEditing ? `${baseUrl}/operatingCost/${storeId}/edit/${cost.id}`
+                : `${baseUrl}/operatingCost/add/${storeId}`;
 
             const response = await fetch(url, {
-                method: "POST",
+                method: isEditing ? "PUT" : "POST",
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
@@ -79,10 +78,9 @@ const AddExpenseModal = ({ onClose, onSuccess, storeId, token, cost }) => {
                 body: JSON.stringify({
                     date: form.date,
                     category: form.category,
-                    notes: form.note,
-                    amount: form.totalAmount,
+                    amount,
                     description: form.description,
-                    staffId: selectedStaffId === "" ? null : selectedStaffId
+                    staff_id: form.category === "Payroll" && selectedStaffId ? Number(selectedStaffId) : null
                 })
             });
             const result = await response.json();
@@ -93,7 +91,7 @@ const AddExpenseModal = ({ onClose, onSuccess, storeId, token, cost }) => {
                 // clearFields();
                 onClose();
             } else {
-                handleError(message);
+                handleError(apiError(result));
             }
 
         } catch (err) {
@@ -133,22 +131,23 @@ const AddExpenseModal = ({ onClose, onSuccess, storeId, token, cost }) => {
                         >
                             <option value="">Select Staff</option>
                             {(staffOptions || []).map((staff) => (
-                                <option key={staff._id} value={staff._id}>
+                                <option key={staff.id} value={staff.id}>
                                     {staff.name} — {staff.role}
                                 </option>
                             ))}
                         </select>
                     </div> : null}
-                    {form.category === "Utility" || form.category === "Payroll" ? <div className="modalField">
-                        <label>description: </label>
+                    <div className="modalField">
+                        <label>Description: </label>
                         <input
                             type="text"
-                            placeholder="Description"
+                            placeholder="Description (Optional)"
                             name="description"
+                            maxLength={100}
                             value={form.description}
                             onChange={handleChange}
                         />
-                    </div> : null}
+                    </div>
                     <div className="modalField">
                         <label>Date: </label>
                         <input
@@ -156,16 +155,6 @@ const AddExpenseModal = ({ onClose, onSuccess, storeId, token, cost }) => {
                             placeholder="Invoice Date"
                             name="date"
                             value={form.date}
-                            onChange={handleChange}
-                        />
-                    </div>
-                    <div className="modalField">
-                        <label>Note: </label>
-                        <input
-                            type="text"
-                            placeholder="Notes (Optional)"
-                            name="note"
-                            value={form.note}
                             onChange={handleChange}
                         />
                     </div>
@@ -184,21 +173,21 @@ const AddExpenseModal = ({ onClose, onSuccess, storeId, token, cost }) => {
                     <div className="modalField">
                         <label>Total Amount: </label>
                         <input
-                            type="text"
-                            placeholder="Total Invoice Amount"
+                            type="number" min="0" step="0.01"
+                            placeholder="Total Amount"
                             name="totalAmount"
                             value={form.totalAmount}
                             onChange={handleChange}
                         />
                     </div>
                 </div>
-                <button type="Submit">
+                <button type="submit" disabled={loading}>
                     {loading ? (
                         <span>
                             <span className="loader mr-2 inline-block"></span> Loading...
                         </span>
                     ) : (
-                        "Add"
+                        isEditing ? "Save" : "Add"
                     )}
                 </button>
                 <button type="button" onClick={onClose} >cancel</button>

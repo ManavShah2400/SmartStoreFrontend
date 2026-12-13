@@ -85,7 +85,7 @@ const FilterProductModel = ({onClose, onSuccess }) => {
                             />
                             <span>to</span>
                             <input type="number"
-                                placeholder="Max Qty"
+                                placeholder="Max Price"
                                 value={maxPrice}
                                 onChange={(e) => setMaxPrice(e.target.value)}
                             />

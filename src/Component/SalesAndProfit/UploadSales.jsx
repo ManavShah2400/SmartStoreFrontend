@@ -1,28 +1,26 @@
 import React, { useState } from "react";
-import { handleError, handleSuccess, baseUrl } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
 
 const UploadSales = ({ onClose, storeId, onSuccess, token }) => {
     const [loading, setLoading] = useState(false);
-    const [selectedFile, setSelectedFile] = useState(null);
     const [form, setForm] = useState({
         from: '',
         to: '',
         note: '',
-        totalAmount: 0
+        totalAmount: ''
     });
     const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
-    const handleFileChange = (event) => {
-        setSelectedFile(event.target.files[0]);
-    };
 
     const handleSubmit = async (e) => {
-        setLoading(true);
         e.preventDefault();
+        if (!form.from || !form.to || !(Number(form.totalAmount) > 0)) {
+            return handleError('Both dates and a sales amount above 0 are required');
+        }
+        if (form.to < form.from) {
+            return handleError('The end date cannot be before the start date');
+        }
+        setLoading(true);
         try {
-            console.log(form.from);
-            console.log(form.to);
-            console.log(form.note);
-            console.log(form.totalAmount);
             const url = `${baseUrl}/salesAndProfile/upload/${storeId}`;
             const response = await fetch(url, {
                 method: "POST",
@@ -34,11 +32,11 @@ const UploadSales = ({ onClose, storeId, onSuccess, token }) => {
                     from: form.from,
                     to: form.to,
                     note: form.note,
-                    sale: form.totalAmount
+                    sale_amount: Number(form.totalAmount)
                 })
             });
             const result = await response.json();
-            const { message, success, error } = result;
+            const { message, success } = result;
             if (success) {
                 handleSuccess(message);
                 if (onSuccess) onSuccess();
@@ -46,12 +44,12 @@ const UploadSales = ({ onClose, storeId, onSuccess, token }) => {
                     from: '',
                     to: '',
                     note: '',
-                    totalAmount: 0
+                    totalAmount: ''
                   });
                   
                 onClose();
             } else {
-                handleError(error);
+                handleError(apiError(result));
             }
         } catch (err) {
             console.log(err);
@@ -65,15 +63,6 @@ const UploadSales = ({ onClose, storeId, onSuccess, token }) => {
             <h2>Upload Sales Report</h2>
             <form onSubmit={handleSubmit}>
                 <div className="invoice-modal">
-                    {/* <div className="form-group">
-                        <input type="file" onChange={handleFileChange} className="mb-4" />
-                        {selectedFile && (
-                            <div className="mb-2">
-                                <p><strong>Selected File:</strong> {selectedFile.name}</p>
-                                <p><strong>Size:</strong> {(selectedFile.size / 1024).toFixed(2)} KB</p>
-                            </div>
-                        )}
-                    </div> */}
                     <div className="modalField">
                         <label>Sale From: </label>
                         <input
@@ -107,7 +96,7 @@ const UploadSales = ({ onClose, storeId, onSuccess, token }) => {
                     <div className="modalField">
                         <label>Sale's Amount: </label>
                         <input
-                            type="text"
+                            type="number" min="0" step="0.01"
                             placeholder="Total Sales"
                             name="totalAmount"
                             value={form.totalAmount}
@@ -115,7 +104,7 @@ const UploadSales = ({ onClose, storeId, onSuccess, token }) => {
                         />
                     </div>
                 </div>
-                <button type="Submit">
+                <button type="submit" disabled={loading}>
                     {loading ? (
                         <span>
                             <span className="loader mr-2 inline-block"></span> Loading...

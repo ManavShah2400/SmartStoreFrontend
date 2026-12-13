@@ -2,14 +2,13 @@ import React, { useState, useEffect, useCallback } from "react";
 import "../Task/Tasks.css";
 import AddTaskModal from "./AddTaskModal";
 import DeleteTaskModal from "./DeleteTaskModal";
-import UpdateTaskModal from "./UpdateTaskModal";
 import { Icons } from "../Assest/icons";
 import FilterTaskModal from "./FilterTaskModal";
-import { handleError, handleSuccess, baseUrl } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl, dateFormat } from "../Common/utils";
 import Modal from "react-modal";
 
 function Tasks() {
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [storeId, setStoreId] = useState(null);
     const [task, setTask] = useState([]);
     const [selectedItem, setSelectedItem] = useState(null);
@@ -22,9 +21,8 @@ function Tasks() {
     const { Search, Filter, Add } = Icons;
 
     const fetchTask = useCallback(async (storeIdParam) => {
-        setLoading(true);
-
         if (!storeIdParam) return null;
+        setLoading(true);
         try {
             const response = await fetch(`${baseUrl}/task/get/${storeIdParam}`, {
                 method: 'GET',
@@ -38,9 +36,7 @@ function Tasks() {
 
             if (response.ok && Array.isArray(result.data)) {
                 setTask(result.data);
-                console.log("Task fetched:", result.data);
             } else {
-                console.error("Error fetching task:", result.message);
                 setTask([]);
             }
 
@@ -55,7 +51,7 @@ function Tasks() {
     const fetchTaskSearch = async (storeId, search) => {
         setLoading(true);
         try {
-            const response = await fetch(`${baseUrl}/task/${storeId}/search?query=${search}`, {
+            const response = await fetch(`${baseUrl}/task/${storeId}/search?query=${encodeURIComponent(search)}`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
@@ -82,8 +78,8 @@ function Tasks() {
     }
 
     const fetchTaskFilter = async (storeId, filters) => {
-        setLoading(true);
         if (!storeId || !filters) return null;
+        setLoading(true);
         const params = new URLSearchParams();
         if (filters.title) params.append("title", filters.title);
         if (filters.description) params.append("description", filters.description);
@@ -101,9 +97,8 @@ function Tasks() {
             if (success) {
                 handleSuccess(message);
                 setTask(result.data);
-                console.log("Inventory fetched:", result.data);
             } else {
-                console.error("Error fetching inventory:", result.message);
+                handleError(message);
                 setTask([]);
             }
         } catch (err) {
@@ -124,7 +119,7 @@ function Tasks() {
 
     // Whenever storeId updates, fetch task
     useEffect(() => {
-        if (storeId || token) {
+        if (storeId && token) {
             fetchTask(storeId);
         }
     }, [storeId, token, fetchTask]);
@@ -220,14 +215,14 @@ function Tasks() {
                     <tbody>
 
                         {task.map((item, index) => (
-                            <tr key={item._id} style={{
-                                background: item.isPersonal || item.assignedTo?._id === userId ? '#F5F5DC' : ''
+                            <tr key={item.id} style={{
+                                background: String(item.assignedTo) === userId ? '#F5F5DC' : ''
                             }}>
                                 <td>{index + 1}</td>
                                 <td>{item.title}</td>
                                 <td>{item.description}</td>
-                                <td>{item.assignedTo.name}</td>
-                                <td>{item.dueDate}</td>
+                                <td>{item.assigned_to_name}</td>
+                                <td>{dateFormat(item.dueDate)}</td>
                                 <td>
                                     <span className={getStatusClass(item.status)}>{item.status}</span>
                                 </td>
@@ -254,10 +249,11 @@ function Tasks() {
                         onClose={handleClose}
                         onSuccess={() => fetchTask(storeId)}
                         item={selectedItem}
+                        storeId={storeId}
                     />
                 </Modal>
                 <Modal
-                    isOpen={modalMode}
+                    isOpen={modalMode !== null}
                     onRequestClose={handleClose}
                     ariaHideApp={false}
                     id="add-task"

@@ -1,12 +1,11 @@
 import React, { useState } from "react";
 import { Images } from "../Assest/images";
-import { handleError, handleSuccess, baseUrl } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
 import { useNavigate } from "react-router-dom";
 
 function Reset() {
     const urlParams = new URLSearchParams(window.location.search);
-    const tokenfromURL = urlParams.get('token');
-    const [token, setToken] = useState("");
+    const token = urlParams.get('token');
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [form, setForm] = useState({
@@ -15,17 +14,19 @@ function Reset() {
     });
     const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
     const handleSubmit = async (event) => {
-        setToken(tokenfromURL);
         event.preventDefault();
-        console.log(token);
         if (!form.newPassword || !form.confirmPassword) {
             return handleError("Password is required");
         }
-        if (!token) {
-            return handleError("Try again! Token is not valid");
+        if (form.newPassword !== form.confirmPassword) {
+            return handleError("Passwords do not match");
         }
+        if (!token) {
+            return handleError("This reset link is not valid. Please request a new one.");
+        }
+        setLoading(true);
         try {
-            const url = "${baseUrl}//auth/reset-password";
+            const url = `${baseUrl}/auth/reset-password`;
             const response = await fetch(url, {
                 method: "POST",
                 headers: {
@@ -34,12 +35,11 @@ function Reset() {
                 body: JSON.stringify({ token: token, newPassword: form.newPassword })
             })
             const result = await response.json();
-            const { success, messaage, error } = result;
-            if (success) {
-                handleSuccess(messaage);
+            if (result.success) {
+                handleSuccess(result.message);
                 navigate('/login');
-            } else if (error) {
-                handleError(error);
+            } else {
+                handleError(apiError(result));
             }
         } catch (err) {
             console.log("err: ", err);
@@ -75,6 +75,7 @@ function Reset() {
                         </div>
                         <button
                             type="submit"
+                            disabled={loading}
                             className="submitButton">
                             {loading ? (
                                 <span>

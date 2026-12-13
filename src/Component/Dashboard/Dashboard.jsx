@@ -11,10 +11,10 @@ import {
     CartesianGrid,
     ResponsiveContainer, Tooltip, Legend
 } from "recharts";
-import { handleError, handleSuccess, baseUrl, dateFormat } from "../Common/utils";
+import { handleError, baseUrl, dateFormat, toDateInput, toLocalDate } from "../Common/utils";
 
 function Dashboard() {
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [role, setRole] = useState('');
     const [userId, setUserId] = useState('');
     const [token, setToken] = useState('');
@@ -34,7 +34,7 @@ function Dashboard() {
         transition: "background-color 150ms ease, color 150ms ease",
     };
     const now = new Date();
-    const monthYear = now.toLocaleString("default", { month: "long", year: "numeric" });
+    const monthYear = now.toLocaleString("en-US", { month: "long", year: "numeric" });
 
     // On component load, set storeId from localStorage
     useEffect(() => {
@@ -57,11 +57,15 @@ function Dashboard() {
     }, []);
 
     const fetchUserDashboard = useCallback(async (storeId) => {
-        setLoading(true);
         if (!storeId) return null;
-        // console.log(monthYear);
+        // Only owners may read the full dashboard. Everyone else sees their tasks.
+        const isOwner = localStorage.getItem('role') === 'Owner';
+        const url = isOwner
+            ? `${baseUrl}/dashboard/owner/${storeId}?month=${monthYear}`
+            : `${baseUrl}/task/${storeId}/filter?status=Pending`;
+        setLoading(true);
         try {
-            const response = await fetch(`${baseUrl}/dashboard/owner/${storeId}?month=${monthYear}`, {
+            const response = await fetch(url, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
@@ -70,14 +74,17 @@ function Dashboard() {
             });
             const result = await response.json();
             const { success } = result;
-            if (success) {
+            if (success && !isOwner) {
+                setTask(result.data);
+            } else if (success) {
                 setInventory(result.data.inventory);
                 setInvoice(result.data.invoice);
                 setSchedules(result.data.shift);
                 setTask(result.data.task);
                 setLineData(result.data.merge);
             } else {
-                console.error("Error fetching inventory:", result.message);
+                // 404 only means there are no tasks
+                if (response.status !== 404) handleError(result.message);
                 setInventory([]);
                 setInvoice([]);
                 setSchedules([]);
@@ -93,13 +100,10 @@ function Dashboard() {
     //Analyze staffing for upcoming days
     const staffingData = useMemo(() => {
         return upComingDays.map(date => {
-            const dateString = date.toISOString().split('T')[0];
-            const dayShifts = schedules.filter(shift => {
-                const shiftDate = new Date(shift.shiftDate).toISOString().split('T')[0];
-                return shiftDate === dateString;
-            });
+            const dayShifts = schedules.filter(shift =>
+                toLocalDate(shift.shift_date).toDateString() === date.toDateString());
             const totalStaff = dayShifts.length;
-            const managers = dayShifts.filter(s => s.staffId.role === 'Manager').length;
+            const managers = dayShifts.filter(s => s.role === 'Manager').length;
             return {
                 date,
                 totalStaff,
@@ -118,10 +122,10 @@ function Dashboard() {
             return task;
         } else if (role === 'Manager') {
             //Manager can see tasks assiegned by him and assigned to him.
-            return task.filter(task => task.assignedTo._id === userId || task.assignedBy._id === userId);
+            return task.filter(task => String(task.assignedTo) === userId || String(task.assignedBy) === userId);
         } else {
             //Employee can only see tasks assigned to them
-            return task.filter(task => task.assignedTo._id === userId);
+            return task.filter(task => String(task.assignedTo) === userId);
         }
     }, [task, role, userId]);
 
@@ -129,18 +133,14 @@ function Dashboard() {
     const taskMetrics = useMemo(() => {
         const now = new Date();
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const overdue = filteredTask.filter(task => new Date(task.dueDate) < today);
-        const dueToday = filteredTask.filter(task => {
-            const taskDate = new Date(task.dueDate);
-            const taskDay = new Date(taskDate.getFullYear(), taskDate.getMonth(), taskDate.getDate());
-            return taskDay.getTime() === today.getTime();
-        });
-        const highPriority = filteredTask.filter(task => task.priority === 'high');
+        const overdue = filteredTask.filter(task => toLocalDate(task.dueDate) < today);
+        const dueToday = filteredTask.filter(task => toLocalDate(task.dueDate).getTime() === today.getTime());
+        const highPriority = filteredTask.filter(task => task.priority?.toLowerCase() === 'high');
 
         // Count my tasks vs assigned tasks (for managers/owners)
-        const myTasks = filteredTask.filter(task => task.assignedTo._id === userId);
+        const myTasks = filteredTask.filter(task => String(task.assignedTo) === userId);
         const assignedByMe = filteredTask.filter(task =>
-            task.assignedBy._id === userId && task.assignedTo._id !== userId
+            String(task.assignedBy) === userId && String(task.assignedTo) !== userId
         );
 
         return {
@@ -155,13 +155,12 @@ function Dashboard() {
 
     // Format due date
     const formatDueDate = (dateString) => {
-        const date = new Date(dateString);
+        const date = toLocalDate(dateString);
         const now = new Date();
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const taskDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
-        const diffTime = taskDate.getTime() - today.getTime();
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        const diffTime = date.getTime() - today.getTime();
+        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
 
         if (diffDays < 0) return { text: `${Math.abs(diffDays)}d overdue`, color: 'text-red-600' };
         if (diffDays === 0) return { text: 'Due today', color: 'text-orange-600' };
@@ -172,7 +171,7 @@ function Dashboard() {
 
     // Check if task is assigned to current user
     const isMyTask = useCallback((task) => {
-        return task.assignedTo._id === userId;
+        return String(task.assignedTo) === userId;
     }, [userId]);
 
     // Sort tasks: my tasks first (for managers), then by priority and due date
@@ -187,11 +186,12 @@ function Dashboard() {
 
             // Priority order: high > medium > low
             const priorityOrder = { high: 3, medium: 2, low: 1 };
-            const priorityDiff = priorityOrder[b.priority] - priorityOrder[a.priority];
+            const rank = (task) => priorityOrder[task.priority?.toLowerCase()] || 0;
+            const priorityDiff = rank(b) - rank(a);
             if (priorityDiff !== 0) return priorityDiff;
 
             // Then by due date
-            return new Date(a.dueDate) - new Date(b.dueDate);
+            return toDateInput(a.dueDate).localeCompare(toDateInput(b.dueDate));
         }).slice(0, 4); // Show only top 4 tasks
     }, [filteredTask, isMyTask, role]);
 
@@ -213,9 +213,9 @@ function Dashboard() {
     return (
         <>
             <div className="cards">
-                {role === "Owner" || role === "Manager" ?
+                {role === "Owner" ?
                     <div className="responsive" onClick={() => navigate('/Finance/sales')}>
-                        <ResponsiveContainer>
+                        <ResponsiveContainer minHeight={200}>
                             <LineChart data={lineData}>
                                 <CartesianGrid strokeDasharray="3 3" />
                                 <XAxis dataKey="month" />
@@ -227,7 +227,7 @@ function Dashboard() {
                             </LineChart>
                         </ResponsiveContainer>
                     </div> : null}
-                <div className="responsive">
+                {role === "Owner" ? <div className="responsive">
                     <div className="low-stock-header">
                         <h3>Low Stock Items</h3>
                         {inventory.length > 5 ?
@@ -250,22 +250,22 @@ function Dashboard() {
                             </thead>
                             <tbody>
                                 {inventory.slice(0, 5).map((item, index) => (
-                                    <tr key={item._id} >
+                                    <tr key={item.id} >
                                         <td>{index + 1}</td>
-                                        <td>{item.itemName}</td>
-                                        <td>{item.stock}</td>
+                                        <td>{item.store_item_name}</td>
+                                        <td>{item.quantity}</td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
                     )}
-                </div>
-                {role === "Owner" || role === "Manager" ? <div className="responsive">
+                </div> : null}
+                {role === "Owner" ? <div className="responsive">
                     <div className="low-stock-header">
                         <h3>Pending Purchases</h3>
-                        {invoice.length > 5 ?
+                        {invoice.length > 0 ?
                             <button className="view btn"
-                                onClick={() => navigate('/MyStore/Inventory?filter=low-stock')}>
+                                onClick={() => navigate('/Finance/expenses')}>
                                 View All
                             </button> :
                             <span></span>}
@@ -286,14 +286,14 @@ function Dashboard() {
                             </thead>
                             <tbody>
                                 {invoice.slice(0, 5).map((item, index) => (
-                                    <tr key={item._id} >
+                                    <tr key={item.id} >
                                         <td>{index + 1}</td>
                                         <td>{item.invoice_number}</td>
                                         <td>{dateFormat(item.invoice_date)}</td>
                                         <td>{item.company_name}</td>
                                         <td>{item.total_amount}</td>
                                         <td>
-                                            <button className="btn edit">Change Status</button>
+                                            <button className="btn edit" onClick={() => navigate('/Finance/expenses')}>Change Status</button>
                                         </td>
                                     </tr>
                                 ))}
@@ -301,7 +301,7 @@ function Dashboard() {
                         </table>
                     )}
                 </div> : null}
-                {role === "Owner" || role === "Manager" ? <div className="responsive">
+                {role === "Owner" ? <div className="responsive">
                     {/* Compact Daily Grid */}
                     <div className="low-stock-header">
                         <h3>Week Ahead</h3>
@@ -411,7 +411,7 @@ function Dashboard() {
                                     <p className="task-topic">Due Today</p>
                                 </div>
                                 <div className="task-counter" style={{ backgroundColor: '#E3F2FD' }}>
-                                    <p className="task-type" style={{ color: '#2563EB;' }}>{taskMetrics.highPriority}</p>
+                                    <p className="task-type" style={{ color: '#2563EB' }}>{taskMetrics.highPriority}</p>
                                     <p className="task-topic">High Priority</p>
                                 </div>
                             </>
@@ -444,7 +444,7 @@ function Dashboard() {
                             const taskIsAssignedToMe = isMyTask(task);
 
                             return (
-                                <div key={task._id} style={{
+                                <div key={task.id} style={{
                                     ...baseStyle,
                                     ...(taskIsAssignedToMe ? { backgroundColor: "#eff6ff" } : { backgroundColor: "#f9fafb" }),
                                 }}
@@ -494,7 +494,7 @@ function Dashboard() {
                                             <div className="task-detail">
                                                 {/* <User className="w-3 h-3 text-gray-400" /> */}
                                                 <span style={{ fontSize: '0.75rem', lineHeight: '1rem', color: '#4B5563' }}>
-                                                    {taskIsAssignedToMe ? 'Me' : task.assignedTo.name.split(' ')[0]}
+                                                    {taskIsAssignedToMe ? 'Me' : (task.assigned_to_name || 'Unknown').split(' ')[0]}
                                                 </span>
                                             </div>
                                             <div className="task-detail">
@@ -538,12 +538,7 @@ function Dashboard() {
                                 lineHeight: '1rem',
                                 color: '#2563EB'
                             }}
-                                onMouseEnter={(e) =>
-                                    (e.currentTarget.style.backgroundColor = '#1D4ED8')
-                                }>
-                                onMouseLeave={(e) => {
-                                    (e.currentTarget.style.backgroundColor = '#2563EB')
-                                }}
+                                onClick={() => navigate('/MyStore/Task')}>
                                 View all {filteredTask.length} tasks
                             </button>
                         </div>

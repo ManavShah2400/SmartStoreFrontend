@@ -1,38 +1,36 @@
 import React, { useState } from "react";
-import { handleError, handleSuccess } from "../../Common/utils.js";
+import { handleError, handleSuccess, baseUrl, apiError } from "../../Common/utils.js";
 
-const DeleteCustomerModal = ({ show, onClose, onSuccess, customer }) => {
+const DeleteCustomerModal = ({ show, onClose, onSuccess, customer, storeId, token }) => {
     const [loading, setLoading] = useState(false);
     if (!show) return null;
 
     const handleDelete = async (e) => {
         e.preventDefault();
+        if (!customer?.id) return handleError("Customer id not selected. Please try again");
         setLoading(true);
-        console.log("Ttied to delete a customer");
-        if (!customer._id) return handleError("Customer id not selected. Please try again");
-        let result;
         try {
-            //https://customer-backend-eq7y.onrender.com
-            const response = await fetch(`https://customer-backend-eq7y.onrender.com/customer/delete/${customer._id}`, {
+            const response = await fetch(`${baseUrl}/customer/${storeId}/${customer.id}`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
                 }
             });
 
-            result = await response.json();
+            const result = await response.json();
             const { message, success } = result;
             if (success) {
                 handleSuccess(message);
                 if (onSuccess) await onSuccess();
                 onClose();
             } else {
-                handleError(message)
+                handleError(apiError(result));
             }
-
         } catch (err) {
-            console.log(err);
             handleError(err);
+        } finally {
+            setLoading(false);
         }
     }
     return (

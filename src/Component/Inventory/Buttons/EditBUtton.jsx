@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import './AddButton.css'
-import { handleError, handleSuccess, baseUrl } from "../../Common/utils";
+import { handleError, handleSuccess, baseUrl, apiError } from "../../Common/utils";
 
 const EditButtonModal = ({ onClose, onSuccess, item, storeId }) => {
     const [loading, setLoading] = useState(false);
@@ -17,10 +17,10 @@ const EditButtonModal = ({ onClose, onSuccess, item, storeId }) => {
     useEffect(() => {
         if (item) {
             setForm({
-                itemName: item.itemName || '',
-                sellPrice: item.price || '',
-                quantity: item.stock || '',
-                threshold: item.threshold || ''
+                itemName: item.store_item_name || '',
+                sellPrice: item.sell_price ?? '',
+                quantity: item.quantity ?? '', // 0 is a real quantity
+                threshold: item.threshold ?? ''
             })
         } else if (!item) {
             setForm({
@@ -33,16 +33,15 @@ const EditButtonModal = ({ onClose, onSuccess, item, storeId }) => {
     }, [item])
 
     const handleSubmit = async (e) => {
-        setLoading(true);
         e.preventDefault();
-        console.log('Tried to edit an item.')
-        if (!form.itemName || !form.sellPrice || !form.quantity) {
+        if (!form.itemName || form.sellPrice === '' || form.quantity === '') {
             return handleError("All fields are required")
-        } try {
+        }
+        setLoading(true);
+        try {
             //Change url before hosting
-            console.log('item', item._id);
             const token = localStorage.getItem('token');
-            const url = `${baseUrl}/inventory/edit/${storeId}/${item._id}`;
+            const url = `${baseUrl}/inventory/edit/${storeId}/${item.id}`;
 
             const response = await fetch(url, {
                 method: "PUT",
@@ -51,10 +50,10 @@ const EditButtonModal = ({ onClose, onSuccess, item, storeId }) => {
                     'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify({
-                    itemName: form.itemName,
-                    price: form.sellPrice,
-                    stock: form.quantity,
-                    threshold: form.threshold
+                    store_item_name: form.itemName,
+                    sell_price: form.sellPrice,
+                    quantity: form.quantity,
+                    threshold: form.threshold === '' ? 0 : form.threshold
                 })
             });
             const result = await response.json();
@@ -70,7 +69,7 @@ const EditButtonModal = ({ onClose, onSuccess, item, storeId }) => {
                 });
                 onClose();
             } else {
-                handleError(message);
+                handleError(apiError(result));
             }
 
         } catch (err) {
@@ -96,6 +95,7 @@ const EditButtonModal = ({ onClose, onSuccess, item, storeId }) => {
                     <div className="modalField">
                         <label>Sell Price</label>
                         <input
+                            type="number" min="0" step="0.01"
                             placeholder="Enter Sell Price"
                             name="sellPrice"
                             value={form.sellPrice}
@@ -104,6 +104,7 @@ const EditButtonModal = ({ onClose, onSuccess, item, storeId }) => {
                     <div className="modalField">
                         <label>Quantity</label>
                         <input
+                            type="number" min="0" step="1"
                             placeholder="Enter Quantity"
                             name="quantity"
                             value={form.quantity}
@@ -112,13 +113,14 @@ const EditButtonModal = ({ onClose, onSuccess, item, storeId }) => {
                     <div className="modalField">
                         <label>Minimum Stock</label>
                         <input
+                            type="number" min="0" step="1"
                             placeholder="Enter threshold"
                             name="threshold"
                             value={form.threshold}
                             onChange={handleChange} />
                     </div>
                 </div>
-                <button type="Submit">
+                <button type="submit" disabled={loading}>
                     {loading ? (
                         <span>
                             <span className="loader mr-2 inline-block"></span> Loading...

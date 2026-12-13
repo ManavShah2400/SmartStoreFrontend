@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { handleError, handleSuccess, baseUrl } from "../Common/utils";
+import { handleError, handleSuccess, baseUrl, toDateInput, apiError } from "../Common/utils";
 import { useNavigate } from "react-router-dom";
-const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense, path }) => {
+const UploadFileModal = ({ onClose, onSuccess, storeId, expense, path }) => {
     const [selectedFile, setSelectedFile] = useState(null);
     const [loading, setLoading] = useState(false);
     const [isUploaded, setIsUploaded] = useState(false);
@@ -19,7 +19,6 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
         // paymentDate: '',
         totalAmount: ''
     });
-    const excludingField = ['_id', 'Quantity', 'Markup'];
     const isEditing = !!expense;
     const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
     const handleFileChange = (event) => {
@@ -28,7 +27,6 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
     const handleInvoiceDetail = () => {
         const invoice = {
             storeId: storeId,
-            token: token,
             invoiceDetails: form,
             invoiceItems: invoiceItems,
         }
@@ -41,7 +39,7 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
             setForm({
                 invoiceNumber: expense.invoice_number || '',
                 category: expense.category || '',
-                invoiceDate: expense.invoice_date.split('T')[0] || '',
+                invoiceDate: toDateInput(expense.invoice_date),
                 companyName: expense.company_name || '',
                 note: expense.note || '',
                 paymentMethod: expense.payment_method || '',
@@ -62,53 +60,45 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
         }
     }, [expense, isEditing]);
 
-    // const columns = Object.keys(items[0] || {}).filter(
-    //     (key) => !excludingField.includes(key)
-    //   );
+    // The API rejects an invoice without these, so ask for them before scanning or saving anything
+    const isFormComplete = () => {
+        const { invoiceNumber, category, invoiceDate, companyName, paymentMethod, totalAmount } = form;
+        if (invoiceNumber && category && invoiceDate && companyName && paymentMethod && Number(totalAmount) > 0) return true;
+        handleError("Fill in the invoice number, category, date, company name, payment method and total amount.");
+        return false;
+    };
 
     const handleUpload = async (e) => {
         e.preventDefault();
-        setLoading(true);
-        console.log('just uploading invoice');
-        if (isEditing) {
-            return;
-        }
         if (!selectedFile) {
-            handleError("Please select a file first!");
-            setLoading(false);
-            setIsUploaded(false);
-            return;
+            return handleError("Please select a file first!");
         }
+        if (path === 'Expense' && !isFormComplete()) return;
+        setLoading(true);
         const formData = new FormData();
         formData.append("file", selectedFile);
         try {
-            const response = await fetch("${baseUrl}/invoice/upload", {
+            const response = await fetch(`${baseUrl}/invoice/upload`, {
                 method: "POST",
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
                 body: formData,
             });
             const result = await response.json();
-            console.log(result);
+            const items = result?.invoice?.invoice_items;
+            if (!Array.isArray(items)) {
+                return handleError(apiError(result) || "Invalid data received from server.");
+            }
+            if (items.length === 0) {
+                return handleError("No items were found on this invoice.");
+            }
+            setSelectedFile(null); // reset file input
             if (path === 'priceCheck') {
-                if (result && result.invoice && Array.isArray(result.invoice.invoice_items)) {
-                    if (onSuccess) await onSuccess(result.invoice.invoice_items);
-                    // setInvoiceItems(result.invoice.invoice_items);
-                } else {
-                    setInvoiceItems([]);
-                    handleError("Invalid data received from server.");
-                }
+                if (onSuccess) await onSuccess(items);
             } else {
                 // For from expense
-                if (result && result.invoice && Array.isArray(result.invoice.invoice_items)) {
-                    setIsUploaded(true);
-                    setExpenseInvoiceItems(result.invoice.invoice_items);
-                } else {
-                    // setInvoiceItems([]);
-                    setExpenseInvoiceItems([]);
-                    handleError("Invalid data received from server.");
-                }
+                setIsUploaded(true);
+                setExpenseInvoiceItems(items);
             }
-            // onClose(); // close modal after upload
-            setSelectedFile(null); // reset file input
         } catch (error) {
             handleError("Failed to upload invoice.");
             console.error(error);
@@ -118,15 +108,12 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
     };
 
     const handleSubmit = async (e) => {
-        setLoading(true);
         e.preventDefault();
-        console.log('Tried to add an invoice.')
-        if (!form) {
-            return handleError("All fields are required")
-        } try {
+        if (!isFormComplete()) return;
+        setLoading(true);
+        try {
             //Change url before hosting
-            console.log("date", form.invoiceDate);
-            const url = isEditing ? `${baseUrl}/invoice/edit/${expense._id}`
+            const url = isEditing ? `${baseUrl}/invoice/${storeId}/edit/${expense.id}`
                 : `${baseUrl}/invoice/save/${storeId}`;
 
             const response = await fetch(url, {
@@ -149,14 +136,11 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
             const result = await response.json();
             const { message, success } = result;
             if (success) {
-                if (selectedFile) await handleUpload(e);
-                else {
-                    handleSuccess(message);
-                    if (onSuccess) await onSuccess();
-                    if (!selectedFile) onClose();
-                }
+                handleSuccess(message);
+                if (onSuccess) await onSuccess();
+                onClose();
             } else {
-                handleError(message);
+                handleError(apiError(result));
             }
         } catch (err) {
             handleError(err);
@@ -168,7 +152,7 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
 
     return (
         <div>
-            <h2>Upload New Invoice</h2>
+            <h2>{isEditing ? 'Edit Invoice' : 'Upload New Invoice'}</h2>
             {(path === 'Expense' ?
                 <form onSubmit={selectedFile ? handleUpload : handleSubmit}>
                     {(isUploaded === false ? <div className="invoice-modal">
@@ -258,7 +242,7 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
                         <div className="modalField">
                             <label>Total Amount: </label>
                             <input
-                                type="text"
+                                type="number" min="0" step="0.01"
                                 placeholder="Total Invoice Amount"
                                 name="totalAmount"
                                 value={form.totalAmount}
@@ -281,16 +265,14 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
                             </thead>
                             <tbody>
                                 {invoiceItems.slice(0, 4).map((item) => {
-                                    const unitPrice = parseFloat(item["Unit Price"].replace('$', ''));
-                                    // const suggestedPrice = (unitPrice * (1 + markup / 100)).toFixed(2);
                                     return (
-                                        <tr key={item._id}>
+                                        <tr key={item.id}>
                                             {/* {Object.values(item).map((value, colIdx) => (
                                             <td key={colIdx}>{value}</td>
                                         ))} */}
                                             {/* Add other fields too */}
-                                            <td>{item['Item Name']}</td>
-                                            <td>{item['Unit Price']}</td>
+                                            <td>{item.item_name}</td>
+                                            <td>{item.unit_price != null ? `$${item.unit_price}` : '-'}</td>
                                             {/* <td>${suggestedPrice}</td> */}
                                         </tr>
                                     );
@@ -301,12 +283,12 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
                     {(invoiceItems.length > 0 ? <div>
                         <button type="button"
                             onClick={handleInvoiceDetail} style={{ margin: '1rem 0' }}>Check All</button>
-                        <button type="submit" onClick={handleSubmit}>
+                        <button type="button" onClick={handleSubmit} disabled={loading}>
                             Upload Without Checking
                         </button>
                     </div>
                         : <div>
-                            <button type="Submit" style={{ margin: '1rem 0' }}>
+                            <button type="submit" disabled={loading} style={{ margin: '1rem 0' }}>
                                 {loading ? (
                                     <span>
                                         <span className="loader mr-2 inline-block"></span> Loading...
@@ -329,7 +311,7 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
                                 </div>
                             )}
                         </div>
-                        <button type="Submit">
+                        <button type="submit" disabled={loading}>
                             {loading ? (
                                 <span>
                                     <span className="loader mr-2 inline-block"></span> Loading...

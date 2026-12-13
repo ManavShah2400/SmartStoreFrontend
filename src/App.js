@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import './App.css';
 import Login from './Component/Login/Login';
@@ -27,6 +27,7 @@ function App() {
     <BrowserRouter>
       <LocalizationProvider dateAdapter={AdapterDateFns}>
         <Routes>
+          <Route path='/' element={<Navigate to={localStorage.getItem('token') ? '/dashboard' : '/login'} replace />} />
           {/* Public Routes */}
           <Route path='/login' element={<Login />} />
           <Route path='/signUp' element={<Signup />} />
@@ -43,7 +44,7 @@ function App() {
             <Route path='/MyStore/Inventory' element={<RequireAuth requiredRole='Owner'><Inventory /></RequireAuth>} />
             <Route path='/MyStore/Schedule' element={<RequireAuth> <Schedule /></RequireAuth>} />
             <Route path='/MyStore/Task' element={<RequireAuth><Tasks /> </RequireAuth>} />
-            <Route path='/customer' element={<Customer />} />
+            <Route path='/customer' element={<RequireAuth><Customer /></RequireAuth>} />
             <Route path='/Finance/expenses' element={<RequireAuth><Expense /></RequireAuth>} />
             <Route path='/invoiceChecker' element={<RequireAuth><InvoiceChecker /></RequireAuth>} />
           </Route>

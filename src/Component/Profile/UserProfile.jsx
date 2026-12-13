@@ -1,15 +1,17 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { handleError, baseUrl } from "../Common/utils";
+import { useNavigate } from "react-router-dom";
+import { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
 
 function UserProfile() {
     const [form, setForm] = useState({
         email: '',
         fullName: '',
-        contactNumber: '',
-        availability: '',
-        newPassword: '',
-        confirmPassword: ''
+        contactNumber: ''
     });
+    const navigate = useNavigate();
+    const storeId = localStorage.getItem('storeId');
+    // The API lets owners and managers edit their own details, not employees
+    const canEdit = !!storeId && localStorage.getItem('role') !== 'Employee';
     const [userId, setUserId] = useState('');
     const [token, setToken] = useState('');
     const [loading, setLoading] = useState(false);
@@ -36,16 +38,15 @@ function UserProfile() {
                 }
             });
             const result = await response.json();
-            const { success, data, error } = result;
+            const { success, data } = result;
             if (success) {
                 setForm({
                     email: data.email || '',
                     fullName: data.name || '',
                     contactNumber: data.phone || '',
                 });
-                console.log(form.email);
             } else {
-                handleError(error);
+                handleError(apiError(result));
             }
         } catch (err) {
             handleError(err)
@@ -54,21 +55,46 @@ function UserProfile() {
         }
     }, [token]);
     useEffect(() => {
-        if (userId) {
+        if (userId && token) {
             fetchUserDetails(userId);
         }
-    }, [userId, fetchUserDetails]);
+    }, [userId, token, fetchUserDetails]);
+
+    const handleSubmit = async (e) => {
+        // Without this the browser reloads the page and puts the form in the address bar
+        e.preventDefault();
+        if (!form.fullName) return handleError('Full name is required');
+        setLoading(true);
+        try {
+            const response = await fetch(`${baseUrl}/staff/${storeId}/staffId/${userId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ name: form.fullName, phone: form.contactNumber })
+            });
+            const result = await response.json();
+            if (result.success) handleSuccess('Profile updated successfully');
+            else handleError(apiError(result));
+        } catch (err) {
+            handleError(err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="main">
             <h1>User's Profile</h1>
-            <form>
+            <form onSubmit={handleSubmit}>
                 <div className="input-div">
                     <label>Email</label>
                     <input className="inputFieldProfile"
                         placeholder="Enter Email"
                         name="email"
                         value={form.email}
-                        onChange={handleChange} />
+                        readOnly />
                 </div>
                 <hr />
                 <div className="input-div">
@@ -77,6 +103,7 @@ function UserProfile() {
                         placeholder="Enter Full Name"
                         name="fullName"
                         value={form.fullName}
+                        readOnly={!canEdit}
                         onChange={handleChange} />
                 </div>
                 <hr />
@@ -86,6 +113,7 @@ function UserProfile() {
                         placeholder="Contact Number"
                         name="contactNumber"
                         value={form.contactNumber}
+                        readOnly={!canEdit}
                         onChange={handleChange} />
                 </div>
                 {/* <hr />
@@ -99,25 +127,12 @@ function UserProfile() {
                 </div> */}
                 <hr />
                 <div className="input-div">
-                    <label>New Password</label>
-                    <input className="inputFieldProfile"
-                        placeholder="Enter New Password"
-                        name="newPassword"
-                        value={form.newPassword}
-                        onChange={handleChange} />
+                    <label>Password</label>
+                    <button type="button" className="btn edit" onClick={() => navigate('/forgot')}>Reset by email</button>
                 </div>
-                <hr />
-                <div className="input-div">
-                    <label>Confirm Password</label>
-                    <input className="inputFieldProfile"
-                        placeholder="Confirm Password"
-                        name="confirmPassword"
-                        value={form.confirmPassword}
-                        onChange={handleChange} />
-                </div>
-                <div className="button-container">
-                    <button type="submit" className="submitButtonProfile" >Update</button>
-                </div>
+                {canEdit ? <div className="button-container">
+                    <button type="submit" className="submitButtonProfile" disabled={loading}>Update</button>
+                </div> : null}
             </form>
         </div>
     )

@@ -1,10 +1,6 @@
-import React, { useState, useCallback, useEffect } from "react";
-import { baseUrl } from "../Common/utils";
+import React, { useState } from "react";
 
 function FilterTaskModal({ show, onClose, onSuccess, storeId }) {
-    const [staffOptions, setStaffOptions] = useState([]);
-    const [selectedStaffId, setSelectedStaffId] = useState('');
-    const userId = localStorage.getItem('UserId');
     const [form, setForm] = useState({
         title: "",
         description: "",
@@ -13,32 +9,6 @@ function FilterTaskModal({ show, onClose, onSuccess, storeId }) {
     });
     const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
 
-    const fetchStaffForStore = useCallback(async (storeId) => {
-        console.log(userId);
-        try {
-            const token = localStorage.getItem('token');
-            const response = await fetch(`${baseUrl}/staff/${storeId}`, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-            const result = await response.json();
-            if (result.success) {
-                setStaffOptions(result.data);
-            } else {
-                setStaffOptions([]); // ← important fallback
-            }
-        } catch (error) {
-            console.error('Error fetching staff:', error);
-            setStaffOptions([]); // ← important fallback on network failure too
-        }
-    }, [userId]);
-
-    useEffect(() => {
-        if (storeId) {
-            fetchStaffForStore(storeId);
-        }
-    }, [storeId, fetchStaffForStore]);
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -77,7 +47,7 @@ function FilterTaskModal({ show, onClose, onSuccess, storeId }) {
                             <option value="">Select Staff</option>
                             <option value="Me">Personal</option>
                             {(staffOptions || []).map((staff) => (
-                                <option key={staff._id} value={staff._id}>
+                                <option key={staff.id} value={staff.id}>
                                     {staff.name} — {staff.role}
                                 </option>
                             ))}
@@ -91,7 +61,7 @@ function FilterTaskModal({ show, onClose, onSuccess, storeId }) {
                             name="status"
                             onChange={handleChange}>
                             <option value="">Select Status</option>
-                            <option value="pending">Pending</option>
+                            <option value="Pending">Pending</option>
                             <option value="In Progress">In Progress</option>
                             <option value="Completed">Completed</option>
                         </select>
