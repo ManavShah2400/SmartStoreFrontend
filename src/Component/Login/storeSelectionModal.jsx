@@ -10,10 +10,10 @@ function StoreSelectionModal({ stores, onSelect }) {
                 background: 'white', padding: 20, borderRadius: 8, minWidth: 300
             }}>
                 <h2>Select a Store</h2>
-                <ul style={{ listStyle: 'none', padding: 0 }}>
+                <ul className="store-options">
                     {stores.map(store => (
-                        <li key={store.id} style={{ marginBottom: 10 }}>
-                            <button onClick={() => onSelect(store.id, store.name)} style={{ padding: '8px 16px', cursor: 'pointer' }}>
+                        <li key={store.id}>
+                            <button className="btn store-option" onClick={() => onSelect(store.id, store.name)}>
                                 {store.name}
                             </button>
                         </li>

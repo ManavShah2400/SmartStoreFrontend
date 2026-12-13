@@ -136,7 +136,7 @@ const SalesAndProfit = () => {
                     //     },
                     // }}
                     />
-                    <button style={{ marginTop: '2rem' }} type="button" onClick={() => setIsPickerOpen(false)} >cancel</button>
+                    <button type="button" onClick={() => setIsPickerOpen(false)} >cancel</button>
                 </Modal>
                 <Modal
                     isOpen={showDelete}
@@ -209,16 +209,13 @@ const SalesAndProfit = () => {
                         </tbody>
                     </table>
                     {(totalPages > 1 ?
-                        <div className="pagination" style={{
-                            marginTop: '20px',
-                            display: 'flex', justifyContent: 'center'
-                        }}>
+                        <div className="pagination">
                             <button onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
                                 disabled={page === 1 || loading}
                                 className="limit-button" >
                                 <Left /> Previous
                             </button>
-                            <span style={{ margin: "0 10px" }}>
+                            <span>
                                 Page {page} of {totalPages}
                             </span>
                             <button

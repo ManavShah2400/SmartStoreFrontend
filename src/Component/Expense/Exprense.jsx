@@ -179,7 +179,7 @@ function Expense() {
                     //     },
                     // }}
                     />
-                    <button style={{ marginTop: '2rem' }} type="button"
+                    <button type="button"
                         onClick={() => setIsPickerOpen(false)} >cancel</button>
                 </Modal>
                 <Modal

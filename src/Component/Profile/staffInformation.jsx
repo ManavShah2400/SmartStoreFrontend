@@ -160,10 +160,10 @@ const StaffInformation = ({ storeId, token }) => {
                                 <span>Email: {member.staffEmail || member.email} - Phone Number: {member.staffNumber || member.phone}</span>
                             </div>
                             <button onClick={() => handleEdit(member)} className="btnStaff edit">Edit
-                                <Edit style={{ padding: '0 5px' }} />
+                                <Edit />
                             </button>
                             <button onClick={() => handleDelete(member)} className="btnStaff delete">Remove
-                                <Delete style={{ padding: '0 5px' }} />
+                                <Delete />
                             </button>
                         </li>
                     ))}

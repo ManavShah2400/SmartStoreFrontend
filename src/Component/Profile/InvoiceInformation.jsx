@@ -110,10 +110,10 @@ const InvoiceInformation = ({ storeId, token }) => {
                             </div>
                             <button type="button" className="btnStaff edit"
                                 onClick={() => { setEditingId(type.id); setName(type.name); }}>Edit
-                                <Edit style={{ padding: '0 5px' }} />
+                                <Edit />
                             </button>
                             <button type="button" className="btnStaff delete" onClick={() => handleDelete(type.id)}>Delete
-                                <Delete style={{ padding: '0 5px' }} />
+                                <Delete />
                             </button>
                         </li>
                     ))}

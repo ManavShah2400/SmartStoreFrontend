@@ -457,3 +457,103 @@ input:not([type]) {
 .btn-secondary:hover,
 .ReactModal__Content button.btn-secondary:hover { background: var(--surface-muted); }
 .ReactModal__Content h2 { font-size: 18px; margin: 0 0 12px; }
+
+/* =========================================================
+   Spacing system: one scale used everywhere.
+   4 / 8 / 12 / 16 / 24 / 32 px
+   - Page and card padding: 24px
+   - Gap between cards and sections: 24px
+   - Gap between buttons in a toolbar or footer: 12px
+   - Gap between buttons in a table row: 8px
+   ========================================================= */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+}
+
+/* Page frame */
+.main-content { padding: calc(var(--topbar-h) + var(--space-6)) var(--space-6) var(--space-8); }
+.main, .main-task, .mainTask, .card, .kpi-card, .settings-content, .main.profile-card { padding: var(--space-6); }
+.main, .main-task { margin-bottom: var(--space-6); }
+.kpi-row, .dash-grid { gap: var(--space-6); }
+.kpi-row, .page-header, .page-actions { margin-bottom: var(--space-6); }
+.card { gap: var(--space-4); }
+
+/* Toolbars: title on the left, buttons evenly spaced on the right */
+.actionBar, .task__header, .card-header, .page-header {
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+.card-header { margin-bottom: 0; }
+.actionBar > *, .task__header > * { margin: 0 !important; }
+.actionBar > h1, .actionBar > h2, .task__header > h1, .task__header > h2 { margin-right: auto !important; }
+
+/* Every button: no stray outside margins, spacing comes from the parent's gap */
+.btn, .btnInv, .btnStaff, .submitButton, .submitButtonProfile, .limit-button, .btn-secondary,
+.AddItemBtn, .EditItemBtn, .FilterItemBtn, .view {
+  margin: 0;
+}
+
+/* Row actions in tables */
+td .btn, td .btnStaff { margin: 0; }
+td .btn + .btn, td .btnStaff + .btnStaff { margin-left: var(--space-2); }
+.staff-underlist { gap: var(--space-2); }
+
+/* Button rows */
+.button-container, .invoice-btn, .modal-actions, .two-btn, .Delete-btns, .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 0;
+}
+.pagination { justify-content: center; }
+.button-container, .invoice-btn, .modal-actions { justify-content: flex-end; }
+.Delete-btns, .two-btn { justify-content: stretch; }
+.Delete-btns > *, .two-btn > * { flex: 1; width: auto !important; }
+
+/* Popups: same inner padding, same gap between fields and buttons */
+.ReactModal__Content, .modal { padding: var(--space-6) !important; }
+.ReactModal__Content form { gap: var(--space-3); }
+.ReactModal__Content > div > button + button,
+.ReactModal__Content form > button + button,
+.ReactModal__Content > button + button { margin-top: var(--space-3); }
+.ReactModal__Content h2, .ReactModal__Content h3, .modal h2, .modal h3 { margin: 0 0 var(--space-4); }
+.modalField { margin: 0 0 var(--space-3); }
+.invoice-modal { display: flex; flex-direction: column; }
+
+/* Store picker after login */
+.store-options { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.store-option { width: 100%; justify-content: flex-start; }
+
+/* Form rows in settings */
+.input-div { padding: var(--space-4) 0; gap: var(--space-4); }
+
+/* Section dividers inside a page */
+.section-header { margin-top: var(--space-8); padding-top: var(--space-6); }
+.total_expense { margin-bottom: var(--space-4); }
+.main ul, .main-task ul { margin-bottom: var(--space-4); }
+
+@media (max-width: 768px) {
+  .main-content { padding: calc(var(--topbar-h) + var(--space-4)) var(--space-3) var(--space-6); }
+  .main, .main-task, .mainTask, .card, .kpi-card, .settings-content { padding: var(--space-4); }
+  .kpi-row, .dash-grid { gap: var(--space-4); }
+}
+
+/* Outline and destructive buttons keep their look inside popups */
+.ReactModal__Content button.btn {
+  background: var(--surface);
+  color: #344054;
+  border: 1px solid var(--border-strong);
+}
+.ReactModal__Content button.btn:hover { background: var(--surface-muted); }
+.ReactModal__Content button.btn.delete {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+.ReactModal__Content button.btn.delete:hover { background: #b42318; }
