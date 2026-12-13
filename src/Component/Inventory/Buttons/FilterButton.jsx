@@ -93,7 +93,7 @@ const FilterProductModel = ({onClose, onSuccess }) => {
                     </div>
                 </div>
                 <button type="Submit">Filter Item</button>
-                <button onClick={onClose} type="button">Cancel</button>
+                <button onClick={onClose} type="button" className="btn-secondary">Cancel</button>
             </form>
         </div>
     );

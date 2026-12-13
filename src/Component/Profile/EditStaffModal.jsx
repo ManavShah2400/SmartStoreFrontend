@@ -82,7 +82,7 @@ function EditStaffModal({ show, onClose, onSuccess, item, token, storeId }) {
                     readOnly={!isSelf} title={isSelf ? undefined : 'Only the staff member can change their own email'} />
                 <input name="phone" value={form.phone} type="text" placeholder="Phone Number" onChange={handleChange} />
                 <button type="submit" disabled={loading}>Edit</button>
-                <button onClick={onClose} type="button">Cancel</button>
+                <button onClick={onClose} type="button" className="btn-secondary">Cancel</button>
             </form>
         </Modal>
     );

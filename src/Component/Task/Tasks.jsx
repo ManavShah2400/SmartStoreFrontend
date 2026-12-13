@@ -191,11 +191,11 @@ function Tasks() {
             <div className="main-task">
                 <ul>
                     <li>
-                        <span className="legend-color" style={{ background: '#F5F5DC' }}></span>
+                        <span className="legend-color" style={{ background: '#EEF4FF' }}></span>
                         Personal Task or Assigned to You
                     </li>
                     <li>
-                        <span className="legend-color"></span> Other Tasks
+                        <span className="legend-color" style={{ background: '#fff', border: '1px solid #d0d5dd' }}></span> Other Tasks
                     </li>
                 </ul>
                 {task.length === 0 && <span>No Task found.</span>}
@@ -216,7 +216,7 @@ function Tasks() {
 
                         {task.map((item, index) => (
                             <tr key={item.id} style={{
-                                background: String(item.assignedTo) === userId ? '#F5F5DC' : ''
+                                background: String(item.assignedTo) === userId ? '#EEF4FF' : ''
                             }}>
                                 <td>{index + 1}</td>
                                 <td>{item.title}</td>

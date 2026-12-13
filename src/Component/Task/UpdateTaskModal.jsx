@@ -87,7 +87,7 @@ function UpdateTaskModal({ show, onClose, onSuccess, item, storeId }) {
                         "Update Task"
                     )}
                 </button>
-                <button onClick={onClose} type="button">Cancel</button>
+                <button onClick={onClose} type="button" className="btn-secondary">Cancel</button>
             </form>
         </Modal>
     )

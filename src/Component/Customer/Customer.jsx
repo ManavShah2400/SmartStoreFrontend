@@ -88,11 +88,11 @@ function CustomerPage() {
     }
 
     return (
-        <div className="mainCustomer">
-            <div className='titleCustomer'>
+        <div className="main">
+            <div className='actionBar'>
                 <h1>Customer Database</h1>
                 <input
-                    className='search'
+                    className='customer-search'
                     type='text'
                     placeholder='Search Customer'
                     value={search}
@@ -100,9 +100,9 @@ function CustomerPage() {
                         setSearch(e.target.value);
                     }}
                     onKeyDown={handleKeyDown} />
-                <button className='add btn' type='button' onClick={toogleBox}>Add Customer</button>
+                <button className='btnInv' type='button' onClick={toogleBox}>Add Customer</button>
             </div>
-            {loading && <p>Loading...</p>}
+            {loading && <p className="loading-text">Loading…</p>}
             {customer.length === 0 && !loading && <p>No Customer found.</p>}
             <table className="inventory-table">
                 <thead>
@@ -123,14 +123,14 @@ function CustomerPage() {
                             <td>{item.driver_license}</td>
                             <td>
                                 <button
-                                    className='edit btnCustomer'
+                                    className='btn edit'
                                     type='button'
                                     onClick={() => handleRowClick(item, 'edit')}
                                 >
                                     Edit
                                 </button>
                                 <button
-                                    className='del btnCustomer'
+                                    className='btn delete'
                                     type='button'
                                     onClick={() => handleRowClick(item, 'delete')}
                                 >

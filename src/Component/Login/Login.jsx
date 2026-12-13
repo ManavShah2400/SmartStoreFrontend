@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import TextButton from "../Common/TextButton";
-import { Images } from "../Assest/images";
-import "../Login/Login.css";
+import AuthLayout from "../Common/AuthLayout";
 import { useNavigate } from "react-router-dom";
 import PasswordField, { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
 import StoreSelectionModal from './storeSelectionModal.jsx'
@@ -75,66 +74,47 @@ function Login() {
         navigate('/dashboard');
     };
     return (
-        <div className="auth-page">
-            <aside className="auth-hero">
-                <div className="auth-brand">
-                    <div className="brand-mark">S</div>
-                    <span>SmartStore</span>
+        <AuthLayout title="Welcome back" subtitle="Sign in to your SmartStore account.">
+            <form onSubmit={handleSubmit} className="auth-form">
+                <label className="auth-field">
+                    <span>Email</span>
+                    <input
+                        className="inputField"
+                        type="email"
+                        placeholder="you@store.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                    />
+                </label>
+                <div className="auth-field">
+                    <div className="auth-field-row">
+                        <span>Password</span>
+                        <TextButton className="auth-link small" label="Forgot password?" onClick={() => navigate('/forgot')} />
+                    </div>
+                    <PasswordField
+                        password={password}
+                        placeholder={"Enter your password"}
+                        onChange={(e) => setPassword(e.target.value)} />
                 </div>
-                <div className="auth-hero-copy">
-                    <h2>Run your whole store from one place.</h2>
-                    <p>Inventory, staff schedules, tasks, sales and expenses, all in a single dashboard built for small shops.</p>
-                </div>
-                <img src={Images.loginImage} alt="" className="auth-hero-image" />
-            </aside>
-            <main className="auth-panel">
-                <div className="auth-card">
-                    <form onSubmit={handleSubmit} className="auth-form">
-                        <div className="auth-heading">
-                            <h1>Welcome back</h1>
-                            <p>Sign in to your SmartStore account.</p>
-                        </div>
-                        <label className="auth-field">
-                            <span>Email</span>
-                            <input
-                                className="inputField"
-                                type="email"
-                                placeholder="you@store.com"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                required
-                            />
-                        </label>
-                        <div className="auth-field">
-                            <div className="auth-field-row">
-                                <span>Password</span>
-                                <TextButton className="auth-link small" label="Forgot password?" onClick={() => navigate('/forgot')} />
-                            </div>
-                            <PasswordField
-                                password={password}
-                                placeholder={"Enter your password"}
-                                onChange={(e) => setPassword(e.target.value)} />
-                        </div>
-                        <button type="submit"
-                            disabled={loading}
-                            className="submitButton auth-submit">
-                            {loading ? (
-                                <span>
-                                    <span className="loader mr-2 inline-block"></span> Loading...
-                                </span>
-                            ) : (
-                                "Sign in"
-                            )}
-                        </button>
-                    </form>
-                    {showStoreModal && <StoreSelectionModal stores={stores} onSelect={handleStoreSelect} />}
-                    <p className="auth-footer">
-                        Don't have an account?{' '}
-                        <TextButton className="auth-link" label="Create one" onClick={() => navigate('/signUp')} />
-                    </p>
-                </div>
-            </main>
-        </div>
+                <button type="submit"
+                    disabled={loading}
+                    className="submitButton auth-submit">
+                    {loading ? (
+                        <span>
+                            <span className="loader mr-2 inline-block"></span> Loading...
+                        </span>
+                    ) : (
+                        "Sign in"
+                    )}
+                </button>
+            </form>
+            {showStoreModal && <StoreSelectionModal stores={stores} onSelect={handleStoreSelect} />}
+            <p className="auth-footer">
+                Don't have an account?{' '}
+                <TextButton className="auth-link" label="Create one" onClick={() => navigate('/signUp')} />
+            </p>
+        </AuthLayout>
     );
 }
 

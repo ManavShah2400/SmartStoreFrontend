@@ -39,33 +39,32 @@ function Profile() {
 
     return (
         <div className="settings-container">
-            {/* Action Bar */}
-            <div className="sidebar-profile">
-                <h1>Business Setting</h1>
-
-                <button
-                    className={activeSection === "Store Info" ? "active" : ""}
-                    onClick={() => setActiveSection("Store Info")}
-                >
-                    Store Information
-                </button>
-                {!isSetup && <button
-                    className={activeSection === "Staff" ? "active" : ""}
-                    onClick={() => setActiveSection("Staff")}
-                >
-                    Staff Information
-                </button>}
-                {!isSetup && <button
-                    className={activeSection === "Invoice" ? "active" : ""}
-                    onClick={() => setActiveSection("Invoice")}
-                >
-                    Invoice Types
-                </button>}
+            <div className="settings-header">
+                <h1>{isSetup ? 'Set up your store' : 'Business settings'}</h1>
+                <p className="page-subtitle">Manage your store details, staff and invoice types.</p>
+                <div className="settings-tabs" role="tablist">
+                    <button
+                        className={activeSection === "Store Info" ? "active" : ""}
+                        onClick={() => setActiveSection("Store Info")}
+                    >
+                        Store Information
+                    </button>
+                    {!isSetup && <button
+                        className={activeSection === "Staff" ? "active" : ""}
+                        onClick={() => setActiveSection("Staff")}
+                    >
+                        Staff Information
+                    </button>}
+                    {!isSetup && <button
+                        className={activeSection === "Invoice" ? "active" : ""}
+                        onClick={() => setActiveSection("Invoice")}
+                    >
+                        Invoice Types
+                    </button>}
+                </div>
             </div>
 
-            {/* Content */}
-            <div className="content" style={{ width: '80%', marginBottom: '2rem' }}>{renderSection()}</div>
-
+            <div className="settings-content">{renderSection()}</div>
         </div>
     );
 }

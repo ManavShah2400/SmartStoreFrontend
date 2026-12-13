@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Images } from "../Assest/images";
+import AuthLayout from "../Common/AuthLayout";
+import TextButton from "../Common/TextButton";
 import { useNavigate } from "react-router-dom";
 import { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
 
@@ -42,41 +43,28 @@ function Forgot() {
 
     }
     return (
-        <>
-            <div className="login-container">
-                <div className="form">
-                    <form onSubmit={handleSubmit}>
-                        <h1 style={{ marginBottom: '7% 0' }}>SmartStore Systems</h1>
-                        <h2>Reset Password</h2>
-                        <div className="input">
-                            <input
-                                name="email"
-                                className="inputField"
-                                type="email"
-                                placeholder="Email Id"
-                                onChange={handleChange}
-                                required
-                            />
-                        </div>
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="submitButton">
-                            {loading ? (
-                            <span>
-                                <span className="loader mr-2 inline-block"></span> Loading...
-                            </span>
-                        ) : (
-                            "Send Email"
-                        )}
-                        </button>
-                    </form>
-                </div>
-                <div>
-                    <img src={Images.loginImage} alt="Website Logo" width="200" className="login-Image" style={{ margin: 'auto' }} />
-                </div>
-            </div>
-        </>
+        <AuthLayout title="Forgot your password?" subtitle="Enter your email and we'll send you a reset link.">
+            <form onSubmit={handleSubmit} className="auth-form">
+                <label className="auth-field">
+                    <span>Email</span>
+                    <input name="email" className="inputField" type="email" placeholder="you@store.com"
+                        onChange={handleChange} required />
+                </label>
+                <button type="submit" disabled={loading} className="submitButton auth-submit">
+                    {loading ? (
+                        <span>
+                            <span className="loader mr-2 inline-block"></span> Loading...
+                        </span>
+                    ) : (
+                        "Send reset link"
+                    )}
+                </button>
+            </form>
+            <p className="auth-footer">
+                Remembered it?{' '}
+                <TextButton className="auth-link" label="Back to sign in" onClick={() => navigate('/login')} />
+            </p>
+        </AuthLayout>
     )
 }
 

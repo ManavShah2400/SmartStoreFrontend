@@ -142,7 +142,7 @@ function Expense() {
 
     return (
         <div className="main">
-            {loading && <p>Loading....</p>}
+            {loading && <p className="loading-text">Loading…</p>}
             <div className="actionBar">
                 <h1>Expense</h1>
                 {/* Search */}
@@ -212,7 +212,7 @@ function Expense() {
                 </Modal>
                 {/* Add Button */}
                 <button type="button" className="btnInv" onClick={() => setExpenseModalMode('add')}>
-                    Add <Add className="classAction" />
+                    Add <Add className="iconAction" />
                 </button>
                 <Modal
                     isOpen={expenseModalMode !== null}
@@ -276,10 +276,10 @@ function Expense() {
                     ))}
                 </tbody>
             </table>
-            <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', maxHeight: '5rem' }}>
+            <div className="actionBar section-header">
                 <h1>Operating Cost</h1>
                 <button type="button" className="btnInv" onClick={() => setModalMode('add')}>
-                    Add <Add className="classAction" />
+                    Add <Add className="iconAction" />
                 </button>
                 <Modal
                     isOpen={modalMode !== null}

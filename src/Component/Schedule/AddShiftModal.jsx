@@ -257,7 +257,7 @@ function AddShiftModal({ onClose, onSuccess, storeId, event }) {
         </div> : <button type="submit" disabled={loading}>
           {loading ? "Adding..." : "Add Shifts"}
         </button>}
-        <button onClick={onClose} type="button">Cancel</button>
+        <button onClick={onClose} type="button" className="btn-secondary">Cancel</button>
       </form>
       <Modal
         isOpen={showDelete}

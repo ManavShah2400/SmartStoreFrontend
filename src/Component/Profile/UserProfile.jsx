@@ -85,8 +85,9 @@ function UserProfile() {
     };
 
     return (
-        <div className="main">
-            <h1>User's Profile</h1>
+        <div className="main profile-card">
+            <h1>My profile</h1>
+            <p className="page-subtitle">Your personal details for this store.</p>
             <form onSubmit={handleSubmit}>
                 <div className="input-div">
                     <label>Email</label>

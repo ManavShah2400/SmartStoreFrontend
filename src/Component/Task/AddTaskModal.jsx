@@ -178,7 +178,7 @@ function AddTaskModal({ onClose, storeId, onSuccess, item }) {
                     </div> : null}
                 </div>
                 <button type="submit" disabled={loading}>{isEdit ? 'Update Task' : 'Add Task'}</button>
-                <button onClick={onClose} type="button">Cancel</button>
+                <button onClick={onClose} type="button" className="btn-secondary">Cancel</button>
             </form>
         </div>
     );

@@ -5,7 +5,6 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } fro
 import { handleError, baseUrl, dateFormat, apiError } from "../Common/utils";
 import Modal from "react-modal";
 import UploadSales from "./UploadSales";
-import { Grid, Paper, Typography } from '@mui/material';
 import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
 import { format } from 'date-fns';
 import DeleteTaskModal from "../Task/DeleteTaskModal";
@@ -21,7 +20,7 @@ const SalesAndProfit = () => {
     const [sales, setSales] = useState('');
     const [netProfit, setNetProfit] = useState('');
     const [grandTotal, setGrandTotal] = useState('');
-    const profitColor = netProfit > 0 ? '#388e3c' : '#d32f2f';
+    const profitTone = netProfit > 0 ? 'tone-success' : 'tone-danger';
     const [selectedMonth, setSelectedMonth] = useState(() => new Date());
     const [isPickerOpen, setIsPickerOpen] = useState(false);
     const [salesDisplay, setSalesDisplay] = useState([]);
@@ -93,41 +92,15 @@ const SalesAndProfit = () => {
         };
     }, [storeId, token, getExpenseSummary, selectedMonth, page]);
     // Define colors for each category
-    const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#8884D8"];
+    const COLORS = ["#0e9f78", "#6366f1", "#f59e0b", "#ef4444", "#0ea5e9", "#8b5cf6"];
     const handleClose = () => {
         setUploadSales(false);
     };
-    const SummaryCard = ({ title, value, color }) => (
-        <Paper elevation={3} style={{
-            // Define base styles
-            padding: '24px',
-            textAlign: 'center',
-            borderRadius: '12px',
-            // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
-            backgroundColor: '#e3f9fd', // Light blue background
-            backgroundImage: 'none',
-            transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
-            // Define hover state styles
-            '&:hover': {
-                transform: 'scale(1.02)',
-                boxShadow: 'rgba(149, 157, 165, 0.3) 0px 12px 30px',
-            }
-        }}>
-            <Typography variant="subtitle2"
-                color="text.secondary"
-                sx={{
-                    margin: '1rem',
-                    fontWeight: 600, // Make the subtitle bolder
-                    textTransform: 'uppercase', // Use uppercase for a clean, modern look
-                    letterSpacing: '0.05em', // Add letter spacing
-                }}>{title}</Typography>
-            <Typography variant="h5"
-                sx={{
-                    marginTop: '8px',
-                    color: color || 'black', // Use the dynamic color
-                    fontWeight: 700 // Make the main value even bolder
-                }}>{value}</Typography>
-        </Paper>
+    const SummaryCard = ({ title, value, tone }) => (
+        <div className="kpi-card static">
+            <span className="kpi-label">{title}</span>
+            <span className={`kpi-value ${tone || ''}`}>{value}</span>
+        </div>
     );
 
     const handleDelete = (item) => {
@@ -135,9 +108,9 @@ const SalesAndProfit = () => {
         setSelectedSale(item);
     }
     return (
-        <div className="main">
-            {loading && <p>Loading....</p>}
-            <div className="actionBar">
+        <div className="page">
+            {loading && <p className="loading-text">Loading…</p>}
+            <div className="actionBar page-actions">
                 <h1>Sales and Profit</h1>
                 {/* Filter */}
                 <button type="button" className="btnInv" onClick={() => setIsPickerOpen(true)}>
@@ -199,27 +172,14 @@ const SalesAndProfit = () => {
                 {/* <button type="button" className="btnInv">Import CSV</button> */}
                 <button type="button" className="btnInv">Export</button>
             </div>
-            <div >
-                <Grid container spacing={2} style={{ display: 'flex', justifyContent: 'space-evenly' }}>
-                    <Grid>
-                        <SummaryCard title="Total Sales" value={`$${sales.toLocaleString()}`} color="#1976d2" />
-                    </Grid>
-                    <Grid>
-                        <SummaryCard title="Total Expenses" value={`$${grandTotal.toLocaleString()}`} color="#d32f2f" />
-                    </Grid>
-                    <Grid>
-                        <SummaryCard title="Net Profit" value={`$${netProfit.toLocaleString()}`} color={profitColor} />
-                    </Grid>
-                </Grid>
+            <div className="kpi-row three">
+                <SummaryCard title="Total Sales" value={`$${sales.toLocaleString()}`} tone="tone-info" />
+                <SummaryCard title="Total Expenses" value={`$${grandTotal.toLocaleString()}`} tone="tone-danger" />
+                <SummaryCard title="Net Profit" value={`$${netProfit.toLocaleString()}`} tone={profitTone} />
             </div>
-            <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                // alignContent: 'center',
-                margin: '2rem'
-            }}>
-                <div>
-                    <h1>Sales for {selectedMonth ? format(selectedMonth, 'MMMM yyyy') : 'Select a Month'}</h1>
+            <div className="dash-grid">
+                <section className="card">
+                    <div className="card-header"><h3>Sales for {selectedMonth ? format(selectedMonth, 'MMMM yyyy') : 'Select a Month'}</h3></div>
                     {/* <ResponsiveContainer width="100%" height={400} style={{ overflowX: 'hidden' }}> */}
                     <table className="Expense-table">
                         <thead>
@@ -269,9 +229,9 @@ const SalesAndProfit = () => {
                             </button>
                         </div> : null)}
                     {/* </ResponsiveContainer> */}
-                </div>
-                <div>
-                    <h1>Expense Breakdown</h1>
+                </section>
+                <section className="card">
+                    <div className="card-header"><h3>Expense breakdown</h3></div>
                     <ResponsiveContainer width="100%" height={400}>
                         <PieChart width={500} height={400}>
                             <Pie
@@ -282,7 +242,9 @@ const SalesAndProfit = () => {
                                 label={({ name, percent }) =>
                                     `${name}: ${(percent * 100).toFixed(0)}%`
                                 }
-                                outerRadius={150}
+                                innerRadius={70}
+                                outerRadius={130}
+                                paddingAngle={2}
                                 fill="#8884d8"
                                 dataKey="value"
                             >
@@ -294,20 +256,22 @@ const SalesAndProfit = () => {
                             <Legend />
                         </PieChart>
                     </ResponsiveContainer>
-                </div>
+                </section>
+                <section className="card card-wide">
+                    <div className="card-header"><h3>Sales vs purchases</h3></div>
+                    <ResponsiveContainer width="100%" height={320}>
+                        <LineChart data={lineData} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
+                            <CartesianGrid stroke="#eef0f3" vertical={false} />
+                            <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fill: '#6b7280', fontSize: 12 }} />
+                            <YAxis tickLine={false} axisLine={false} tick={{ fill: '#6b7280', fontSize: 12 }} />
+                            <Tooltip />
+                            <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                            <Line type="monotone" dataKey="sales" name="Sales" stroke="#0e9f78" strokeWidth={2.5} dot={false} />
+                            <Line type="monotone" dataKey="purchases" name="Purchases" stroke="#6366f1" strokeWidth={2.5} dot={false} />
+                        </LineChart>
+                    </ResponsiveContainer>
+                </section>
             </div>
-            <h1>Sales Vs Purchases</h1>
-            <ResponsiveContainer width="100%" height={400}>
-                <LineChart data={lineData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Line type="monotone" dataKey="sales" stroke="#0088FE" strokeWidth={2} />
-                    <Line type="monotone" dataKey="purchases" stroke="#FF8042" strokeWidth={2} />
-                </LineChart>
-            </ResponsiveContainer>
         </div>
     );
 }

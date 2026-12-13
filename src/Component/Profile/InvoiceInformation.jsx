@@ -97,7 +97,7 @@ const InvoiceInformation = ({ storeId, token }) => {
                 <button type="submit" className="submitButton" disabled={loading}>
                     {loading ? 'Saving...' : editingId ? 'Save Type' : 'Add Type'}
                 </button>
-                {editingId && <button type="button" className="submitButton" onClick={resetForm}>Cancel</button>}
+                {editingId && <button type="button" className="btn" onClick={resetForm}>Cancel</button>}
             </div>
             <div>
                 <h3>Current Invoice List</h3>

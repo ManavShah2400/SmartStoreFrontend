@@ -95,22 +95,23 @@ function Schedule() {
 
     const eventStyleGetter = (event) => {
         const roleColors = {
-            Manager: "#5cb85c",
-            Cashier: "#f0ad4e",
-            Cleaner: "#d9534f",
+            Manager: "#8b5cf6",
+            Cashier: "#0e9f78",
+            Cleaner: "#f59e0b",
         };
 
         return {
             style: {
-                backgroundColor: roleColors[event.role] || "#3174ad",
+                backgroundColor: roleColors[event.role] || "#0ea5e9",
                 color: "#fff",
-                borderRadius: "5px",
+                borderRadius: "6px",
+                border: "none",
             },
         };
     };
 
     return (
-        <div className="schedule">
+        <div className="main schedule">
             <div className="actionBar">
                 <h1>Staff Schedule</h1>
                 <button type="button" className="btnInv" onClick={() => setModalMode('add')}>
@@ -141,7 +142,7 @@ function Schedule() {
                 onView={setView}
                 date={date}
                 onNavigate={setDate}
-                style={{ height: 500 }}
+                style={{ height: 640 }}
             />
 
         </div>

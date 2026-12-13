@@ -37,13 +37,14 @@ function Invoice() {
             <div className="main">
                 <div className="actionBar">
                     <h1>Check Invoice Price</h1>
-                    <div>
-                        <button type="button" className="btnUpl" onClick={() => setShowBox(true)}>
-                            Upload Invoice  <Upload className="iconAction" />
-                        </button>
-                    </div>
+                    <button type="button" className="btnInv" onClick={() => setShowBox(true)}>
+                        <Upload className="iconAction" /> Upload Invoice
+                    </button>
                 </div>
-                {loading && <p>Loading...</p>}
+                {loading && <p className="loading-text">Loading…</p>}
+                {rows.length === 0 && !loading && (
+                    <div className="empty-state">Upload a vendor invoice to compare its prices with your store prices.</div>
+                )}
                 {rows.length > 0 && <InvoiceItemsTable rows={rows} onChange={changeRow} />}
             </div>
         </>

@@ -135,7 +135,7 @@ function AddProductModel({ onClose, onSuccess, storeId }) {
                         "Add Item"
                     )}
                 </button>
-                <button onClick={onClose} type="button">Cancel</button>
+                <button onClick={onClose} type="button" className="btn-secondary">Cancel</button>
             </form>
         </div>
     );

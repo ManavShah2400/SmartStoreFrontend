@@ -69,7 +69,7 @@ const AddItem = ({ onClose, onSuccess }) => {
                         onChange={handleChange} />
                 </div>
                 <button type="submit" disabled={isLoading}>{isLoading ? 'Loading...' : 'Add Item'}</button>
-                <button type="button" onClick={onClose}>Cancel</button>
+                <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
             </form>
         </div>
     )

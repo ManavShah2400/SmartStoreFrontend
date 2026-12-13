@@ -114,7 +114,7 @@ function AddCustomerModal({ onClose, onSuccess, customer, storeId, token }) {
                         isEditing ? "Edit Customer" : "Add Customer"
                     )}
                 </button>
-                <button onClick={onClose} type="button">Cancel</button>
+                <button onClick={onClose} type="button" className="btn-secondary">Cancel</button>
             </form>
         </div>
         // <div>

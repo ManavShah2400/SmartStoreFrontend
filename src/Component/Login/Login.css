@@ -177,3 +177,14 @@
         display: none;
     }
 }
+
+.auth-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.auth-field select.inputField {
+    width: 100%;
+    height: 42px;
+}

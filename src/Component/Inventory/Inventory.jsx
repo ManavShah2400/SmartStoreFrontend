@@ -183,7 +183,7 @@ function Inventory() {
     return (
         <div className="main">
             <div className="actionBar">
-                <h1>Inventory Page</h1>
+                <h1>Inventory</h1>
                 {/* Search */}
                 <div className='searchInv'>
                     <Search className='searchInv-icon' />
