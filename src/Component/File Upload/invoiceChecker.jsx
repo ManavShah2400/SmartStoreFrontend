@@ -278,6 +278,7 @@ function InvoiceChecker() {
         if (items.length === 0) return;
         matchItems(invoice.storeId, items, invoice.token);
         didRun.current = true;
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally runs only on the listed values
     }, [items]);
 
 

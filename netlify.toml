@@ -1,0 +1,5 @@
+[build]
+  command = "npm run build"
+  publish = "build"
+
+# Set REACT_APP_API_URL in Netlify > Site configuration > Environment variables.

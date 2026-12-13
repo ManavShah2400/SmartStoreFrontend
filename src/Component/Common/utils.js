@@ -61,4 +61,5 @@ export const dateFormat = (date) => {
 
 }
 
-export const baseUrl = `http://localhost:4000`;
+// Set REACT_APP_API_URL at build time (e.g. in Netlify env vars). Falls back to the local backend.
+export const baseUrl = (process.env.REACT_APP_API_URL || 'http://localhost:4000').replace(/\/+$/, '');

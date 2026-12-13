@@ -1,28 +1,29 @@
 import React, { useState } from "react";
-import { handleError, handleSuccess } from "../../Common/utils.js";
+import { handleError, handleSuccess, baseUrl } from "../../Common/utils.js";
 
-const DeleteCustomerModal = ({ show, onClose, onSuccess, customer }) => {
+const DeleteCustomerModal = ({ show, onClose, onSuccess, customer, storeId, token }) => {
     const [loading, setLoading] = useState(false);
     if (!show) return null;
 
     const handleDelete = async (e) => {
         e.preventDefault();
         setLoading(true);
-        console.log("Ttied to delete a customer");
-        if (!customer._id) return handleError("Customer id not selected. Please try again");
-        let result;
+        if (!customer?._id) {
+            setLoading(false);
+            return handleError("Customer id not selected. Please try again");
+        }
         try {
-            //https://customer-backend-eq7y.onrender.com
-            const response = await fetch(`https://customer-backend-eq7y.onrender.com/customer/delete/${customer._id}`, {
+            const response = await fetch(`${baseUrl}/customer/deleteCustomer/${storeId}/${customer._id}`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
                 }
             });
 
-            result = await response.json();
-            const { message, success } = result;
-            if (success) {
+            const { message } = await response.json();
+            // The backend currently replies success:false even when the delete worked, so rely on the HTTP status.
+            if (response.ok) {
                 handleSuccess(message);
                 if (onSuccess) await onSuccess();
                 onClose();
@@ -32,7 +33,9 @@ const DeleteCustomerModal = ({ show, onClose, onSuccess, customer }) => {
 
         } catch (err) {
             console.log(err);
-            handleError(err);
+            handleError(err.message || "Unable to delete customer");
+        } finally {
+            setLoading(false);
         }
     }
     return (

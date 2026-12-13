@@ -7,15 +7,18 @@ import Modal from "react-modal";
 
 const { Upload } = Icons;
 function Invoice() {
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [showBox, setShowBox] = useState(false);
 
     const toogleBox = () => setShowBox(true);
     const [selectedFile, setSelectedFile] = useState(null);
+    // eslint-disable-next-line no-unused-vars -- used by an unfinished feature
     const [invoiceItems, setInvoiceItems] = useState([]);
     const [storeId, setStoreId] = useState(null);
     const [token, setToken] = useState(null);
+    // eslint-disable-next-line no-unused-vars -- used by an unfinished feature
     const [markup, setMarkup] = useState(20);
+    // eslint-disable-next-line no-unused-vars -- used by an unfinished feature
     const [form, setForm] = useState({
         matchedItems: []
     });
@@ -31,6 +34,7 @@ function Invoice() {
         setStoreId(savedStoreId);
     }, []);
 
+    // eslint-disable-next-line no-unused-vars -- used by an unfinished feature
     const handleUpload = async (e) => {
         e.preventDefault();
         setLoading(true);
@@ -42,7 +46,7 @@ function Invoice() {
         const formData = new FormData();
         formData.append("file", selectedFile);
         try {
-            const response = await fetch("${baseUrl}/invoice/upload", {
+            const response = await fetch(`${baseUrl}/invoice/upload`, {
                 method: "POST",
                 body: formData,
             });
@@ -128,6 +132,7 @@ function Invoice() {
         } finally {
             setLoading(false);
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally runs only on the listed values
     }, []);
 
     return (

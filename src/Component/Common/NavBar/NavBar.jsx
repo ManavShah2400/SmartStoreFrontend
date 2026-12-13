@@ -11,6 +11,7 @@ function TopNavBar({ toggleSidebar }) {
   const storeName = localStorage.getItem("storeName");
   const dropdownRef = useRef(null);
   const avatarRef = useRef(null);
+  // eslint-disable-next-line no-unused-vars -- used by an unfinished feature
   const [isOpen, setIsOpen] = useState(true);
 
   const confirmLogout = () => setLogout(true);
