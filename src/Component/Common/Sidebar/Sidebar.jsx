@@ -5,8 +5,9 @@ import { Icons } from "../../Assest/icons";
 
 const Sidebar = ({ isOpen, closeSidebar }) => {
 
+  // eslint-disable-next-line no-unused-vars -- used by an unfinished feature
   const [openMenus, setOpenMenus] = useState({});
-  const { Home, Order, DownArrow, UpArrow, User, Store, Money, Report, AnalyticReport, Expense,
+  const { Home, Order, DownArrow, User, Store, Money, Expense,
     Sale, Task, Schedule, Inventory, Upload } = Icons;
   const toggleMenu = (menu) => {
     setOpenMenus((prev) => ({

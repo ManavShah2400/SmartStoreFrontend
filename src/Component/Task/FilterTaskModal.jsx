@@ -2,7 +2,9 @@ import React, { useState, useCallback, useEffect } from "react";
 import { baseUrl } from "../Common/utils";
 
 function FilterTaskModal({ show, onClose, onSuccess, storeId }) {
+    // eslint-disable-next-line no-unused-vars -- used by an unfinished feature
     const [staffOptions, setStaffOptions] = useState([]);
+    // eslint-disable-next-line no-unused-vars -- used by an unfinished feature
     const [selectedStaffId, setSelectedStaffId] = useState('');
     const userId = localStorage.getItem('UserId');
     const [form, setForm] = useState({

@@ -26,7 +26,6 @@ function CustomerPage() {
     const fetchCustomer = useCallback(async (storeId, token) => {
         setLoading(true);
         try {
-            //https://customer-backend-eq7y.onrender.com
             const response = await fetch(`${baseUrl}/customer/getCustomer/${storeId}`, {
                 method: 'GET',
                 headers: {
@@ -157,7 +156,9 @@ function CustomerPage() {
                 show={showDeleteBox}
                 onClose={handleClose}
                 onSuccess={() => fetchCustomer(storeId, token)}
-                customer={selectedCustomer} />
+                customer={selectedCustomer}
+                storeId={storeId}
+                token={token} />
             {/* <AddCustomerModal
                 show={showBox || showEditBox}
                 onClose={handleClose}

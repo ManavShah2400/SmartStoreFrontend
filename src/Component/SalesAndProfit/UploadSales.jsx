@@ -3,6 +3,7 @@ import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 
 const UploadSales = ({ onClose, storeId, onSuccess, token }) => {
     const [loading, setLoading] = useState(false);
+    // eslint-disable-next-line no-unused-vars -- used by an unfinished feature
     const [selectedFile, setSelectedFile] = useState(null);
     const [form, setForm] = useState({
         from: '',
@@ -11,6 +12,7 @@ const UploadSales = ({ onClose, storeId, onSuccess, token }) => {
         totalAmount: 0
     });
     const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
+    // eslint-disable-next-line no-unused-vars -- used by an unfinished feature
     const handleFileChange = (event) => {
         setSelectedFile(event.target.files[0]);
     };

@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from "react";
-import Modal from "react-modal";
 import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 
 function AddTaskModal({ onClose, storeId, onSuccess, item }) {
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [staffOptions, setStaffOptions] = useState([]);
     const [selectedStaffId, setSelectedStaffId] = useState('');
     const userId = localStorage.getItem('UserId');
@@ -68,6 +67,7 @@ function AddTaskModal({ onClose, storeId, onSuccess, item }) {
         if (storeId) {
             fetchStaffForStore(storeId);
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally runs only on the listed values
     }, [storeId]);
 
     const handleSubmit = async e => {

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Icons } from "../Assest/icons";
 import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
-import { handleError, handleSuccess, baseUrl, dateFormat } from "../Common/utils";
+import { handleError, baseUrl, dateFormat } from "../Common/utils";
 import Modal from "react-modal";
 import UploadSales from "./UploadSales";
 import { Grid, Paper, Typography } from '@mui/material';

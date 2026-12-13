@@ -18,7 +18,7 @@ function Forgot() {
             return handleError("Email is required");
         }
         try {
-            const url = "${baseUrl}//auth/forgot";
+            const url = `${baseUrl}/auth/forgot`;
             const response = await fetch(url, {
                 method: "POST",
                 headers: {
