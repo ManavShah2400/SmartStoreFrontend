@@ -15,6 +15,7 @@ import Forgot from './Component/Forgot/Forgot';
 import Reset from './Component/Forgot/ResetPassword';
 import Invoice from './Component/File Upload/Invoice';
 import SalesAndProfit from './Component/SalesAndProfit/SalesAndProfit';
+import Customer from './Component/Customer/Customer';
 import Expense from './Component/Expense/Exprense';
 import UserProfile from './Component/Profile/UserProfile';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -43,7 +44,7 @@ function App() {
             <Route path='/MyStore/Inventory' element={<RequireAuth requiredRole='Owner'><Inventory /></RequireAuth>} />
             <Route path='/MyStore/Schedule' element={<RequireAuth> <Schedule /></RequireAuth>} />
             <Route path='/MyStore/Task' element={<RequireAuth><Tasks /> </RequireAuth>} />
-            {/* The customer page is switched off until the PostgreSQL backend has customer endpoints */}
+            <Route path='/customer' element={<RequireAuth><Customer /></RequireAuth>} />
             <Route path='/Finance/expenses' element={<RequireAuth><Expense /></RequireAuth>} />
             <Route path='/invoiceChecker' element={<RequireAuth><InvoiceChecker /></RequireAuth>} />
           </Route>

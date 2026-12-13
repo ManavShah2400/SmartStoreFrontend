@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import '../Profile/Profile.css';
 import StoreInformation from "./storeInformation";
 import StaffInformation from "./staffInformation";
+import InvoiceInformation from "./InvoiceInformation";
 
 function Profile() {
     const location = useLocation();
@@ -29,6 +30,8 @@ function Profile() {
                 return <StoreInformation storeId={storeId} token={token} />;
             case "Staff":
                 return <StaffInformation storeId={storeId} token={token} />;
+            case "Invoice":
+                return <InvoiceInformation storeId={storeId} token={token} />;
             default:
                 return null;
         }
@@ -52,7 +55,12 @@ function Profile() {
                 >
                     Staff Information
                 </button>}
-                {/* Invoice types (InvoiceInformation.jsx) are off until the backend has endpoints for them */}
+                {!isSetup && <button
+                    className={activeSection === "Invoice" ? "active" : ""}
+                    onClick={() => setActiveSection("Invoice")}
+                >
+                    Invoice Types
+                </button>}
             </div>
 
             {/* Content */}

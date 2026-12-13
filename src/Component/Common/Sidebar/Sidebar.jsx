@@ -43,10 +43,9 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
           <NavLink to="/MyStore/Task" onClick={closeSidebar} className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
             <Task className="icon" /> Tasks & To-do
           </NavLink>
-          {/* Off until the PostgreSQL backend has customer endpoints
           <NavLink to="/customer" onClick={closeSidebar} className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
             <User className="icon" /> Customer
-          </NavLink> */}
+          </NavLink>
         </div>
         {/* )} */}
         <div className="parent" onClick={() => toggleMenu('Finance')}>

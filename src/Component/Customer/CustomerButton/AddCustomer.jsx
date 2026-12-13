@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import './AddCustomer.css';
-import { handleError, handleSuccess, baseUrl } from "../../Common/utils.js";
+import { handleError, handleSuccess, baseUrl, apiError } from "../../Common/utils.js";
 
 
 function AddCustomerModal({ onClose, onSuccess, customer, storeId, token }) {
@@ -13,8 +13,8 @@ function AddCustomerModal({ onClose, onSuccess, customer, storeId, token }) {
     useEffect(() => {
         if (customer) {
             setFullName(customer.name || '');
-            setphoneNumber(customer.phoneNumber || '');
-            setlicenseNumber(customer.driverLicense || '');
+            setphoneNumber(customer.phone_number || '');
+            setlicenseNumber(customer.driver_license || '');
         } else {
             clearFields()
         }
@@ -27,26 +27,20 @@ function AddCustomerModal({ onClose, onSuccess, customer, storeId, token }) {
     }
 
     const handleSubmit = async (e) => {
-        setLoading(true);
         e.preventDefault();
-        console.log("tried to add new customer");
         if (!fullName || !phoneNumber || !licenseNumber) {
-            console.log("0");
             return handleError("All fields are required")
         }
         if (!/^\d{10}$/.test(phoneNumber)) {
-            setLoading(false);
             return handleError("Phone number must be exactly 10 digits");
         }
         if (!/^[A-Za-z0-9]{6,12}$/.test(licenseNumber)) {
-            setLoading(false);
             return handleError("License number must be 6–12 alphanumeric characters");
         }
-        let result;
+        setLoading(true);
         try {
-            console.log(1);
-            const url = isEditing ? `${baseUrl}/customer/editCustomer/${storeId}/${customer._id}`
-                : `${baseUrl}/customer/addCustomer/${storeId}`;
+            const url = isEditing ? `${baseUrl}/customer/${storeId}/${customer.id}`
+                : `${baseUrl}/customer/${storeId}`;
 
             const response = await fetch(url, {
                 method: isEditing ? "PUT" : "POST",
@@ -56,26 +50,22 @@ function AddCustomerModal({ onClose, onSuccess, customer, storeId, token }) {
                 },
                 body: JSON.stringify({
                     name: fullName,
-                    phoneNumber: phoneNumber,
-                    driverLicense: licenseNumber,
+                    phone_number: phoneNumber,
+                    driver_license: licenseNumber,
                 })
             });
-            console.log(2);
-            result = await response.json();
+            const result = await response.json();
             const { message, success } = result;
             if (success) {
-                console.log(3);
                 handleSuccess(message);
                 if (onSuccess) await onSuccess();
                 clearFields();
                 onClose();
             } else {
-                console.log(5);
-                handleError(message);
+                handleError(apiError(result));
             }
         } catch (err) {
             handleError(err);
-            console.log(err);
         } finally {
             setLoading(false);
         }
@@ -112,7 +102,7 @@ function AddCustomerModal({ onClose, onSuccess, customer, storeId, token }) {
                         type="text"
                         placeholder="Enter License Number"
                         value={licenseNumber}
-                        pattern="[A-Za-z0-9]{6,13}"
+                        pattern="[A-Za-z0-9]{6,12}"
                         onChange={(e) => setlicenseNumber(e.target.value)} />
                 </div>
                 <button type="Submit">

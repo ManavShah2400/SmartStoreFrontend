@@ -3,7 +3,7 @@ import AddCustomerModal from "./CustomerButton/AddCustomer";
 import DeleteCustomerModal from "./CustomerButton/DeleteCustomer";
 import Modal from "react-modal";
 import "../Customer/Customer.css";
-import { baseUrl } from "../Common/utils";
+import { baseUrl, handleError, apiError } from "../Common/utils";
 
 function CustomerPage() {
     const [showBox, setShowBox] = useState(false);
@@ -26,8 +26,7 @@ function CustomerPage() {
     const fetchCustomer = useCallback(async (storeId, token) => {
         setLoading(true);
         try {
-            //https://customer-backend-eq7y.onrender.com
-            const response = await fetch(`${baseUrl}/customer/getCustomer/${storeId}`, {
+            const response = await fetch(`${baseUrl}/customer/${storeId}`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
@@ -37,11 +36,10 @@ function CustomerPage() {
 
             const result = await response.json();
 
-            if (response.ok) {
+            if (result.success) {
                 setCustomer(result.data);
-                console.log("Customer fetched:", result.data);
             } else {
-                console.error("Error fetching customer:", result.message);
+                handleError(apiError(result));
                 setCustomer([]);
             }
 
@@ -61,16 +59,19 @@ function CustomerPage() {
     };
 
     const handleSearch = async (query) => {
-        const response = await fetch(`${baseUrl}/customer/search/${storeId}?query=${query}`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            }
-        });
-        const result = await response.json();
-        if (result.success) {
-            setCustomer(result.data); // update your table
+        try {
+            const response = await fetch(`${baseUrl}/customer/${storeId}/search?query=${encodeURIComponent(query)}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            const result = await response.json();
+            if (result.success) setCustomer(result.data);
+            else handleError(apiError(result));
+        } catch (err) {
+            handleError(err);
         }
     };
 
@@ -115,11 +116,11 @@ function CustomerPage() {
                 </thead>
                 <tbody>
                     {customer.map((item, index) => (
-                        <tr key={item._id}>
+                        <tr key={item.id}>
                             <td>{index + 1}</td>
                             <td>{item.name}</td>
-                            <td>{item.phoneNumber}</td>
-                            <td>{item.driverLicense}</td>
+                            <td>{item.phone_number}</td>
+                            <td>{item.driver_license}</td>
                             <td>
                                 <button
                                     className='edit btnCustomer'
@@ -157,13 +158,9 @@ function CustomerPage() {
                 show={showDeleteBox}
                 onClose={handleClose}
                 onSuccess={() => fetchCustomer(storeId, token)}
-                customer={selectedCustomer} />
-            {/* <AddCustomerModal
-                show={showBox || showEditBox}
-                onClose={handleClose}
+                customer={selectedCustomer}
                 storeId={storeId}
-                onSuccess={fetchCustomer}
-                customer={selectedCustomer} /> */}
+                token={token} />
         </div>
     );
 }
