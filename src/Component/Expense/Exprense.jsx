@@ -55,13 +55,12 @@ function Expense() {
             if (success) {
                 setTotalAmount(total);
                 setInvoice(result.data);
-                // console.log("Inventory fetched:", result.data);
             } else {
                 console.error("Error fetching inventory:", result.message);
                 setInvoice([]);
             }
         } catch (err) {
-            console.log("Error: ", err);
+            console.error("Error: ", err);
         } finally {
             setLoading(false);
         }
@@ -84,14 +83,13 @@ function Expense() {
             if (success) {
                 setCost(result.data);
                 setTotalOptAmount(totalAmount);
-                // console.log("Inventory fetched:", result.data);
             } else {
                 console.error("Error fetching inventory:", result.message);
                 setCost([]);
             }
         } catch (err) {
             handleError(err.message);
-            console.log("Error: ", err.message)
+            console.error("Error: ", err.message)
         } finally {
             setLoading(false);
         }

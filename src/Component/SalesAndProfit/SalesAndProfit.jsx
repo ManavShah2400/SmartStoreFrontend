@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Icons } from "../Assest/icons";
 import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
-import { handleError, handleSuccess, baseUrl, dateFormat } from "../Common/utils";
+import { handleError, baseUrl, dateFormat } from "../Common/utils";
 import Modal from "react-modal";
 import UploadSales from "./UploadSales";
 import { Grid, Paper, Typography } from '@mui/material';
@@ -40,7 +40,6 @@ const SalesAndProfit = () => {
     const getExpenseSummary = useCallback(async (storeId, monthYear, pageNumber) => {
         setLoading(true);
         try {
-            console.log(monthYear);
             const response = await
                 fetch(`${baseUrl}/salesAndProfile/getTotal/${storeId}?month=${monthYear}&
                     limit=${limit}&page=${pageNumber}`, {
@@ -69,12 +68,11 @@ const SalesAndProfit = () => {
                     { name: "Other", value: operatingCosts.other }
                 ];
                 setData(formatedData);
-                // console.log("Inventory fetched:", result.data);
             } else {
                 console.error("Error fetching sales:", result.message);
             }
         } catch (err) {
-            console.log(err);
+            console.error(err);
             handleError(err);
         } finally {
             setLoading(false);

@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars -- state and handlers kept for the commented-out UI below */
 import React, { useState } from "react";
 import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 
@@ -19,10 +20,6 @@ const UploadSales = ({ onClose, storeId, onSuccess, token }) => {
         setLoading(true);
         e.preventDefault();
         try {
-            console.log(form.from);
-            console.log(form.to);
-            console.log(form.note);
-            console.log(form.totalAmount);
             const url = `${baseUrl}/salesAndProfile/upload/${storeId}`;
             const response = await fetch(url, {
                 method: "POST",
@@ -54,7 +51,7 @@ const UploadSales = ({ onClose, storeId, onSuccess, token }) => {
                 handleError(error);
             }
         } catch (err) {
-            console.log(err);
+            console.error(err);
             handleError(err);
         } finally {
             setLoading(false);

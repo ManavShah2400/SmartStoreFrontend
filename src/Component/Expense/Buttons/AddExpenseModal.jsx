@@ -36,7 +36,6 @@ const AddExpenseModal = ({ onClose, onSuccess, storeId, token, cost }) => {
         }
     };
     useEffect(() => {
-        // console.log(cost);
         if (isEditing && cost) {
             setForm({
                 category: cost.category || '',
@@ -65,7 +64,6 @@ const AddExpenseModal = ({ onClose, onSuccess, storeId, token, cost }) => {
     const handleSubmit = async (e) => {
         setLoading(true);
         e.preventDefault();
-        console.log("StoreId: ", storeId);
         try {
             //Change url before hosting
             const url = `${baseUrl}/operatingCost/add/${storeId}`;
@@ -98,7 +96,7 @@ const AddExpenseModal = ({ onClose, onSuccess, storeId, token, cost }) => {
 
         } catch (err) {
             handleError(err);
-            console.log(err);
+            console.error(err);
         } finally {
             setLoading(false);
         }

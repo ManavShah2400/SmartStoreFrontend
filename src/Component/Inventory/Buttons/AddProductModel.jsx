@@ -22,7 +22,6 @@ function AddProductModel({ onClose, onSuccess, storeId }) {
     const handleSubmit = async (e) => {
         setLoading(true);
         e.preventDefault();
-        console.log('Tried to add an item.')
         if (!itemName || !sku || !category || !sellPrice || !costPrice || !quantity) {
             return handleError("All fields are required")
         } try {
@@ -62,7 +61,7 @@ function AddProductModel({ onClose, onSuccess, storeId }) {
 
         } catch (err) {
             handleError(err);
-            console.log(err);
+            console.error(err);
         } finally {
             setLoading(false);
         }

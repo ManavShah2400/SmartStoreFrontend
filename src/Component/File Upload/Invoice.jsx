@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars -- state and handlers kept for the commented-out UI below */
 import React, { useState, useEffect, useCallback } from "react";
 import { Icons } from "../Assest/icons";
 import { handleError, handleSuccess, baseUrl } from "../Common/utils";
@@ -42,12 +43,11 @@ function Invoice() {
         const formData = new FormData();
         formData.append("file", selectedFile);
         try {
-            const response = await fetch("${baseUrl}/invoice/upload", {
+            const response = await fetch(`${baseUrl}/invoice/upload`, {
                 method: "POST",
                 body: formData,
             });
             const result = await response.json();
-            console.log(result);
             if (result && result.invoice && Array.isArray(result.invoice.invoice_items)) {
                 setInvoiceItems(result.invoice.invoice_items);
             } else {
@@ -66,13 +66,11 @@ function Invoice() {
 
     const matchItems = useCallback(async (invoiceItems) => {
         setLoading(true);
-        console.log('trying to match items');
         if (!invoiceItems) {
             handleError("Invoice items are not visible. Referesh the page or try again");
             setLoading(false);
         } try {
             const url = `${baseUrl}/invoice/match-item`;
-            console.log('new Items', invoiceItems);
             const response = await fetch(url, {
                 method: "POST",
                 headers: {
@@ -85,11 +83,9 @@ function Invoice() {
                 })
             });
             const result = await response.json();
-            // console.log('result:', result);
             const { message, success, error, data } = result;
             if (success) {
                 handleSuccess(message);
-                console.log('data', data);
                 // setfuzzyItems(data.fuzzyOptions);
                 const matchedItems = data.map(entry => {
                     const unitPrice = parseFloat(entry['Unit Price'].replace("$", "") || 0);
@@ -118,17 +114,16 @@ function Invoice() {
                     ...prev,
                     matchedItems: [...matchedItems],
                 }));
-                // console.log(form);
             } else {
                 handleError(error);
             }
         } catch (err) {
             handleError(err);
-            console.log('Error:', err)
+            console.error('Error:', err)
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [storeId, token]);
 
     return (
         <>

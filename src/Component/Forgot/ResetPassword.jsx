@@ -17,7 +17,6 @@ function Reset() {
     const handleSubmit = async (event) => {
         setToken(tokenfromURL);
         event.preventDefault();
-        console.log(token);
         if (!form.newPassword || !form.confirmPassword) {
             return handleError("Password is required");
         }
@@ -25,7 +24,7 @@ function Reset() {
             return handleError("Try again! Token is not valid");
         }
         try {
-            const url = "${baseUrl}//auth/reset-password";
+            const url = `${baseUrl}/auth/reset-password`;
             const response = await fetch(url, {
                 method: "POST",
                 headers: {
@@ -42,7 +41,7 @@ function Reset() {
                 handleError(error);
             }
         } catch (err) {
-            console.log("err: ", err);
+            console.error("err: ", err);
             handleError(err);
         } finally {
             setLoading(false);

@@ -1,71 +1,62 @@
-# Getting Started with Create React App
+# SmartStore Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+SmartStore is a web dashboard for small shop owners and their staff. It covers the day-to-day running of a store in one place:
 
-## Available Scripts
+- **Dashboard** with a monthly overview of sales and expenses
+- **Inventory** management (owners only)
+- **Staff scheduling** on a calendar, plus **tasks** assigned to staff
+- **Customers** list
+- **Sales & profit** and **expenses** tracking
+- **Invoice upload** and a price checker that matches invoice items to inventory
+- **Store settings** and user profiles
+- Sign up, log in (with store selection), and password reset
 
-In the project directory, you can run:
+Built with React 19 (Create React App), React Router 7, MUI date pickers, React Big Calendar, Recharts and React Toastify.
 
-### `npm start`
+## Getting started
 
-Runs the app in the development mode.\
-Open [http://localhost:4000](http://localhost:4000) to view it in your browser.
+You need Node.js 18 or newer.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+npm install
+npm start
+```
 
-### `npm test`
+The app opens at http://localhost:3000.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Backend
 
-### `npm run build`
+The frontend talks to the SmartStore API at `http://localhost:4000`, set as `baseUrl` in `src/Component/Common/utils.js`. Run the backend (the `smartStorePostgreSQL` service listens on port 4000 by default) before using the app, and change `baseUrl` when pointing at a deployed API.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Scripts
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+| Command | What it does |
+| --- | --- |
+| `npm start` | Runs the dev server with hot reload |
+| `npm test` | Runs the test suite in watch mode (`CI=true npm test` runs it once) |
+| `npm run build` | Builds a production bundle into `build/` |
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Access control
 
-### `npm run eject`
+Every page except login, sign up, forgot password and reset password is wrapped in `RequireAuth` (`src/Component/isAuthorized.js`). It reads the JWT from `localStorage`, sends signed-out or expired sessions to `/login`, and blocks pages that need the `Owner` role (inventory, store settings, store setup) for other users.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Tests
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+`src/App.test.js` holds smoke tests: the login page renders, and protected pages such as the dashboard and customers redirect signed-out visitors to the login page. The `jest` block in `package.json` and the polyfill in `src/setupTests.js` let Create React App's Jest run React Router 7 and date-fns 4.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Deployment
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+`npm run build` produces a static site. `public/_redirects` sends every path to `index.html` so client-side routes work on Netlify-style hosts.
 
-## Learn More
+## Project layout
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
-# SmartStoreFrontend
+```
+src/
+  App.js                 routes
+  Component/
+    Common/              navbar, sidebar, shared helpers (utils.js)
+    Login/ SignUp/ Forgot/
+    Dashboard/ Inventory/ Schedule/ Task/ Customer/
+    SalesAndProfit/ Expense/ File Upload/ Profile/
+    isAuthorized.js      route guard
+```

@@ -29,9 +29,7 @@ function AddCustomerModal({ onClose, onSuccess, customer, storeId, token }) {
     const handleSubmit = async (e) => {
         setLoading(true);
         e.preventDefault();
-        console.log("tried to add new customer");
         if (!fullName || !phoneNumber || !licenseNumber) {
-            console.log("0");
             return handleError("All fields are required")
         }
         if (!/^\d{10}$/.test(phoneNumber)) {
@@ -44,7 +42,6 @@ function AddCustomerModal({ onClose, onSuccess, customer, storeId, token }) {
         }
         let result;
         try {
-            console.log(1);
             const url = isEditing ? `${baseUrl}/customer/editCustomer/${storeId}/${customer._id}`
                 : `${baseUrl}/customer/addCustomer/${storeId}`;
 
@@ -60,22 +57,19 @@ function AddCustomerModal({ onClose, onSuccess, customer, storeId, token }) {
                     driverLicense: licenseNumber,
                 })
             });
-            console.log(2);
             result = await response.json();
             const { message, success } = result;
             if (success) {
-                console.log(3);
                 handleSuccess(message);
                 if (onSuccess) await onSuccess();
                 clearFields();
                 onClose();
             } else {
-                console.log(5);
                 handleError(message);
             }
         } catch (err) {
             handleError(err);
-            console.log(err);
+            console.error(err);
         } finally {
             setLoading(false);
         }

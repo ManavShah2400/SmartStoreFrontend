@@ -25,7 +25,6 @@ function Signup() {
     const handleSubmit = async (event) => {
         event.preventDefault();
         setLoading(true);
-        console.log(name, email, password, role);
         if (!name || !email || !password || !role) {
             return handleError('All fields are required!');
         }
@@ -50,7 +49,6 @@ function Signup() {
                 })
                 const result = await response.json();
                 const { success, message, error, jwtToken } = result;
-                console.log("before success", result);
                 if (success) {
                     handleSuccess(message);
 
@@ -59,9 +57,7 @@ function Signup() {
                     localStorage.setItem('email', email);
                     localStorage.setItem('role', role);
 
-                    console.log("Outsie of navigation")
                     if (role === "Owner") {
-                        console.log("navigate to profile")
                         navigate('/signup/store-setup');
                     } else {
                         navigate('/login');
@@ -76,7 +72,6 @@ function Signup() {
                     setPassword('');
                     setConfirmPassword('');
                 }
-                console.log(result);
             }
         } catch (err) {
             handleError(err);

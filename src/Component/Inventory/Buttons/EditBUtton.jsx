@@ -35,12 +35,10 @@ const EditButtonModal = ({ onClose, onSuccess, item, storeId }) => {
     const handleSubmit = async (e) => {
         setLoading(true);
         e.preventDefault();
-        console.log('Tried to edit an item.')
         if (!form.itemName || !form.sellPrice || !form.quantity) {
             return handleError("All fields are required")
         } try {
             //Change url before hosting
-            console.log('item', item._id);
             const token = localStorage.getItem('token');
             const url = `${baseUrl}/inventory/edit/${storeId}/${item._id}`;
 
@@ -75,7 +73,7 @@ const EditButtonModal = ({ onClose, onSuccess, item, storeId }) => {
 
         } catch (err) {
             handleError(err);
-            console.log(err);
+            console.error(err);
         } finally {
             setLoading(false);
         }

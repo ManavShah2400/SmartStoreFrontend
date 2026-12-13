@@ -9,7 +9,6 @@ const AddItem = ({ onClose, onSuccess }) => {
         unitPrice: 0,
         size: '',
     });
-    // console.log(items);
     const handleSubmit = (e) => {
         e.preventDefault();
         setLoading(true);
@@ -23,10 +22,9 @@ const AddItem = ({ onClose, onSuccess }) => {
                 'Unit Price': form.unitPrice,
                 'Size': form.size
             }
-            console.log(newItem);
             if (onSuccess) onSuccess(newItem);
         } catch (err) {
-            console.log('Error:', err);
+            console.error('Error:', err);
             handleError(err);
         } finally {
             setLoading(false);

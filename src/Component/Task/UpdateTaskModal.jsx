@@ -22,7 +22,6 @@ function UpdateTaskModal({ show, onClose, onSuccess, item }) {
     const handleSubmit = async (event) => {
         event.preventDefault();
         setLoading(true);
-        console.log("Update the task");
         if (!title || !description || !note || !status) {
             return handleError('All fields are required')
         }
@@ -54,7 +53,7 @@ function UpdateTaskModal({ show, onClose, onSuccess, item }) {
                 handleError(error);
             }
         } catch (err) {
-            console.log('errpe: ', err);
+            console.error('Error: ', err);
             handleError(err);
         } finally {
             setLoading(false);

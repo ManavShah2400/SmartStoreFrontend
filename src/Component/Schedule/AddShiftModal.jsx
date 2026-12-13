@@ -44,12 +44,8 @@ function AddShiftModal({ onClose, onSuccess, storeId, event }) {
     }
   };
   useEffect(() => {
-    // console.log("In useEffect", event);
-    // console.log("show", show);
-    // console.log("event", event);
     if (event) {
       const { raw } = event;
-      // console.log(raw);
       setRaw(raw);
       setForm({
         startDate: raw.shiftDate.split('T')[0] || '',
@@ -139,10 +135,6 @@ function AddShiftModal({ onClose, onSuccess, storeId, event }) {
         notes: form.notes,
       }));
       const token = localStorage.getItem("token");
-      console.log("edit date", form.startDate);
-      console.log("edit time", form.startTime);
-      console.log("edit end time", form.endTime);
-      console.log(scheduleId);
       const url = isEdit ? `${baseUrl}/schedule/scheduleId/${scheduleId}`
         : `${baseUrl}/schedule/create-schedule`;
       const response = await fetch(url, {

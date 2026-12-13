@@ -43,7 +43,7 @@ function App() {
             <Route path='/MyStore/Inventory' element={<RequireAuth requiredRole='Owner'><Inventory /></RequireAuth>} />
             <Route path='/MyStore/Schedule' element={<RequireAuth> <Schedule /></RequireAuth>} />
             <Route path='/MyStore/Task' element={<RequireAuth><Tasks /> </RequireAuth>} />
-            <Route path='/customer' element={<Customer />} />
+            <Route path='/customer' element={<RequireAuth><Customer /></RequireAuth>} />
             <Route path='/Finance/expenses' element={<RequireAuth><Expense /></RequireAuth>} />
             <Route path='/invoiceChecker' element={<RequireAuth><InvoiceChecker /></RequireAuth>} />
           </Route>

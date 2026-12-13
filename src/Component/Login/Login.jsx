@@ -17,7 +17,6 @@ function Login() {
     const handleSubmit = async (event) => {
         setLoading(true);
         event.preventDefault();
-        console.log('Press Login Button')
         if (!email || !password) {
             return handleError('All fields are required!');
         }
@@ -36,11 +35,9 @@ function Login() {
             const { success, message, error, jwtToken, role, userId, storeIds } = result;
             if (success) {
                 handleSuccess(message);
-                console.log("Going to DashBoard");
                 localStorage.setItem('token', jwtToken);
                 localStorage.setItem('email', email);
                 localStorage.setItem('role', role);
-                console.log('user id', userId);
                 localStorage.setItem('UserId', userId);
                 if (storeIds && storeIds.length > 1) {
                     // Multiple stores: show modal for selection
@@ -52,21 +49,19 @@ function Login() {
                     const storeId = storeIds.length === 1 ? storeIds[0].id : null;
                     const storeName = storeIds.length === 1 ? storeIds[0].name : null;
                     localStorage.setItem('storeId', storeId);
-                    console.log("Store Name: ", storeIds[0].name);
                     localStorage.setItem('storeName', storeName);
                     // Navigate to dashboard immediately
                     navigate('/dashboard');
                 }
             } else if (error) {
-                console.log(error);
+                console.error(error);
                 handleError(error);
                 setPassword('');
             }
-            console.log(result);
 
         } catch (err) {
             handleError(err);
-            console.log("err", err);
+            console.error("err", err);
             setPassword('');
         } finally {
             setLoading(false);

@@ -26,8 +26,6 @@ const StoreInformation = ({ storeId, token }) => {
         }
     }
     const fetchStoreDetails = useCallback(async (storeIdParam) => {
-        // console.log(storeIdParam);
-        // console.log('Using token:', token);
         if (!storeIdParam) return null;
         try {
             setLoading(true);
@@ -41,8 +39,6 @@ const StoreInformation = ({ storeId, token }) => {
 
             const result = await response.json();
             if (result.success) {
-                console.log(result.data.masterList);
-                console.log(result.data.businessType);
                 setOwnerEmail(result.data.ownerId.email);
                 setBusinessType(result.data.businessType);
                 setStoreName(result.data.businessName);
@@ -52,7 +48,6 @@ const StoreInformation = ({ storeId, token }) => {
                 setZipCode(result.data.zipCode);
                 setCountry(result.data.country);
                 setMasterList(result.data.masterList);
-                console.log('after', getmasterList);
             } else {
                 // setTypes([]); // ← important fallback
             }
@@ -62,7 +57,7 @@ const StoreInformation = ({ storeId, token }) => {
         } finally {
             setLoading(false);
         }
-    }, [getmasterList, token]);
+    }, [token]);
     useEffect(() => {
         if (storeId) {
             fetchStoreDetails(storeId);
@@ -87,7 +82,6 @@ const StoreInformation = ({ storeId, token }) => {
                 body: formData,
             });
             const result = await response.json();
-            console.log(result);
             if (result.success) {
                 handleSuccess('File Uploaded successfully');
             } else {
@@ -109,12 +103,7 @@ const StoreInformation = ({ storeId, token }) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         navigate('/Sidebar/store-settings');
-        if (!ownerEmail) {
-            console.log("owner email");
-        }
-        console.log(ownerEmail, businessType, storeName, streetAddress, city, zipCode, state, Country);
         if (!businessType || !ownerEmail || !storeName || !streetAddress || !city || !zipCode || !state || !Country) {
-            console.log(ownerEmail, businessType, storeName, streetAddress, city, zipCode, state, Country);
             return handleError('Marked Fields are required');
         }
 
@@ -123,7 +112,7 @@ const StoreInformation = ({ storeId, token }) => {
         }
         let response;
         if (location.pathname === '/Signup/store-setup') {
-            const url = "${baseUrl}/store/create-store"
+            const url = `${baseUrl}/store/create-store`
             response = await fetch(url, {
                 method: "POST",
                 headers: {

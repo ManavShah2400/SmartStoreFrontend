@@ -2,14 +2,13 @@ import React, { useState, useEffect, useCallback } from "react";
 import "../Task/Tasks.css";
 import AddTaskModal from "./AddTaskModal";
 import DeleteTaskModal from "./DeleteTaskModal";
-import UpdateTaskModal from "./UpdateTaskModal";
 import { Icons } from "../Assest/icons";
 import FilterTaskModal from "./FilterTaskModal";
 import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 import Modal from "react-modal";
 
 function Tasks() {
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [storeId, setStoreId] = useState(null);
     const [task, setTask] = useState([]);
     const [selectedItem, setSelectedItem] = useState(null);
@@ -38,7 +37,6 @@ function Tasks() {
 
             if (response.ok && Array.isArray(result.data)) {
                 setTask(result.data);
-                console.log("Task fetched:", result.data);
             } else {
                 console.error("Error fetching task:", result.message);
                 setTask([]);
@@ -74,7 +72,7 @@ function Tasks() {
                 setTask([]);
             }
         } catch (err) {
-            console.log("Error: ", err.message);
+            console.error("Error: ", err.message);
             handleError(err.message);
         } finally {
             setLoading(false);
@@ -101,13 +99,12 @@ function Tasks() {
             if (success) {
                 handleSuccess(message);
                 setTask(result.data);
-                console.log("Inventory fetched:", result.data);
             } else {
                 console.error("Error fetching inventory:", result.message);
                 setTask([]);
             }
         } catch (err) {
-            console.log("Error: ", err.message);
+            console.error("Error: ", err.message);
             handleError(err.message);
         } finally {
             setLoading(false);

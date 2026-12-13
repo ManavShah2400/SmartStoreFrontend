@@ -39,7 +39,6 @@ function CustomerPage() {
 
             if (response.ok) {
                 setCustomer(result.data);
-                console.log("Customer fetched:", result.data);
             } else {
                 console.error("Error fetching customer:", result.message);
                 setCustomer([]);

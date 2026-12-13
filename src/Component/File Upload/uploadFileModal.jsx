@@ -19,7 +19,6 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
         // paymentDate: '',
         totalAmount: ''
     });
-    const excludingField = ['_id', 'Quantity', 'Markup'];
     const isEditing = !!expense;
     const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
     const handleFileChange = (event) => {
@@ -69,7 +68,6 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
     const handleUpload = async (e) => {
         e.preventDefault();
         setLoading(true);
-        console.log('just uploading invoice');
         if (isEditing) {
             return;
         }
@@ -82,12 +80,11 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
         const formData = new FormData();
         formData.append("file", selectedFile);
         try {
-            const response = await fetch("${baseUrl}/invoice/upload", {
+            const response = await fetch(`${baseUrl}/invoice/upload`, {
                 method: "POST",
                 body: formData,
             });
             const result = await response.json();
-            console.log(result);
             if (path === 'priceCheck') {
                 if (result && result.invoice && Array.isArray(result.invoice.invoice_items)) {
                     if (onSuccess) await onSuccess(result.invoice.invoice_items);
@@ -120,12 +117,10 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
     const handleSubmit = async (e) => {
         setLoading(true);
         e.preventDefault();
-        console.log('Tried to add an invoice.')
         if (!form) {
             return handleError("All fields are required")
         } try {
             //Change url before hosting
-            console.log("date", form.invoiceDate);
             const url = isEditing ? `${baseUrl}/invoice/edit/${expense._id}`
                 : `${baseUrl}/invoice/save/${storeId}`;
 
@@ -160,7 +155,7 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
             }
         } catch (err) {
             handleError(err);
-            console.log(err);
+            console.error(err);
         } finally {
             setLoading(false);
         }
@@ -281,7 +276,6 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
                             </thead>
                             <tbody>
                                 {invoiceItems.slice(0, 4).map((item) => {
-                                    const unitPrice = parseFloat(item["Unit Price"].replace('$', ''));
                                     // const suggestedPrice = (unitPrice * (1 + markup / 100)).toFixed(2);
                                     return (
                                         <tr key={item._id}>
