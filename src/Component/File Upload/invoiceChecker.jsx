@@ -278,7 +278,7 @@ function InvoiceChecker() {
         if (items.length === 0) return;
         matchItems(invoice.storeId, items, invoice.token);
         didRun.current = true;
-    }, [items]);
+    }, [items, invoice.storeId, invoice.token, matchItems]);
 
 
     const toggleApproval = (id) => {

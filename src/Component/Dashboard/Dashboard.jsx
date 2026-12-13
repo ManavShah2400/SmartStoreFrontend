@@ -11,10 +11,10 @@ import {
     CartesianGrid,
     ResponsiveContainer, Tooltip, Legend
 } from "recharts";
-import { handleError, handleSuccess, baseUrl, dateFormat } from "../Common/utils";
+import { handleError, baseUrl, dateFormat } from "../Common/utils";
 
 function Dashboard() {
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [role, setRole] = useState('');
     const [userId, setUserId] = useState('');
     const [token, setToken] = useState('');

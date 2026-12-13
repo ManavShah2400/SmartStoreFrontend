@@ -7,16 +7,13 @@ import Modal from "react-modal";
 
 const { Upload } = Icons;
 function Invoice() {
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [showBox, setShowBox] = useState(false);
 
     const toogleBox = () => setShowBox(true);
-    const [selectedFile, setSelectedFile] = useState(null);
-    const [invoiceItems, setInvoiceItems] = useState([]);
     const [storeId, setStoreId] = useState(null);
     const [token, setToken] = useState(null);
-    const [markup, setMarkup] = useState(20);
-    const [form, setForm] = useState({
+    const [, setForm] = useState({
         matchedItems: []
     });
 
@@ -30,39 +27,6 @@ function Invoice() {
         setToken(savedToken);
         setStoreId(savedStoreId);
     }, []);
-
-    const handleUpload = async (e) => {
-        e.preventDefault();
-        setLoading(true);
-        if (!selectedFile) {
-            handleError("Please select a file first!");
-            setLoading(false);
-            return;
-        }
-        const formData = new FormData();
-        formData.append("file", selectedFile);
-        try {
-            const response = await fetch("${baseUrl}/invoice/upload", {
-                method: "POST",
-                body: formData,
-            });
-            const result = await response.json();
-            console.log(result);
-            if (result && result.invoice && Array.isArray(result.invoice.invoice_items)) {
-                setInvoiceItems(result.invoice.invoice_items);
-            } else {
-                setInvoiceItems([]);
-                handleError("Invalid data received from server.");
-            }
-            setShowBox(false); // close modal after upload
-            setSelectedFile(null); // reset file input
-        } catch (error) {
-            handleError("Failed to upload invoice.");
-            console.error(error);
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const matchItems = useCallback(async (invoiceItems) => {
         setLoading(true);
@@ -128,7 +92,7 @@ function Invoice() {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [storeId, token]);
 
     return (
         <>

@@ -1,7 +1,8 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useMemo } from "react";
 import { Icons } from "../Assest/icons";
 import './Expense.css';
 import AddExpenseModal from "./Buttons/AddExpenseModal";
+import FilterExpenseModal, { emptyExpenseFilters, countActiveFilters, matchesExpenseFilters } from "./Buttons/FilterExpenseModal";
 import UploadFileModal from "../File Upload/uploadFileModal";
 import { dateFormat, handleError, baseUrl } from "../Common/utils";
 import Modal from "react-modal";
@@ -16,7 +17,7 @@ function Expense() {
     const [storeId, setStoreId] = useState(null);
     const [invoice, setInvoice] = useState([]);
     const [cost, setCost] = useState([]);
-    const { Search, Add } = Icons;
+    const { Search, Add, Filter } = Icons;
     const [totalAmount, setTotalAmount] = useState(null);
     const [totalOptAmount, setTotalOptAmount] = useState(null);
     const [showDeleteBox, setShowDeleteBox] = useState(false);
@@ -26,6 +27,22 @@ function Expense() {
     const [selectCost, setSelectCost] = useState([]);
     const [selectedMonth, setSelectedMonth] = useState(null);
     const [isPickerOpen, setIsPickerOpen] = useState(false);
+    const [showFilter, setShowFilter] = useState(false);
+    const [filters, setFilters] = useState(emptyExpenseFilters);
+    const activeFilterCount = countActiveFilters(filters);
+
+    // Search + filter popup are applied to the month's expenses on the client.
+    const visibleInvoice = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return invoice.filter((item) => {
+            if (!matchesExpenseFilters(item, filters)) return false;
+            if (!q) return true;
+            return [item.expense_id, item.invoice_number, item.category, item.company_name, item.payment_method, item.status]
+                .some((v) => String(v ?? '').toLowerCase().includes(q));
+        });
+    }, [invoice, filters, search]);
+    const isNarrowed = activeFilterCount > 0 || search.trim() !== '';
+    const visibleTotal = visibleInvoice.reduce((sum, item) => sum + (Number(item.total_amount) || 0), 0);
 
     const handleMonthChange = (newDate) => {
         setSelectedMonth(newDate);
@@ -138,7 +155,18 @@ function Expense() {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)} />
                 </div>
-                {/* Filter Button */}
+                {/* Filter popup */}
+                <button type="button" className="btnInv" onClick={() => setShowFilter(true)}>
+                    Filter{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''} <Filter className="iconAction" />
+                </button>
+                <FilterExpenseModal
+                    show={showFilter}
+                    onClose={() => setShowFilter(false)}
+                    onSuccess={setFilters}
+                    filters={filters}
+                    expenses={invoice}
+                />
+                {/* Month picker */}
                 <button type="button" className="btnInv" onClick={() => setIsPickerOpen(true)}>
                     {selectedMonth ? format(selectedMonth, 'MMMM yyyy') : 'Select a Month'}
                 </button>
@@ -217,6 +245,15 @@ function Expense() {
             <div className="total_expense">
                 <h3>Monthly Expense: </h3>
                 <h3>${totalAmount}</h3>
+                {isNarrowed && (
+                    <>
+                        <h3>| Showing {visibleInvoice.length} of {invoice.length}: ${visibleTotal.toFixed(2)}</h3>
+                        <button type="button" className="btnInv"
+                            onClick={() => { setFilters(emptyExpenseFilters); setSearch(''); }}>
+                            Clear filters
+                        </button>
+                    </>
+                )}
             </div>
             <table className="Expense-table">
                 <thead>
@@ -234,7 +271,10 @@ function Expense() {
                     </tr>
                 </thead>
                 <tbody>
-                    {invoice.map((item, index) => (
+                    {visibleInvoice.length === 0 && (
+                        <tr><td colSpan={10}>{isNarrowed ? 'No expenses match your filters.' : 'No expenses for this month.'}</td></tr>
+                    )}
+                    {visibleInvoice.map((item, index) => (
                         <tr key={item._id}>
                             <td>{index + 1}</td>
                             <td>{item.expense_id}</td>

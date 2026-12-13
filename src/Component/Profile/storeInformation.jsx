@@ -121,46 +121,25 @@ const StoreInformation = ({ storeId, token }) => {
         if (!token) {
             return handleError('User not authenticated. Please log in.');
         }
-        let response;
-        if (location.pathname === '/Signup/store-setup') {
-            const url = "${baseUrl}/store/create-store"
-            response = await fetch(url, {
-                method: "POST",
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    owner_email: ownerEmail,
-                    business_type: businessType,
-                    business_name: storeName,
-                    street_address: streetAddress,
-                    city,
-                    state,
-                    zip_code: zipCode,
-                    country: Country
-                })
+        // New stores are created in SignUp/StoreCreation; this form only updates.
+        const url = `${baseUrl}/store/storeId/${storeId}`
+        const response = await fetch(url, {
+            method: "PUT",
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                owner_email: ownerEmail,
+                business_type: businessType,
+                business_name: storeName,
+                street_address: streetAddress,
+                city,
+                state,
+                zip_code: zipCode,
+                country: Country
             })
-        } else if (location.pathname === '/Sidebar/store-settings') {
-            const url = `${baseUrl}/store/storeId/${storeId}`
-            response = await fetch(url, {
-                method: "PUT",
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    owner_email: ownerEmail,
-                    business_type: businessType,
-                    business_name: storeName,
-                    street_address: streetAddress,
-                    city,
-                    state,
-                    zip_code: zipCode,
-                    country: Country
-                })
-            })
-        }
+        })
 
         const result = await response.json();
         const { success, message } = result

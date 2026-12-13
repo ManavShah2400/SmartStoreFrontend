@@ -1,10 +1,9 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import "../Task/Tasks.css";
 import AddTaskModal from "./AddTaskModal";
 import DeleteTaskModal from "./DeleteTaskModal";
-import UpdateTaskModal from "./UpdateTaskModal";
 import { Icons } from "../Assest/icons";
-import FilterTaskModal from "./FilterTaskModal";
+import FilterTaskModal, { emptyTaskFilters, countActiveTaskFilters, matchesTaskFilters } from "./FilterTaskModal";
 import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 import Modal from "react-modal";
 
@@ -19,12 +18,18 @@ function Tasks() {
     const [search, setSearch] = useState('');
     const [showFilter, setShowFilter] = useState(false);
     const [token, setToken] = useState('');
+    const [filters, setFilters] = useState(emptyTaskFilters);
+    const activeFilterCount = countActiveTaskFilters(filters);
+    // The filter popup is applied on top of whatever list is loaded (all tasks or search results).
+    const visibleTasks = useMemo(
+        () => task.filter((t) => matchesTaskFilters(t, filters, userId)),
+        [task, filters, userId]
+    );
     const { Search, Filter, Add } = Icons;
 
     const fetchTask = useCallback(async (storeIdParam) => {
-        setLoading(true);
-
         if (!storeIdParam) return null;
+        setLoading(true);
         try {
             const response = await fetch(`${baseUrl}/task/get/${storeIdParam}`, {
                 method: 'GET',
@@ -81,39 +86,6 @@ function Tasks() {
         }
     }
 
-    const fetchTaskFilter = async (storeId, filters) => {
-        setLoading(true);
-        if (!storeId || !filters) return null;
-        const params = new URLSearchParams();
-        if (filters.title) params.append("title", filters.title);
-        if (filters.description) params.append("description", filters.description);
-        if (filters.status) params.append("status", filters.status);
-        try {
-            const response = await fetch(`${baseUrl}/task/${storeId}/filter?${params.toString()}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-            const result = await response.json();
-            const { message, success } = result;
-            if (success) {
-                handleSuccess(message);
-                setTask(result.data);
-                console.log("Inventory fetched:", result.data);
-            } else {
-                console.error("Error fetching inventory:", result.message);
-                setTask([]);
-            }
-        } catch (err) {
-            console.log("Error: ", err.message);
-            handleError(err.message);
-        } finally {
-            setLoading(false);
-        }
-    }
-
     // On component load, set storeId from localStorage
     useEffect(() => {
         const savedStoreId = localStorage.getItem('storeId');
@@ -124,7 +96,7 @@ function Tasks() {
 
     // Whenever storeId updates, fetch task
     useEffect(() => {
-        if (storeId || token) {
+        if (storeId && token) {
             fetchTask(storeId);
         }
     }, [storeId, token, fetchTask]);
@@ -142,6 +114,13 @@ function Tasks() {
         setShowFilter(false);
         setSelectedItem(null);
     };
+    const formatDueDate = (value) => {
+        if (!value) return '-';
+        const day = String(value).split('T')[0];
+        const [y, m, d] = day.split('-').map(Number);
+        if (!y || !m || !d) return value;
+        return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+    };
     const handleRowClick = (task, action) => {
         setSelectedItem(task);
         if (action === 'delete') setShowDelete(true);
@@ -150,7 +129,8 @@ function Tasks() {
     const handleKeyDown = (e) => {
         if (e.key === "Enter") {
             e.preventDefault();
-            fetchTaskSearch(storeId, search);
+            if (search.trim() === '') fetchTask(storeId);
+            else fetchTaskSearch(storeId, search);
         }
     }
 
@@ -173,7 +153,7 @@ function Tasks() {
                 </div>
                 {/* Filter */}
                 <button type="button" className="btnInv" onClick={handleFilter}>
-                    Filter <Filter className="iconAction" />
+                    Filter{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''} <Filter className="iconAction" />
                 </button>
                 <Modal
                     isOpen={showFilter}
@@ -185,7 +165,8 @@ function Tasks() {
                         show={showFilter}
                         onClose={handleClose}
                         storeId={storeId}
-                        onSuccess={(filters) => fetchTaskFilter(storeId, filters)} />
+                        filters={filters}
+                        onSuccess={setFilters} />
                 </Modal>
 
                 {/* Add */}
@@ -203,7 +184,18 @@ function Tasks() {
                         <span className="legend-color"></span> Other Tasks
                     </li>
                 </ul>
-                {task.length === 0 && <span>No Task found.</span>}
+                {loading && <span>Loading...</span>}
+                {activeFilterCount > 0 && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                        <span>Showing {visibleTasks.length} of {task.length} tasks</span>
+                        <button type="button" className="btnInv" onClick={() => setFilters(emptyTaskFilters)}>
+                            Clear filters
+                        </button>
+                    </div>
+                )}
+                {!loading && visibleTasks.length === 0 && (
+                    <span>{task.length > 0 ? 'No tasks match your filters.' : 'No Task found.'}</span>
+                )}
                 <table className="task-table">
                     <thead>
                         <tr>
@@ -219,15 +211,15 @@ function Tasks() {
                     </thead>
                     <tbody>
 
-                        {task.map((item, index) => (
+                        {visibleTasks.map((item, index) => (
                             <tr key={item._id} style={{
                                 background: item.isPersonal || item.assignedTo?._id === userId ? '#F5F5DC' : ''
                             }}>
                                 <td>{index + 1}</td>
                                 <td>{item.title}</td>
                                 <td>{item.description}</td>
-                                <td>{item.assignedTo.name}</td>
-                                <td>{item.dueDate}</td>
+                                <td>{item.assignedTo?.name || (item.isPersonal ? 'Personal' : '-')}</td>
+                                <td>{formatDueDate(item.dueDate)}</td>
                                 <td>
                                     <span className={getStatusClass(item.status)}>{item.status}</span>
                                 </td>
@@ -257,7 +249,7 @@ function Tasks() {
                     />
                 </Modal>
                 <Modal
-                    isOpen={modalMode}
+                    isOpen={modalMode !== null}
                     onRequestClose={handleClose}
                     ariaHideApp={false}
                     id="add-task"
