@@ -25,7 +25,8 @@ export const matchesTaskFilters = (task, filters, userId) => {
     if (title && !(task.title || "").toLowerCase().includes(title.toLowerCase())) return false;
     if (description && !(task.description || "").toLowerCase().includes(description.toLowerCase())) return false;
     if (status && (task.status || "").toLowerCase() !== status.toLowerCase()) return false;
-    if (assignedTo === "Me" && !(task.isPersonal || String(assigneeId) === String(userId))) return false;
+    const isPersonal = task.isPersonal ?? task.is_personal; // Mongo vs PostgreSQL field name
+    if (assignedTo === "Me" && !(isPersonal || String(assigneeId) === String(userId))) return false;
     if (assignedTo && assignedTo !== "Me" && String(assigneeId) !== String(assignedTo)) return false;
     if (dueFrom && (!due || due < dueFrom)) return false;
     if (dueTo && (!due || due > dueTo)) return false;
@@ -101,7 +102,7 @@ function FilterTaskModal({ show, onClose, onSuccess, storeId, filters }) {
                             <option value="">Anyone</option>
                             <option value="Me">Me / Personal</option>
                             {(staffOptions || []).map((staff) => (
-                                <option key={staff._id} value={staff._id}>
+                                <option key={staff._id ?? staff.id} value={staff._id ?? staff.id}>
                                     {staff.name} — {staff.role}
                                 </option>
                             ))}

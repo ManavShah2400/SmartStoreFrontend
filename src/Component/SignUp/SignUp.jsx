@@ -49,7 +49,7 @@ function Signup() {
                     body: JSON.stringify({ name, email, password, role, phone })
                 })
                 const result = await response.json();
-                const { success, message, error, jwtToken, ownerId } = result;
+                const { success, message, error, jwtToken, ownerId, userId } = result;
                 console.log("before success", result);
                 if (success) {
                     handleSuccess(message);
@@ -58,7 +58,7 @@ function Signup() {
                     localStorage.setItem('token', jwtToken);
                     localStorage.setItem('email', email);
                     localStorage.setItem('role', role);
-                    if (ownerId) localStorage.setItem('UserId', ownerId);
+                    if (ownerId || userId) localStorage.setItem('UserId', ownerId || userId);
 
                     console.log("Outsie of navigation")
                     if (role === "Owner") {

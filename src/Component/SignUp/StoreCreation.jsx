@@ -63,7 +63,9 @@ function StoreCreation() {
         }
         setLoading(true);
         try {
-            // The owner is taken from the login token on the server.
+            // The Mongo backend reads the owner from the token and wants camelCase;
+            // the PostgreSQL backend wants ownerId and snake_case. Send both until
+            // the frontend is moved to one backend.
             const response = await fetch(`${baseUrl}/store/create`, {
                 method: 'POST',
                 headers: {
@@ -78,6 +80,11 @@ function StoreCreation() {
                     state: form.state.trim(),
                     zipCode: form.zipCode.trim(),
                     country: form.country.trim(),
+                    ownerId: localStorage.getItem('UserId'),
+                    business_type: businessType,
+                    business_name: form.businessName.trim(),
+                    address: form.streetAddress.trim(),
+                    zipcode: form.zipCode.trim(),
                 })
             });
             const result = await response.json();
