@@ -26,7 +26,6 @@ const StaffInformation = ({ storeId, token }) => {
             });
             const result = await response.json();
             if (result.success) {
-                console.log(result.data);
                 setStaffList(result.data);
                 // setStaffList([...staffList, { staffFullName, staffNumber, staffEmail, role }]);
             } else {
@@ -39,7 +38,6 @@ const StaffInformation = ({ storeId, token }) => {
     }, [token] );
 
     useEffect(() => {
-        console.log("Fetching staff list...");
         if (storeId) {
             if (storeId) fetchStaffForStore(storeId);
         }
@@ -67,7 +65,6 @@ const StaffInformation = ({ storeId, token }) => {
             const result = await response.json();
             const { success, message, error } = result;
             if (success) {
-                console.log("In success");
                 handleSuccess(message);
                 await fetchStaffForStore(storeId);
                 setStaffEmail('');
@@ -78,7 +75,7 @@ const StaffInformation = ({ storeId, token }) => {
                 handleError(error);
             }
         } catch (err) {
-            console.log("Error: ", err);
+            console.error("Error: ", err);
             handleError(`Something went wrong: ${err}`);
         }
     };

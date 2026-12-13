@@ -44,7 +44,6 @@ function AddTaskModal({ onClose, storeId, onSuccess, item }) {
     };
 
     const fetchStaffForStore = async (storeId) => {
-        console.log(userId);
         try {
             const token = localStorage.getItem('token');
             const response = await fetch(`${baseUrl}/staff/${storeId}`, {
@@ -73,16 +72,12 @@ function AddTaskModal({ onClose, storeId, onSuccess, item }) {
     const handleSubmit = async e => {
         e.preventDefault();
         setLoading(true);
-        console.log(form.title);
-        console.log(selectedStaffId);
         if (!form.title || !selectedStaffId) {
             return handleError("All fields are required")
         } try {
-            console.log(userId);
             const token = localStorage.getItem('token');
             const url = isEdit ? `${baseUrl}/task/taskId/${item._id}`
                 : `${baseUrl}/task/create-task`;
-            console.log("DueDate", form.dueDate)
             const response = await fetch(url, {
                 method: isEdit ? "PUT" : "POST",
                 headers: {
@@ -120,7 +115,7 @@ function AddTaskModal({ onClose, storeId, onSuccess, item }) {
             }
         } catch (err) {
             handleError(err);
-            console.log(err);
+            console.error(err);
         } finally {
             setLoading(false);
         }

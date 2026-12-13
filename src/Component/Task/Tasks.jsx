@@ -38,7 +38,6 @@ function Tasks() {
 
             if (response.ok && Array.isArray(result.data)) {
                 setTask(result.data);
-                console.log("Task fetched:", result.data);
             } else {
                 console.error("Error fetching task:", result.message);
                 setTask([]);
@@ -74,7 +73,7 @@ function Tasks() {
                 setTask([]);
             }
         } catch (err) {
-            console.log("Error: ", err.message);
+            console.error("Error: ", err.message);
             handleError(err.message);
         } finally {
             setLoading(false);
@@ -101,13 +100,12 @@ function Tasks() {
             if (success) {
                 handleSuccess(message);
                 setTask(result.data);
-                console.log("Inventory fetched:", result.data);
             } else {
                 console.error("Error fetching inventory:", result.message);
                 setTask([]);
             }
         } catch (err) {
-            console.log("Error: ", err.message);
+            console.error("Error: ", err.message);
             handleError(err.message);
         } finally {
             setLoading(false);

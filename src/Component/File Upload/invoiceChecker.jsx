@@ -10,7 +10,6 @@ function InvoiceChecker() {
     const [addItem, setAddItem] = useState(false);
     const invoice = location.state?.invoice || {};
     const didRun = useRef(false);
-    // console.log("invoice", invoice);
     const [form, setForm] = useState({
         matchedItems: []
     });
@@ -30,17 +29,14 @@ function InvoiceChecker() {
         didRun.current = false;
         setItems(updated);
         setAddItem(false);
-        console.log('updated', updated);
     };
     const matchItems = useCallback(async (storeId, invoiceItems, token) => {
         setLoading(true);
-        console.log('trying to match items');
         if (!invoiceItems) {
             handleError("Invoice items are not visible. Referesh the page or try again");
             setLoading(false);
         } try {
             const url = `${baseUrl}/invoice/match-item`;
-            console.log('new Items', invoiceItems);
             const response = await fetch(url, {
                 method: "POST",
                 headers: {
@@ -53,11 +49,9 @@ function InvoiceChecker() {
                 })
             });
             const result = await response.json();
-            // console.log('result:', result);
             const { message, success, error, data } = result;
             if (success) {
                 handleSuccess(message);
-                console.log('data', data);
                 // setfuzzyItems(data.fuzzyOptions);
                 const matchedItems = data.map(entry => {
                     const unitPrice = parseFloat(entry['Unit Price'].replace("$", "") || 0);
@@ -86,13 +80,12 @@ function InvoiceChecker() {
                     ...prev,
                     matchedItems: [...matchedItems],
                 }));
-                // console.log(form);
             } else {
                 handleError(error);
             }
         } catch (err) {
             handleError(err);
-            console.log('Error:', err)
+            console.error('Error:', err)
         } finally {
             setLoading(false);
         }
@@ -100,7 +93,6 @@ function InvoiceChecker() {
 
     const handleSubmit = async () => {
         setLoading(true);
-        console.log('Tried to add an invoice.')
         try {
             //Change url before hosting
             const url = `${baseUrl}/invoice/save/${invoice?.storeId}`;
@@ -132,14 +124,13 @@ function InvoiceChecker() {
             }
         } catch (err) {
             handleError(err);
-            console.log(err);
+            console.error(err);
         } finally {
             setLoading(false);
         }
     }
 
     const handleSave = async () => {
-        console.log(approvedItems);
         // const selected = items.filter((item) => approvedItems[item._id]);
         const selected = items
             .filter(item => approvedItems[item._id])
@@ -158,7 +149,6 @@ function InvoiceChecker() {
                 };
             });
 
-        console.log("Saving items:", selected);
         // call API or update DB here
         setLoading(true);
         if (!invoice?.storeId) {
@@ -187,7 +177,7 @@ function InvoiceChecker() {
             }
         } catch (err) {
             handleError(err);
-            console.log('Error:', err)
+            console.error('Error:', err)
         } finally {
             setLoading(false);
         }

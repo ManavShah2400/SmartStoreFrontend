@@ -69,7 +69,6 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
     const handleUpload = async (e) => {
         e.preventDefault();
         setLoading(true);
-        console.log('just uploading invoice');
         if (isEditing) {
             return;
         }
@@ -87,7 +86,6 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
                 body: formData,
             });
             const result = await response.json();
-            console.log(result);
             if (path === 'priceCheck') {
                 if (result && result.invoice && Array.isArray(result.invoice.invoice_items)) {
                     if (onSuccess) await onSuccess(result.invoice.invoice_items);
@@ -120,12 +118,10 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
     const handleSubmit = async (e) => {
         setLoading(true);
         e.preventDefault();
-        console.log('Tried to add an invoice.')
         if (!form) {
             return handleError("All fields are required")
         } try {
             //Change url before hosting
-            console.log("date", form.invoiceDate);
             const url = isEditing ? `${baseUrl}/invoice/edit/${expense._id}`
                 : `${baseUrl}/invoice/save/${storeId}`;
 
@@ -160,7 +156,7 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
             }
         } catch (err) {
             handleError(err);
-            console.log(err);
+            console.error(err);
         } finally {
             setLoading(false);
         }

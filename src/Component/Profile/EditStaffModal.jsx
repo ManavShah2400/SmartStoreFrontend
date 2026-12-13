@@ -61,7 +61,7 @@ function EditStaffModal({ show, onClose, onSuccess, item, token }) {
             }
         } catch (err) {
             handleError(err);
-            console.log(err);
+            console.error(err);
         } finally {
             setLoading(false);
         }

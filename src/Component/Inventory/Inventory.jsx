@@ -33,7 +33,6 @@ function Inventory() {
     const fetchInventory = useCallback(async (storeIdParam, pageNumber) => {
         try {
             setLoading(true);
-            console.log(storeIdParam);
             if (!storeIdParam) return null;
             const response = await fetch(
                 filter === "low-stock" ? `${baseUrl}/inventory/get/low-stock/${storeIdParam}`
@@ -48,7 +47,6 @@ function Inventory() {
             const { success } = result;
             if (success) {
                 setInventory(result.data);
-                console.log(result.pagination.totalPages);
                 setTotalPages(result.pagination.totalPages);
                 setPage(result.pagination.currentPage);
             } else {
@@ -78,13 +76,12 @@ function Inventory() {
             if (success) {
                 handleSuccess(message);
                 setInventory(result.data);
-                console.log("Inventory fetched:", result.data);
             } else {
                 console.error("Error fetching inventory:", result.message);
                 setInventory([]);
             }
         } catch (err) {
-            console.log("Error: ", err.message);
+            console.error("Error: ", err.message);
             handleError(err.message);
         } finally {
             setLoading(false);
@@ -115,13 +112,12 @@ function Inventory() {
             if (success) {
                 handleSuccess(message);
                 setInventory(result.data);
-                console.log("Inventory fetched:", result.data);
             } else {
                 console.error("Error fetching inventory:", result.message);
                 setInventory([]);
             }
         } catch (err) {
-            console.log("Error: ", err.message);
+            console.error("Error: ", err.message);
             handleError(err.message);
         } finally {
             setLoading(false);

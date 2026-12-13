@@ -8,7 +8,6 @@ const DeleteCustomerModal = ({ show, onClose, onSuccess, customer }) => {
     const handleDelete = async (e) => {
         e.preventDefault();
         setLoading(true);
-        console.log("Ttied to delete a customer");
         if (!customer._id) return handleError("Customer id not selected. Please try again");
         let result;
         try {
@@ -31,7 +30,7 @@ const DeleteCustomerModal = ({ show, onClose, onSuccess, customer }) => {
             }
 
         } catch (err) {
-            console.log(err);
+            console.error(err);
             handleError(err);
         }
     }

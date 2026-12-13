@@ -5,7 +5,6 @@ function DeleteTaskModal({ path, onClose, onSuccess, item }) {
 
     const handleDeleteTask = async (event) => {
         event.preventDefault();
-        console.log('Delete a Task');
         if (!item._id) {
             return handleError('Task was not found! Please try again');
         }
@@ -35,7 +34,7 @@ function DeleteTaskModal({ path, onClose, onSuccess, item }) {
                 handleError(message);
             }
         } catch (err) {
-            console.log('error: ', err);
+            console.error('error: ', err);
             handleError(err);
         }
     }

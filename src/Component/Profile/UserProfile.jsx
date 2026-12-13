@@ -43,7 +43,6 @@ function UserProfile() {
                     fullName: data.name || '',
                     contactNumber: data.phone || '',
                 });
-                console.log(form.email);
             } else {
                 handleError(error);
             }

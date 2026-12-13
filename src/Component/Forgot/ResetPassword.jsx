@@ -17,7 +17,6 @@ function Reset() {
     const handleSubmit = async (event) => {
         setToken(tokenfromURL);
         event.preventDefault();
-        console.log(token);
         if (!form.newPassword || !form.confirmPassword) {
             return handleError("Password is required");
         }
@@ -42,7 +41,7 @@ function Reset() {
                 handleError(error);
             }
         } catch (err) {
-            console.log("err: ", err);
+            console.error("err: ", err);
             handleError(err);
         } finally {
             setLoading(false);

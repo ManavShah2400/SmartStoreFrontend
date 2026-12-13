@@ -4,7 +4,7 @@ import { parse, startOfWeek, format, getDay } from "date-fns";
 import { Icons } from "../Assest/icons";
 import enUS from "date-fns/locale/en-US";
 import AddShiftModal from "./AddShiftModal";
-import '/Users/manavshah/Study/Company/ims_frontend/src/Component/Schedule/Schdeule.css';
+import './Schdeule.css';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import Modal from "react-modal";
 import { baseUrl } from "../Common/utils";
@@ -48,7 +48,6 @@ function Schedule() {
                 }));
 
                 setEvents(formattedEvents);
-                // console.log("Schedule fetched:", formattedEvents);
             } else {
                 console.error("Error fetching schedule:", result.message);
                 setEvents([]);

@@ -13,7 +13,6 @@ function Forgot() {
     const handleSubmit = async (event) => {
         setLoading(true);
         event.preventDefault();
-        console.log("After email")
         if (!form.email) {
             return handleError("Email is required");
         }
@@ -35,7 +34,7 @@ function Forgot() {
                 handleError(error);
             }
         } catch (err) {
-            console.log("err: ", err);
+            console.error("err: ", err);
             handleError(err);
         } finally {
             setLoading(false);

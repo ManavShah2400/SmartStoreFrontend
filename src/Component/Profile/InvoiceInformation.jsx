@@ -15,7 +15,6 @@ const InvoiceInformation = ({ storeId, token }) => {
             });
             const result = await response.json();
             if (result.success) {
-                console.log(result.data);
                 setInvoiceType(result.data);
                 // setStaffList([...staffList, { staffFullName, staffNumber, staffEmail, role }]);
             } else {
@@ -26,7 +25,6 @@ const InvoiceInformation = ({ storeId, token }) => {
         }
     }, [token])
     useEffect(() => {
-        console.log("Fetching staff list...");
         if (storeId) fetchInvoiceType(storeId);
     }, [storeId, fetchInvoiceType]);
 

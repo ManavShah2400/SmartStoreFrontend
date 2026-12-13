@@ -40,7 +40,6 @@ const SalesAndProfit = () => {
     const getExpenseSummary = useCallback(async (storeId, monthYear, pageNumber) => {
         setLoading(true);
         try {
-            console.log(monthYear);
             const response = await
                 fetch(`${baseUrl}/salesAndProfile/getTotal/${storeId}?month=${monthYear}&
                     limit=${limit}&page=${pageNumber}`, {
@@ -69,12 +68,11 @@ const SalesAndProfit = () => {
                     { name: "Other", value: operatingCosts.other }
                 ];
                 setData(formatedData);
-                // console.log("Inventory fetched:", result.data);
             } else {
                 console.error("Error fetching sales:", result.message);
             }
         } catch (err) {
-            console.log(err);
+            console.error(err);
             handleError(err);
         } finally {
             setLoading(false);

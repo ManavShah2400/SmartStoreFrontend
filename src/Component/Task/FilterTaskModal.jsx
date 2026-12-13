@@ -4,7 +4,6 @@ import { baseUrl } from "../Common/utils";
 function FilterTaskModal({ show, onClose, onSuccess, storeId }) {
     const [staffOptions, setStaffOptions] = useState([]);
     const [selectedStaffId, setSelectedStaffId] = useState('');
-    const userId = localStorage.getItem('UserId');
     const [form, setForm] = useState({
         title: "",
         description: "",
@@ -14,7 +13,6 @@ function FilterTaskModal({ show, onClose, onSuccess, storeId }) {
     const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
 
     const fetchStaffForStore = useCallback(async (storeId) => {
-        console.log(userId);
         try {
             const token = localStorage.getItem('token');
             const response = await fetch(`${baseUrl}/staff/${storeId}`, {
@@ -32,7 +30,7 @@ function FilterTaskModal({ show, onClose, onSuccess, storeId }) {
             console.error('Error fetching staff:', error);
             setStaffOptions([]); // ← important fallback on network failure too
         }
-    }, [userId]);
+    }, []);
 
     useEffect(() => {
         if (storeId) {

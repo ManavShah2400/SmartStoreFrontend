@@ -10,7 +10,6 @@ const FilterProductModel = ({onClose, onSuccess }) => {
     const [maxPrice, setMaxPrice] = useState('');
     const handleSubmit = (e) => {
         e.preventDefault();
-        // console.log('On Filter Submit');
         //Build filter object
         const filters = {
             sku,

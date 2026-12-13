@@ -59,7 +59,6 @@ function Dashboard() {
     const fetchUserDashboard = useCallback(async (storeId) => {
         setLoading(true);
         if (!storeId) return null;
-        // console.log(monthYear);
         try {
             const response = await fetch(`${baseUrl}/dashboard/owner/${storeId}?month=${monthYear}`, {
                 method: 'GET',
