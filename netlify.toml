@@ -1,0 +1,7 @@
+[build]
+  command = "npm run build"
+  publish = "build"
+
+[build.environment]
+  # Netlify sets CI=true, which makes CRA treat lint warnings as build errors.
+  CI = "false"

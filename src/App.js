@@ -1,4 +1,5 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { isTokenExpired } from './Component/Common/utils';
 import { ToastContainer } from 'react-toastify';
 import './App.css';
 import Login from './Component/Login/Login';
@@ -22,11 +23,19 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import InvoiceChecker from './Component/File Upload/invoiceChecker';
 
+// Send "/" (and unknown URLs) to the dashboard when logged in, otherwise to login.
+function HomeRedirect() {
+  const token = localStorage.getItem('token');
+  const loggedIn = token && !isTokenExpired(token);
+  return <Navigate to={loggedIn ? '/dashboard' : '/login'} replace />;
+}
+
 function App() {
   return (
     <BrowserRouter>
       <LocalizationProvider dateAdapter={AdapterDateFns}>
         <Routes>
+          <Route path='/' element={<HomeRedirect />} />
           {/* Public Routes */}
           <Route path='/login' element={<Login />} />
           <Route path='/signUp' element={<Signup />} />
@@ -47,6 +56,7 @@ function App() {
             <Route path='/Finance/expenses' element={<RequireAuth><Expense /></RequireAuth>} />
             <Route path='/invoiceChecker' element={<RequireAuth><InvoiceChecker /></RequireAuth>} />
           </Route>
+          <Route path='*' element={<HomeRedirect />} />
         </Routes>
       </LocalizationProvider>
       <ToastContainer
