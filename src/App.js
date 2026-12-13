@@ -3,6 +3,7 @@ import { ToastContainer } from 'react-toastify';
 import './App.css';
 import Login from './Component/Login/Login';
 import Signup from './Component/SignUp/SignUp';
+import StoreCreation from './Component/SignUp/StoreCreation';
 import Dashboard from './Component/Dashboard/Dashboard';
 import { BrowserRouter } from 'react-router-dom';
 import Profile from './Component/Profile/Profile';
@@ -32,7 +33,7 @@ function App() {
           <Route path='/signUp' element={<Signup />} />
           <Route path='/forgot' element={<Forgot />} />
           <Route path='/reset-password' element={<Reset />} />
-          <Route path='/signup/store-setup' element={<RequireAuth requiredRole='Owner'> <Profile /> </RequireAuth>} />
+          <Route path='/signup/store-setup' element={<RequireAuth requiredRole='Owner'><StoreCreation /></RequireAuth>} />
           {/* Required Authencitation */}
           <Route element={<MainLayout />}>
             <Route path='/dashboard' element={<RequireAuth> <Dashboard /></RequireAuth>} />
