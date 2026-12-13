@@ -1,0 +1,257 @@
+/*
+ * SmartStore design system.
+ * Loaded after every page stylesheet (see index.js), so these shared rules win.
+ * Change the tokens in :root to re-theme the whole app.
+ */
+:root {
+  /* Brand */
+  --brand-50: #ecfdf8;
+  --brand-100: #d1faec;
+  --brand-200: #a7f3da;
+  --brand-500: #14b88a;
+  --brand-600: #0e9f78;
+  --brand-700: #0b7f61;
+
+  /* Neutrals */
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-muted: #f9fafb;
+  --border: #e6e8ec;
+  --border-strong: #d4d8de;
+  --text: #111827;
+  --text-muted: #6b7280;
+  --text-subtle: #9ca3af;
+
+  /* Status */
+  --success-bg: #ecfdf3; --success: #067647;
+  --warning-bg: #fffaeb; --warning: #b54708;
+  --danger-bg: #fef3f2;  --danger: #d92d20;
+  --info-bg: #eff6ff;    --info: #1d4ed8;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 12px 32px -8px rgba(16, 24, 40, 0.18);
+  --ring: 0 0 0 3px rgba(20, 184, 138, 0.22);
+
+  --font: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --sidebar-w: 248px;
+  --topbar-h: 60px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+h1, h2, h3, h4 { color: var(--text); letter-spacing: -0.01em; margin: 0; }
+h1 { font-size: 1.5rem; font-weight: 650; }
+h2 { font-size: 1.2rem; font-weight: 600; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { line-height: 1.5; }
+
+button, input, select, textarea { font-family: inherit; font-size: 14px; }
+
+/* ---------- Page container ---------- */
+.main, .main-task {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1400px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.actionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  max-height: none;
+  margin-bottom: 16px;
+}
+.actionBar > h1, .actionBar > h2 { margin-right: auto; }
+
+/* ---------- Inputs ---------- */
+input[type='text'], input[type='email'], input[type='password'], input[type='number'],
+input[type='date'], input[type='time'], input[type='tel'], input[type='search'],
+select, textarea,
+.inputField, .inputFieldProfile, .modalField, .searchInv-text, .search-text {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+textarea { height: auto; padding: 10px 12px; }
+.inputField, .inputFieldProfile, .modalField { margin: 0; }
+input::placeholder, textarea::placeholder { color: var(--text-subtle); }
+input:focus, select:focus, textarea:focus { border-color: var(--brand-500); box-shadow: var(--ring); }
+input[type='checkbox'], input[type='radio'] { height: auto; box-shadow: none; accent-color: var(--brand-600); }
+
+label, .profile-label { font-size: 13px; font-weight: 500; color: #344054; }
+
+.searchInv { position: relative; margin: 0; }
+.searchInv-icon {
+  position: absolute; top: 50%; left: 11px; transform: translateY(-50%);
+  width: 16px; height: 16px; color: var(--text-subtle);
+}
+.searchInv input.searchInv-text { padding-left: 34px; width: 240px; }
+
+/* ---------- Buttons ---------- */
+.btn, .btnInv, .btnStaff, .submitButton, .submitButtonProfile,
+.AddItemBtn, .EditItemBtn, .FilterItemBtn, .view {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  max-height: none;
+  margin: 0;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-weight: 550;
+  font-size: 13.5px;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.btn:focus-visible, .btnInv:focus-visible, .submitButton:focus-visible { box-shadow: var(--ring); outline: none; }
+.btn:disabled, .btnInv:disabled, .submitButton:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Primary */
+.btnInv, .btnStaff, .submitButton, .submitButtonProfile, .AddItemBtn {
+  background: var(--brand-600);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.btnInv:hover, .btnStaff:hover, .submitButton:hover, .submitButtonProfile:hover, .AddItemBtn:hover {
+  background: var(--brand-700);
+}
+.btnInv .iconAction { width: 16px; height: 16px; font-size: 16px; }
+
+/* Secondary (outline) */
+.btn, .view, .EditItemBtn, .FilterItemBtn {
+  background: var(--surface);
+  color: #344054;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+.btn:hover, .view:hover, .EditItemBtn:hover, .FilterItemBtn:hover { background: var(--surface-muted); }
+
+/* Row actions inside tables are compact */
+td .btn { height: 30px; padding: 0 10px; font-size: 12.5px; margin: 2px; }
+
+.btn.edit { color: var(--brand-700); border-color: var(--brand-200); background: var(--brand-50); }
+.btn.edit:hover { background: var(--brand-100); }
+.btn.delete { color: var(--danger); border-color: #fecdca; background: var(--danger-bg); }
+.btn.delete:hover { background: #fee4e2; }
+
+.limit-button {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 34px; padding: 0 12px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: var(--surface); color: #344054; cursor: pointer; font-weight: 500;
+}
+.limit-button:disabled { opacity: 0.45; cursor: not-allowed; }
+.pagination { align-items: center; gap: 8px; color: var(--text-muted); }
+
+/* ---------- Tables ---------- */
+.inventory-table, .Expense-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.inventory-table thead tr, .Expense-table thead tr { background: var(--surface-muted); border: 0; }
+.inventory-table th, .Expense-table th {
+  padding: 11px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+.inventory-table td, .Expense-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: visible;
+}
+.inventory-table tbody tr:last-child td, .Expense-table tbody tr:last-child td { border-bottom: 0; }
+.inventory-table tbody tr:hover td, .Expense-table tbody tr:hover td { background: var(--surface-muted); }
+
+/* ---------- Status pills ---------- */
+.status {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 550;
+  background: #f2f4f7; color: #344054;
+}
+.status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.in-stock { background: var(--success-bg); color: var(--success); }
+.low-stock { background: var(--warning-bg); color: var(--warning); }
+.out-stock { background: var(--danger-bg); color: var(--danger); }
+
+/* ---------- Legend ---------- */
+.main ul { justify-content: flex-start; gap: 16px; margin: 0 0 12px; color: var(--text-muted); font-size: 13px; }
+.legend-color { border: 0; border-radius: 3px; }
+
+/* ---------- Modals ---------- */
+.ReactModal__Overlay, .modal-overlay {
+  background: rgba(16, 24, 40, 0.45) !important;
+  backdrop-filter: blur(3px);
+  z-index: 1200 !important;
+}
+.ReactModal__Content, .modal {
+  background: var(--surface);
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-lg);
+  padding: 24px !important;
+}
+.ReactModal__Content button {
+  background: var(--brand-600);
+  border-radius: var(--radius-sm);
+  font-weight: 550;
+}
+.ReactModal__Content button:hover { background: var(--brand-700); }
+.ReactModal__Content input, .ReactModal__Content select { padding: 0 12px; border-radius: var(--radius-sm); border-color: var(--border-strong); }
+
+/* ---------- Toasts ---------- */
+.Toastify__toast { border-radius: var(--radius) !important; font-family: var(--font) !important; box-shadow: var(--shadow-lg) !important; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 768px) {
+  .main, .main-task { padding: 16px; border-radius: var(--radius); }
+  .searchInv input.searchInv-text { width: 100%; }
+  .inventory-table, .Expense-table { display: block; overflow-x: auto; white-space: nowrap; }
+}

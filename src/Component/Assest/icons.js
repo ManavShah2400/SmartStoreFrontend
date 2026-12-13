@@ -1,38 +1,38 @@
-import { FaStoreAlt, FaShoppingCart, FaBox, FaUser, FaChartLine, FaUserCircle, FaTasks, 
-    FaDollarSign, FaBell, FaSearch, FaSort, FaPlus, FaArrowLeft, FaArrowRight} from 'react-icons/fa';
-import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
-import { MdDashboard, MdPointOfSale, MdInventory, MdSell, MdUploadFile, MdModeEdit, MdDelete } from "react-icons/md";
-import { TbReportSearch } from "react-icons/tb";
-import { GiExpense } from "react-icons/gi";
-import { AiFillSchedule } from "react-icons/ai";
-import { IoFilter } from "react-icons/io5";
+import {
+    LayoutDashboard, Store as StoreIcon, ShoppingBag, Package, User as UserIcon, ChevronDown, ChevronUp,
+    Wallet, FileSearch, LineChart, CircleUserRound, Receipt, BadgeDollarSign, ListChecks,
+    CalendarClock, Boxes, Tag, Search as SearchIcon, Bell as BellIcon, SlidersHorizontal,
+    ArrowUpDown, Plus, ScanLine, Pencil, Trash2, ChevronLeft, ChevronRight, Users,
+} from 'lucide-react';
 
-export const Icons ={
-    Home: MdDashboard,
-    Order: FaShoppingCart,
-    Product: FaBox,
-    User: FaUser,
-    DownArrow: IoIosArrowDown,
-    UpArrow: IoIosArrowUp,
-    Store: FaStoreAlt,
-    Money: FaDollarSign,
-    Report: TbReportSearch,
-    AnalyticReport: FaChartLine,
-    UserNav: FaUserCircle,
-    Expense: GiExpense,
-    Sale: MdPointOfSale,
-    Task: FaTasks,
-    Schedule: AiFillSchedule,
-    Inventory: MdInventory,
-    Sell: MdSell,
-    Search: FaSearch,
-    Bell: FaBell,
-    Filter: IoFilter,
-    Sort: FaSort,
-    Add: FaPlus,
-    Upload: MdUploadFile,
-    Edit: MdModeEdit,
-    Delete: MdDelete,
-    Left: FaArrowLeft,
-    Right: FaArrowRight
+// Same names as before, so every page keeps working. Only the drawings changed.
+export const Icons = {
+    Home: LayoutDashboard,
+    Order: ShoppingBag,
+    Product: Package,
+    User: UserIcon,
+    Customers: Users,
+    DownArrow: ChevronDown,
+    UpArrow: ChevronUp,
+    Store: StoreIcon,
+    Money: Wallet,
+    Report: FileSearch,
+    AnalyticReport: LineChart,
+    UserNav: CircleUserRound,
+    Expense: Receipt,
+    Sale: BadgeDollarSign,
+    Task: ListChecks,
+    Schedule: CalendarClock,
+    Inventory: Boxes,
+    Sell: Tag,
+    Search: SearchIcon,
+    Bell: BellIcon,
+    Filter: SlidersHorizontal,
+    Sort: ArrowUpDown,
+    Add: Plus,
+    Upload: ScanLine,
+    Edit: Pencil,
+    Delete: Trash2,
+    Left: ChevronLeft,
+    Right: ChevronRight
 }

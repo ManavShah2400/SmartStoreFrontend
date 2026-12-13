@@ -25,14 +25,6 @@ function Dashboard() {
     const [schedules, setSchedules] = useState([]);
     const [task, setTask] = useState([]);
     const navigate = useNavigate();
-    const baseStyle = {
-        display: "flex",
-        alignItems: "center",
-        gap: "0.5rem",
-        padding: "0.5rem",
-        borderRadius: "0.25rem",
-        transition: "background-color 150ms ease, color 150ms ease",
-    };
     const now = new Date();
     const monthYear = now.toLocaleString("en-US", { month: "long", year: "numeric" });
 
@@ -210,299 +202,126 @@ function Dashboard() {
         setRole(localStorage.getItem('role'));
         setUserId(localStorage.getItem('UserId'));
     }, []);
+    const isOwner = role === "Owner";
+    const thisMonth = lineData.length ? lineData[lineData.length - 1] : null;
+    const money = (n) => `$${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    const greeting = (() => {
+        const h = new Date().getHours();
+        return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+    })();
+    const dueClass = (color) => ({
+        'text-red-600': 'due-overdue',
+        'text-orange-600': 'due-today',
+        'text-yellow-600': 'due-soon',
+        'text-blue-600': 'due-week',
+    }[color] || 'due-later');
+    const dayClass = (day) => day.totalStaff === 0 ? 'day-empty'
+        : day.managers === 0 ? 'day-nomanager'
+            : day.isToday ? 'day-today' : 'day-ok';
+
     return (
-        <>
-            <div className="cards">
-                {role === "Owner" ?
-                    <div className="responsive" onClick={() => navigate('/Finance/sales')}>
-                        <ResponsiveContainer minHeight={200}>
-                            <LineChart data={lineData}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="month" />
-                                <YAxis />
-                                <Tooltip />
-                                <Legend />
-                                <Line type="monotone" dataKey="sales" stroke="#0088FE" strokeWidth={2} />
-                                <Line type="monotone" dataKey="purchases" stroke="#FF8042" strokeWidth={2} />
-                            </LineChart>
-                        </ResponsiveContainer>
-                    </div> : null}
-                {role === "Owner" ? <div className="responsive">
-                    <div className="low-stock-header">
-                        <h3>Low Stock Items</h3>
-                        {inventory.length > 5 ?
-                            <button className="view btn"
-                                onClick={() => navigate('/MyStore/Inventory?filter=low-stock')}>
-                                View All
-                            </button> :
-                            <span></span>}
-                    </div>
-                    {inventory.length === 0 ? (
-                        <p className="text-green-600 text-sm">All items in stock 🎉</p>
-                    ) : (
-                        <table className="inventory-table">
-                            <thead>
-                                <tr>
-                                    <th>No.</th>
-                                    <th>Item Name</th>
-                                    <th>Stock</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {inventory.slice(0, 5).map((item, index) => (
-                                    <tr key={item.id} >
-                                        <td>{index + 1}</td>
-                                        <td>{item.store_item_name}</td>
-                                        <td>{item.quantity}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    )}
-                </div> : null}
-                {role === "Owner" ? <div className="responsive">
-                    <div className="low-stock-header">
-                        <h3>Pending Purchases</h3>
-                        {invoice.length > 0 ?
-                            <button className="view btn"
-                                onClick={() => navigate('/Finance/expenses')}>
-                                View All
-                            </button> :
-                            <span></span>}
-                    </div>
-                    {invoice.length === 0 ? (
-                        <p className="text-green-600 text-sm">All purchases are settled 🎉</p>
-                    ) : (
-                        <table className="inventory-table">
-                            <thead>
-                                <tr>
-                                    <th>No.</th>
-                                    <th>Invoice No.</th>
-                                    <th>Invoice Date</th>
-                                    <th>Vendor's Name</th>
-                                    <th>Total</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {invoice.slice(0, 5).map((item, index) => (
-                                    <tr key={item.id} >
-                                        <td>{index + 1}</td>
-                                        <td>{item.invoice_number}</td>
-                                        <td>{dateFormat(item.invoice_date)}</td>
-                                        <td>{item.company_name}</td>
-                                        <td>{item.total_amount}</td>
-                                        <td>
-                                            <button className="btn edit" onClick={() => navigate('/Finance/expenses')}>Change Status</button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    )}
-                </div> : null}
-                {role === "Owner" ? <div className="responsive">
-                    {/* Compact Daily Grid */}
-                    <div className="low-stock-header">
-                        <h3>Week Ahead</h3>
-                        <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.5rem' }}>
-                            <div className="manager-indi"></div>
-                            <span>Manager</span>
-                        </div>
-                    </div>
-                    <div className="daily-grid">
-                        <div className="days">
-                            {staffingData.map((day, index) => (
-                                <div key={index} style={{ textAlign: 'center' }}>
-                                    <div className='weeks-days' style={{
-                                        marginBottom: '0.25rem',
-                                        fontSize: '0.75rem',
-                                        lineHeight: '1rem',
-                                        fontWeight: '500',
-                                        color: day.isToday ? '#2563EB' : '#4B5563'
-                                    }}>
-                                        {day.dayName}
-                                    </div>
-                                    <div className="month-days">{day.dayNum}</div>
+        <div className="dashboard">
+            <div className="page-header">
+                <div>
+                    <h1>{greeting}</h1>
+                    <p className="page-subtitle">Here's what's happening at your store in {monthYear}.</p>
+                </div>
+            </div>
 
-                                    {/* Staff Count Circle */}
-                                    <div className={` ${day.totalStaff === 0 ? 'bg-red-100 text-red-600' :
-                                        day.managers === 0 && day.totalStaff > 0 ? 'bg-yellow-100 text-yellow-600' :
-                                            day.isToday ? 'bg-blue-600 text-white' :
-                                                'bg-green-100 text-green-600'
-                                        }`} style={{
-                                            display: 'flex',
-                                            justifyContent: 'center',
-                                            alignItems: 'center',
-                                            borderRadius: '999px',
-                                            width: '2rem',
-                                            height: '2rem',
-                                            fontSize: '0.75rem',
-                                            margin: '0 auto',
-                                            marginBottom: '0.5rem',
-                                            lineHeight: '1rem',
-                                            color: day.totalStaff === 0
-                                                ? '#DC2626'
-                                                : day.managers === 0 & day.totalStaff > 0
-                                                    ? '#D97706'
-                                                    : day.isToday
-                                                        ? '#ffffff' : '#059669',
-                                            backgroundColor: day.totalStaff === 0
-                                                ? '#FEE2E2'
-                                                : day.managers === 0 & day.totalStaff > 0
-                                                    ? '#FEF3C7'
-                                                    : day.isToday ? '#2563EB' : '#D1FAE5',
-                                        }}>
-                                        {day.totalStaff}
-                                    </div>
+            {isOwner ? (
+                <div className="kpi-row">
+                    <button type="button" className="kpi-card" onClick={() => navigate('/Finance/sales')}>
+                        <span className="kpi-label">Sales this month</span>
+                        <span className="kpi-value">{money(thisMonth?.sales)}</span>
+                        <span className="kpi-hint">Purchases {money(thisMonth?.purchases)}</span>
+                    </button>
+                    <button type="button" className="kpi-card" onClick={() => navigate('/MyStore/Inventory?filter=low-stock')}>
+                        <span className="kpi-label">Low stock items</span>
+                        <span className={`kpi-value ${inventory.length ? 'tone-warning' : ''}`}>{inventory.length}</span>
+                        <span className="kpi-hint">At or below threshold</span>
+                    </button>
+                    <button type="button" className="kpi-card" onClick={() => navigate('/Finance/expenses')}>
+                        <span className="kpi-label">Pending purchases</span>
+                        <span className="kpi-value">{invoice.length}</span>
+                        <span className="kpi-hint">Invoices not settled</span>
+                    </button>
+                    <button type="button" className="kpi-card" onClick={() => navigate('/MyStore/Task')}>
+                        <span className="kpi-label">Open tasks</span>
+                        <span className="kpi-value">{taskMetrics.total}</span>
+                        <span className={`kpi-hint ${taskMetrics.overdue ? 'tone-danger' : ''}`}>{taskMetrics.overdue} overdue</span>
+                    </button>
+                </div>
+            ) : null}
 
-                                    {/* Manager Indicator */}
-                                    {day.managers > 0 && (
-                                        <div className="manager-indi"></div>
-                                    )}
-                                </div>
-                            ))}
+            <div className="dash-grid">
+                {isOwner ? (
+                    <section className="card card-wide">
+                        <div className="card-header">
+                            <div>
+                                <h3>Sales vs purchases</h3>
+                                <p className="card-subtitle">Last months, in dollars</p>
+                            </div>
+                            <button className="btn" onClick={() => navigate('/Finance/sales')}>View report</button>
                         </div>
-                    </div>
-                </div> : null}
-                <div className="responsive">
-                    {/* Header */}
-                    <div className="header-task">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            {/* <CheckSquare className="w-4 h-4 text-blue-600" /> */}
-                            <h3 className="role-based">
-                                {getRoleBadgeText()}
-                            </h3>
-                            {/* {(role === 'Manager' || role === 'Owner') && (
-                                <Eye className="w-3 h-3 text-gray-400" title="You can see assigned tasks" />
-                            )} */}
+                        <div className="chart-wrap">
+                            <ResponsiveContainer width="100%" height={260}>
+                                <LineChart data={lineData} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
+                                    <CartesianGrid stroke="#eef0f3" vertical={false} />
+                                    <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fill: '#6b7280', fontSize: 12 }} />
+                                    <YAxis tickLine={false} axisLine={false} tick={{ fill: '#6b7280', fontSize: 12 }} />
+                                    <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #e6e8ec', boxShadow: '0 12px 32px -8px rgba(16,24,40,.18)' }} />
+                                    <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                                    <Line type="monotone" dataKey="sales" name="Sales" stroke="#0e9f78" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} />
+                                    <Line type="monotone" dataKey="purchases" name="Purchases" stroke="#6366f1" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} />
+                                </LineChart>
+                            </ResponsiveContainer>
                         </div>
-                        <div style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '1rem',
-                            padding: '0.25rem 0.5rem',
-                            borderRadius: '999px',
-                            fontSize: '0.75rem',
-                            lineHeight: '1rem',
-                            color: taskMetrics.overdue > 0
-                                ? '#B91C1C'
-                                : taskMetrics.dueToday > 0 ? '#C2410C' : '#1D4ED8',
-                            backgroundColor: taskMetrics.overdue > 0
-                                ? '#FEE2E2'
-                                : taskMetrics.dueToday > 0 ? '#FFF7ED' : '#DBEAFE'
-                        }}>
-                            {taskMetrics.overdue > 0 && <AlertTriangle className="w-3 h-3" />}
-                            <span className="font-medium">{taskMetrics.total}</span>
-                            <span>Tasks</span>
-                        </div>
+                    </section>
+                ) : null}
+
+                <section className="card">
+                    <div className="card-header">
+                        <h3>{getRoleBadgeText()}</h3>
+                        <span className={`pill ${taskMetrics.overdue > 0 ? 'pill-danger' : taskMetrics.dueToday > 0 ? 'pill-warning' : 'pill-info'}`}>
+                            {taskMetrics.overdue > 0 && <AlertTriangle size={12} />}
+                            {taskMetrics.total} tasks
+                        </span>
                     </div>
 
-                    {/* Quick Stats */}
                     <div className="task-center">
                         {role === 'Employee' ? (
                             <>
-                                <div className="task-counter" style={{ backgroundColor: '#FEF2F2' }}>
-                                    <p className="task-type" style={{ color: '#DC2626' }}>{taskMetrics.overdue}</p>
-                                    <p className="task-topic">Overdue</p>
-                                </div>
-                                <div className="task-counter" style={{ backgroundColor: '#FFF3E0' }}>
-                                    <p className="task-type" style={{ color: '#dd6b20' }}>{taskMetrics.dueToday}</p>
-                                    <p className="task-topic">Due Today</p>
-                                </div>
-                                <div className="task-counter" style={{ backgroundColor: '#E3F2FD' }}>
-                                    <p className="task-type" style={{ color: '#2563EB' }}>{taskMetrics.highPriority}</p>
-                                    <p className="task-topic">High Priority</p>
-                                </div>
+                                <div className="task-counter tone-danger"><p className="task-type">{taskMetrics.overdue}</p><p className="task-topic">Overdue</p></div>
+                                <div className="task-counter tone-warning"><p className="task-type">{taskMetrics.dueToday}</p><p className="task-topic">Due Today</p></div>
+                                <div className="task-counter tone-info"><p className="task-type">{taskMetrics.highPriority}</p><p className="task-topic">High Priority</p></div>
                             </>
                         ) : (
                             <>
-                                <div className="task-counter" style={{ backgroundColor: '#E3F2FD' }}>
-                                    <p className="task-type" style={{ color: '#2563EB' }}>{taskMetrics.myTasks}</p>
-                                    <p className="task-topic">My Tasks</p>
-                                </div>
-                                <div className="task-counter" style={{ backgroundColor: '#F3E5F5' }}>
-                                    <p className="task-type" style={{ color: '#7C3AED' }}>{taskMetrics.assignedByMe}</p>
-                                    <p className="task-topic">Assigned</p>
-                                </div>
-                                <div className="task-counter" style={{ backgroundColor: '#FFF3E0' }}>
-                                    <p className="task-type" style={{ color: '#dd6b20' }}>{taskMetrics.dueToday}</p>
-                                    <p className="task-topic">Due Today</p>
-                                </div>
-                                <div className="task-counter" style={{ backgroundColor: '#FEF2F2' }}>
-                                    <p className="task-type" style={{ color: '#DC2626' }}>{taskMetrics.overdue}</p>
-                                    <p className="task-topic">Overdue</p>
-                                </div>
+                                <div className="task-counter tone-info"><p className="task-type">{taskMetrics.myTasks}</p><p className="task-topic">My Tasks</p></div>
+                                <div className="task-counter tone-violet"><p className="task-type">{taskMetrics.assignedByMe}</p><p className="task-topic">Assigned</p></div>
+                                <div className="task-counter tone-warning"><p className="task-type">{taskMetrics.dueToday}</p><p className="task-topic">Due Today</p></div>
+                                <div className="task-counter tone-danger"><p className="task-type">{taskMetrics.overdue}</p><p className="task-topic">Overdue</p></div>
                             </>
                         )}
                     </div>
 
-                    {/* Task List */}
                     <div className="task-list">
                         {sortedTasks.map(task => {
                             const dueInfo = formatDueDate(task.dueDate);
                             const taskIsAssignedToMe = isMyTask(task);
-
+                            const priority = task.priority?.toLowerCase();
                             return (
-                                <div key={task.id} style={{
-                                    ...baseStyle,
-                                    ...(taskIsAssignedToMe ? { backgroundColor: "#eff6ff" } : { backgroundColor: "#f9fafb" }),
-                                }}
-                                    onMouseEnter={(e) =>
-                                    (e.currentTarget.style.backgroundColor = taskIsAssignedToMe
-                                        ? "#dbeafe" // blue-100
-                                        : "#f3f4f6") // gray-100
-                                    }
-                                    onMouseLeave={(e) =>
-                                    (e.currentTarget.style.backgroundColor = taskIsAssignedToMe
-                                        ? "#eff6ff" // blue-50
-                                        : "#f9fafb") // gray-50
-                                    }>
-                                    {/* Priority Indicator */}
-                                    <div style={{
-                                        borderRadius: '999px',
-                                        width: '0.5rem',
-                                        height: '2rem',
-                                        color: task.priority === 'high'
-                                            ? '#EF4444'
-                                            : task.priority === 'medium'
-                                                ? '#F59E0B'
-                                                : '#10B981'
-                                    }}></div>
-
-                                    {/* Task Content */}
-                                    <div style={{ flex: '1 1 0%', minWidth: '0' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                <div key={task.id} className={`task-row ${taskIsAssignedToMe ? 'mine' : ''}`}>
+                                    <span className={`priority-bar priority-${priority || 'low'}`} />
+                                    <div className="task-body">
+                                        <div className="task-title-row">
                                             <p className="task-title">{task.title}</p>
-                                            {taskIsAssignedToMe && (
-                                                <span style={{
-                                                    padding: '0.125rem 0.375rem',
-                                                    borderRadius: '0.25rem',
-                                                    fontSize: '0.75rem',
-                                                    lineHeight: '1rem',
-                                                    color: '#ffffff',
-                                                    backgroundColor: '#2563EB'
-                                                }}>Me</span>
-                                            )}
+                                            {taskIsAssignedToMe && <span className="me-badge">Me</span>}
                                         </div>
-                                        <div style={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '0.25rem',
-                                            marginTop: '0.5rem'
-                                        }}>
-                                            <div className="task-detail">
-                                                {/* <User className="w-3 h-3 text-gray-400" /> */}
-                                                <span style={{ fontSize: '0.75rem', lineHeight: '1rem', color: '#4B5563' }}>
-                                                    {taskIsAssignedToMe ? 'Me' : (task.assigned_to_name || 'Unknown').split(' ')[0]}
-                                                </span>
-                                            </div>
-                                            <div className="task-detail">
-                                                {/* <Clock className="w-3 h-3 text-gray-400" /> */}
-                                                <span style={{
-                                                    fontSize: '0.75rem', lineHeight: '1rem', color: dueInfo.color
-                                                }}>{dueInfo.text}</span>
-                                            </div>
+                                        <div className="task-meta">
+                                            <span>{taskIsAssignedToMe ? 'Me' : (task.assigned_to_name || 'Unknown').split(' ')[0]}</span>
+                                            <span className="dot">•</span>
+                                            <span className={dueClass(dueInfo.color)}>{dueInfo.text}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -510,42 +329,100 @@ function Dashboard() {
                         })}
 
                         {filteredTask.length === 0 && (
-                            <div
-                                style={{
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    height: '5rem',
-                                    color: '#6B7280'
-                                }}>
-                                {/* <CheckSquare className="w-8 h-8 mb-2 text-gray-300" /> */}
-                                <p style={{ fontSize: '0.875rem', lineHeight: '1.25rem' }}>No pending tasks</p>
-                            </div>
+                            <div className="empty-state">No pending tasks</div>
                         )}
                     </div>
 
-                    {/* Footer */}
                     {filteredTask.length > 4 && (
-                        <div style={{
-                            paddingTop: '0.5rem',
-                            marginTop: '0.5rem',
-                            borderTopWidth: '1px',
-                            borderColor: '#F3F4F6'
-                        }}>
-                            <button style={{
-                                fontSize: '0.75rem',
-                                lineHeight: '1rem',
-                                color: '#2563EB'
-                            }}
-                                onClick={() => navigate('/MyStore/Task')}>
-                                View all {filteredTask.length} tasks
+                        <div className="card-footer">
+                            <button className="link-btn" onClick={() => navigate('/MyStore/Task')}>
+                                View all {filteredTask.length} tasks →
                             </button>
                         </div>
                     )}
-                </div>
+                </section>
+
+                {isOwner ? (
+                    <section className="card">
+                        <div className="card-header">
+                            <h3>Week ahead</h3>
+                            <span className="legend"><span className="manager-indi" /> Manager on shift</span>
+                        </div>
+                        <div className="days">
+                            {staffingData.map((day, index) => (
+                                <div key={index} className={`day ${day.isToday ? 'is-today' : ''}`}>
+                                    <div className="week-day">{day.dayName}</div>
+                                    <div className="month-days">{day.dayNum}</div>
+                                    <div className={`staff-count ${dayClass(day)}`}>{day.totalStaff}</div>
+                                    <div className={`manager-indi ${day.managers > 0 ? '' : 'hidden'}`} />
+                                </div>
+                            ))}
+                        </div>
+                        <p className="card-subtitle">Number of staff scheduled each day.</p>
+                    </section>
+                ) : null}
+
+                {isOwner ? (
+                    <section className="card">
+                        <div className="card-header">
+                            <h3>Low stock items</h3>
+                            {inventory.length > 5 ?
+                                <button className="btn" onClick={() => navigate('/MyStore/Inventory?filter=low-stock')}>View all</button>
+                                : null}
+                        </div>
+                        {inventory.length === 0 ? (
+                            <div className="empty-state success">All items in stock 🎉</div>
+                        ) : (
+                            <table className="inventory-table compact">
+                                <thead>
+                                    <tr><th>No.</th><th>Item Name</th><th>Stock</th></tr>
+                                </thead>
+                                <tbody>
+                                    {inventory.slice(0, 5).map((item, index) => (
+                                        <tr key={item.id}>
+                                            <td>{index + 1}</td>
+                                            <td>{item.store_item_name}</td>
+                                            <td><span className="status low-stock">{item.quantity}</span></td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
+                    </section>
+                ) : null}
+
+                {isOwner ? (
+                    <section className="card">
+                        <div className="card-header">
+                            <h3>Pending purchases</h3>
+                            {invoice.length > 0 ?
+                                <button className="btn" onClick={() => navigate('/Finance/expenses')}>View all</button>
+                                : null}
+                        </div>
+                        {invoice.length === 0 ? (
+                            <div className="empty-state success">All purchases are settled 🎉</div>
+                        ) : (
+                            <table className="inventory-table compact">
+                                <thead>
+                                    <tr><th>Invoice</th><th>Date</th><th>Vendor</th><th>Total</th><th></th></tr>
+                                </thead>
+                                <tbody>
+                                    {invoice.slice(0, 5).map((item) => (
+                                        <tr key={item.id}>
+                                            <td>{item.invoice_number}</td>
+                                            <td>{dateFormat(item.invoice_date)}</td>
+                                            <td>{item.company_name}</td>
+                                            <td>{money(item.total_amount)}</td>
+                                            <td><button className="btn edit" onClick={() => navigate('/Finance/expenses')}>Change status</button></td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
+                    </section>
+                ) : null}
             </div>
-        </>
+        </div>
     );
 }
 

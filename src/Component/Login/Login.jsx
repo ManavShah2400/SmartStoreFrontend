@@ -75,59 +75,65 @@ function Login() {
         navigate('/dashboard');
     };
     return (
-        <div className="login-container">
-            <div className="form">
-                <form onSubmit={handleSubmit}>
-                    <h1 style={{ marginBottom: '7% 0' }}>SmartStore Systems</h1>
-                    <h2>Sign In</h2>
-                    <div className="input">
-                        <input
-                            className="inputField"
-                            type="email"
-                            placeholder="Email Id"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
-                        />
-                        <PasswordField
-                            password={password}
-                            placeholder={"Enter Password"}
-                            onChange={(e) => setPassword(e.target.value)} />
-                    </div>
-                    <button type="submit"
-                        disabled={loading}
-                        className="submitButton">
-                        {loading ? (
-                            <span>
-                                <span className="loader mr-2 inline-block"></span> Loading...
-                            </span>
-                        ) : (
-                            "Login"
-                        )}
-                    </button>
-                </form>
-                {showStoreModal && <StoreSelectionModal stores={stores} onSelect={handleStoreSelect} />}
-                <div>
-                    <span className="signUptext">Don't have a Account? </span>
-                    <TextButton className="signUptext"
-                        label="Sign Up"
-                        onClick={() => navigate('/signUp')}
-                    />
+        <div className="auth-page">
+            <aside className="auth-hero">
+                <div className="auth-brand">
+                    <div className="brand-mark">S</div>
+                    <span>SmartStore</span>
                 </div>
-                <div style={{ marginTop: '1rem' }}>
-                    <TextButton className="signUptext"
-                        label="Forgot password?"
-                        onClick={() => navigate('/forgot')}
-                    />
+                <div className="auth-hero-copy">
+                    <h2>Run your whole store from one place.</h2>
+                    <p>Inventory, staff schedules, tasks, sales and expenses, all in a single dashboard built for small shops.</p>
                 </div>
-
-                <div className="separator">
-                    <span>or</span>
+                <img src={Images.loginImage} alt="" className="auth-hero-image" />
+            </aside>
+            <main className="auth-panel">
+                <div className="auth-card">
+                    <form onSubmit={handleSubmit} className="auth-form">
+                        <div className="auth-heading">
+                            <h1>Welcome back</h1>
+                            <p>Sign in to your SmartStore account.</p>
+                        </div>
+                        <label className="auth-field">
+                            <span>Email</span>
+                            <input
+                                className="inputField"
+                                type="email"
+                                placeholder="you@store.com"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
+                        </label>
+                        <div className="auth-field">
+                            <div className="auth-field-row">
+                                <span>Password</span>
+                                <TextButton className="auth-link small" label="Forgot password?" onClick={() => navigate('/forgot')} />
+                            </div>
+                            <PasswordField
+                                password={password}
+                                placeholder={"Enter your password"}
+                                onChange={(e) => setPassword(e.target.value)} />
+                        </div>
+                        <button type="submit"
+                            disabled={loading}
+                            className="submitButton auth-submit">
+                            {loading ? (
+                                <span>
+                                    <span className="loader mr-2 inline-block"></span> Loading...
+                                </span>
+                            ) : (
+                                "Sign in"
+                            )}
+                        </button>
+                    </form>
+                    {showStoreModal && <StoreSelectionModal stores={stores} onSelect={handleStoreSelect} />}
+                    <p className="auth-footer">
+                        Don't have an account?{' '}
+                        <TextButton className="auth-link" label="Create one" onClick={() => navigate('/signUp')} />
+                    </p>
                 </div>
-            </div>
-            <div>
-                <img src={Images.loginImage} alt="Website Logo" width="200" className="login-Image" style={{ margin: 'auto' }} />
-            </div>
+            </main>
         </div>
     );
 }

@@ -1,88 +1,179 @@
-body {
-    margin: 0;
-    font-family: 'Roboto', sans-serif;
+/* Shared by sign-in, sign-up and password pages */
+.auth-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 100vh;
+    background: var(--surface);
 }
 
-.login-container {
-    display: flex;
-    /* justify-content: space-evenly; */
-    align-items: center;
-    height: 100vh;
-    margin: auto 5%
-}
-
-.login-Image {
-    height: 60vh;
-    width: 30vw;
-}
-
-.form {
-    background-color: #fff;
-    border: 2px solid #e2eee8;
-    border-radius: 15px;
-    padding: 30px;
-    width: 30vw;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-    margin: 50px auto;
-    text-align: center;
-}
-
-/* .input {
+.auth-hero {
+    position: relative;
     display: flex;
     flex-direction: column;
-    margin: 5% auto;
-} */
-
-/* .inputField {
-    height: 4vh;
-    margin: 2% 0%;
-    padding-left: 2%;
-    border-radius: 7px;
-    border: none;
-    background: lightgray;
-    outline: none;
-
-} */
-
-.signUptext {
-    font-size: 15px;
+    gap: 32px;
+    padding: 40px 48px;
+    overflow: hidden;
+    color: #fff;
+    background:
+        radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.16), transparent 45%),
+        linear-gradient(150deg, #0b7f61 0%, #0e9f78 45%, #0f766e 100%);
 }
 
-.separator {
+.auth-brand {
     display: flex;
     align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 650;
+}
+
+.auth-brand .brand-mark {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.auth-hero-copy {
+    max-width: 440px;
+    margin-top: auto;
+}
+
+.auth-hero-copy h2 {
+    color: #fff;
+    font-size: 34px;
+    line-height: 1.15;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}
+
+.auth-hero-copy p {
+    margin: 14px 0 0;
+    font-size: 15.5px;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.auth-hero-image {
+    width: 72%;
+    max-width: 420px;
+    margin: 0 auto auto;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 16px;
+    box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.35);
+}
+
+.auth-panel {
+    display: grid;
+    place-items: center;
+    padding: 40px 24px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 380px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.auth-heading h1 {
+    font-size: 26px;
+}
+
+.auth-heading p {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #344054;
+}
+
+.auth-field-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.auth-field .inputField {
+    width: 100%;
+    height: 42px;
+}
+
+.auth-submit {
+    width: 100%;
+    height: 42px !important;
+    font-size: 14.5px !important;
+    margin-top: 4px !important;
+}
+
+.auth-footer {
+    margin: 24px 0 0;
     text-align: center;
-    margin: 20px 0;
+    color: var(--text-muted);
 }
 
-.separator::before,
-.separator::after {
-    content: '';
-    flex: 1;
-    border-bottom: 1px solid #ccc;
-}
-
-.separator:not(:empty)::before {
-    margin-right: 0.75em;
-}
-
-.separator:not(:empty)::after {
-    margin-left: 0.75em;
-}
-
-.separator span {
-    color: #888;
-    font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.submitButton{
+.text-button {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--brand-700);
+    font-weight: 550;
     cursor: pointer;
-    padding: 0% 3vw;
-    height: 5vh;
-    border-radius: 7px;
-    border: none;
-    background: rgb(102, 220, 193);
-    margin-bottom: 2vh;
+}
+
+.text-button:hover {
+    text-decoration: underline;
+}
+
+.text-button.small {
+    font-size: 12.5px;
+}
+
+/* Password field with show/hide */
+.password-input-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-input-container .inputField {
+    width: 100%;
+    padding-right: 64px;
+}
+
+.toggle-password-btn {
+    position: absolute;
+    right: 6px;
+    height: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 550;
+    cursor: pointer;
+}
+
+.toggle-password-btn:hover {
+    background: #f2f4f7;
+    color: var(--text);
+}
+
+@media (max-width: 900px) {
+    .auth-page {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-hero {
+        display: none;
+    }
 }

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Icons } from '../../Assest/icons';
+import { Menu, Store } from 'lucide-react';
 import './NavBar.css';
 import { useNavigate } from "react-router-dom";
 
@@ -7,7 +8,7 @@ function TopNavBar({ toggleSidebar }) {
   const navigation = useNavigate();
   const [open, setOpen] = useState(false);
   const [showLogout, setLogout] = useState(false);
-  const { UserNav, Bell } = Icons;
+  const { UserNav, Bell, Search } = Icons;
   const storeName = localStorage.getItem("storeName");
   const dropdownRef = useRef(null);
   const avatarRef = useRef(null);
@@ -35,19 +36,24 @@ function TopNavBar({ toggleSidebar }) {
 
   return (
     <div className="top-navbar">
-      {/* <div> */}
-        {/* <button className="toggle-btn" onClick={toggleSidebar}>
-          ☰
-        </button> */}
-        <div className="logo" onClick={toggleSidebar}>🛒 {storeName ? storeName : "Store Name"}</div>
-      {/* </div> */}
+      <div className="topbar-left">
+        <button type="button" className="icon-btn" aria-label="Toggle menu" onClick={toggleSidebar}>
+          <Menu size={20} />
+        </button>
+        <div className="store-chip">
+          <Store size={16} />
+          <span>{storeName ? storeName : "Store Name"}</span>
+        </div>
+      </div>
       <div className="nav-icons">
         <div className='search'>
-          {/* <Search className='search-icon' /> */}
-          <input type='text' placeholder='search' className='search-text' />
+          <Search className='search-icon' />
+          <input type='text' placeholder='Search…' className='search-text' />
         </div>
-        <Bell className="icon" />
-        <button className='login_avatar' type='button' onClick={toggleDropdown} ref={avatarRef}>
+        <button type="button" className="icon-btn" aria-label="Notifications">
+          <Bell size={18} />
+        </button>
+        <button className='login_avatar' type='button' onClick={toggleDropdown} ref={avatarRef} aria-label="Account menu">
           <UserNav className="NavIcon" />
         </button>
       </div>
@@ -61,10 +67,10 @@ function TopNavBar({ toggleSidebar }) {
       {showLogout && (
         <div className="modal-overlay">
           <div className="modal">
-            <h3 style={{ color: 'black', margin: '0' }}>Confirm Logout</h3>
-            <p style={{ color: 'black', margin: '0' }}>Are you sure you want to log out?</p>
+            <h3>Confirm Logout</h3>
+            <p className="modal-text">Are you sure you want to log out?</p>
             <div className="modal-actions">
-              <button onClick={confirmCancel} className="btn edit">Cancel</button>
+              <button onClick={confirmCancel} className="btn">Cancel</button>
               <button
                 onClick={() => {
                   localStorage.removeItem("token");
