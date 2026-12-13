@@ -1,0 +1,6 @@
+[build]
+  command = "npm run build"
+  publish = "build"
+
+# Set REACT_APP_API_URL in Netlify > Site configuration > Environment variables
+# to the hosted backend address (e.g. https://smartstore-api.onrender.com), then redeploy.
