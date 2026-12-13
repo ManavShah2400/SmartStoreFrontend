@@ -70,4 +70,5 @@ export const apiError = (result) =>
 export const toDateInput = (date) => (date ? String(date).slice(0, 10) : '');
 export const toLocalDate = (date) => new Date(`${toDateInput(date)}T00:00:00`);
 
-export const baseUrl = `http://localhost:4000`;
+// Set REACT_APP_API_URL at build time (Netlify env var). Falls back to the local backend.
+export const baseUrl = (process.env.REACT_APP_API_URL || 'http://localhost:4000').replace(/\/+$/, '');
