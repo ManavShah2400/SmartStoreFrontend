@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars -- state and handlers kept for the commented-out UI below */
 import React, { useState, useEffect, useCallback } from "react";
 import { Icons } from "../Assest/icons";
 import { handleError, handleSuccess, baseUrl } from "../Common/utils";
@@ -42,7 +43,7 @@ function Invoice() {
         const formData = new FormData();
         formData.append("file", selectedFile);
         try {
-            const response = await fetch("${baseUrl}/invoice/upload", {
+            const response = await fetch(`${baseUrl}/invoice/upload`, {
                 method: "POST",
                 body: formData,
             });
@@ -122,7 +123,7 @@ function Invoice() {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [storeId, token]);
 
     return (
         <>

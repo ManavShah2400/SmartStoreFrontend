@@ -2,14 +2,13 @@ import React, { useState, useEffect, useCallback } from "react";
 import "../Task/Tasks.css";
 import AddTaskModal from "./AddTaskModal";
 import DeleteTaskModal from "./DeleteTaskModal";
-import UpdateTaskModal from "./UpdateTaskModal";
 import { Icons } from "../Assest/icons";
 import FilterTaskModal from "./FilterTaskModal";
 import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 import Modal from "react-modal";
 
 function Tasks() {
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [storeId, setStoreId] = useState(null);
     const [task, setTask] = useState([]);
     const [selectedItem, setSelectedItem] = useState(null);

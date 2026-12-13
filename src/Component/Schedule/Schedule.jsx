@@ -15,7 +15,7 @@ function Schedule() {
     const { Add } = Icons;
     const [view, setView] = useState(Views.MONTH)
     const [date, setDate] = useState(new Date())
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [events, setEvents] = useState([]);
     const [selectedEvent, setSelectedEvent] = useState(null);
     const [storeId, setStoreId] = useState(null);

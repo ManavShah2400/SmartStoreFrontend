@@ -24,7 +24,7 @@ function Reset() {
             return handleError("Try again! Token is not valid");
         }
         try {
-            const url = "${baseUrl}//auth/reset-password";
+            const url = `${baseUrl}/auth/reset-password`;
             const response = await fetch(url, {
                 method: "POST",
                 headers: {

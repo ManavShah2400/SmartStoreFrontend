@@ -4,7 +4,7 @@ import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 
 function EditStaffModal({ show, onClose, onSuccess, item, token }) {
 
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [form, setForm] = useState({
         name: "",
         role: "",

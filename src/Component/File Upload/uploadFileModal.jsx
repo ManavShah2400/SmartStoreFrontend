@@ -19,7 +19,6 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
         // paymentDate: '',
         totalAmount: ''
     });
-    const excludingField = ['_id', 'Quantity', 'Markup'];
     const isEditing = !!expense;
     const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
     const handleFileChange = (event) => {
@@ -81,7 +80,7 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
         const formData = new FormData();
         formData.append("file", selectedFile);
         try {
-            const response = await fetch("${baseUrl}/invoice/upload", {
+            const response = await fetch(`${baseUrl}/invoice/upload`, {
                 method: "POST",
                 body: formData,
             });
@@ -277,7 +276,6 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, setInvoiceItems, expense
                             </thead>
                             <tbody>
                                 {invoiceItems.slice(0, 4).map((item) => {
-                                    const unitPrice = parseFloat(item["Unit Price"].replace('$', ''));
                                     // const suggestedPrice = (unitPrice * (1 + markup / 100)).toFixed(2);
                                     return (
                                         <tr key={item._id}>

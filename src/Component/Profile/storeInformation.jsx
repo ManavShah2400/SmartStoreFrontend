@@ -112,7 +112,7 @@ const StoreInformation = ({ storeId, token }) => {
         }
         let response;
         if (location.pathname === '/Signup/store-setup') {
-            const url = "${baseUrl}/store/create-store"
+            const url = `${baseUrl}/store/create-store`
             response = await fetch(url, {
                 method: "POST",
                 headers: {

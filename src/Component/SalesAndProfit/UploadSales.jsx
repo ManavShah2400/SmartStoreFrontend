@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars -- state and handlers kept for the commented-out UI below */
 import React, { useState } from "react";
 import { handleError, handleSuccess, baseUrl } from "../Common/utils";
 
