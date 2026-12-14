@@ -1,0 +1,75 @@
+/* Lottery page. Every rule is scoped under .lottery (or the lottery modal) because CRA CSS is global. */
+.lottery .page-header { align-items: flex-end; }
+.lottery-date { display: flex; flex-direction: column; gap: 6px; }
+.lottery-date input, .lottery .lottery-select { height: 38px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); }
+
+.lottery-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: var(--space-6); overflow-x: auto; }
+.lottery-tab {
+  background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; margin-bottom: -1px;
+  color: var(--text-muted); font-weight: 500; cursor: pointer; white-space: nowrap;
+}
+.lottery-tab:hover { color: var(--text); }
+.lottery-tab.active { color: var(--brand-700); border-bottom-color: var(--brand-600); }
+
+.lottery .lottery-title { margin-right: auto; }
+.lottery .lottery-title h2 { margin-bottom: 2px; }
+.lottery .card-subtitle { margin: 0; }
+.lottery .muted { color: var(--text-muted); }
+.lottery .small { font-size: 12px; line-height: 1.4; }
+.lottery .num { text-align: right; font-variant-numeric: tabular-nums; }
+.lottery .text-danger { color: var(--danger); font-weight: 600; }
+.lottery .text-success { color: var(--success); font-weight: 600; }
+.lottery .kpi-row .kpi-card { text-align: left; }
+
+.lottery-table td { vertical-align: middle; }
+.lottery-table tfoot td { font-weight: 600; background: var(--surface-muted); border-top: 1px solid var(--border); padding: 12px 16px; }
+.lottery-table tr.row-error td { background: var(--danger-bg); }
+.lottery-table tr.row-muted td { color: var(--text-subtle); }
+.lottery .bin-badge {
+  display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px;
+  border-radius: var(--radius-sm); background: var(--brand-50); color: var(--brand-700); font-weight: 600;
+}
+.lottery .ticket-input { width: 76px; height: 34px; text-align: right; padding: 0 10px; font-variant-numeric: tabular-nums; }
+.lottery .status.tiny { margin-left: 8px; font-size: 11px; padding: 1px 6px; }
+.lottery .status.pill-info { background: var(--info-bg); color: var(--info); }
+
+.lottery .segmented { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; }
+.lottery .segmented button { border: 0; background: var(--surface); padding: 0 12px; height: 36px; cursor: pointer; color: #344054; font-weight: 500; }
+.lottery .segmented button + button { border-left: 1px solid var(--border-strong); }
+.lottery .segmented button.active { background: var(--brand-50); color: var(--brand-700); }
+
+.lottery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); margin-bottom: var(--space-6); }
+.lottery-grid.wide-left { grid-template-columns: 3fr 2fr; }
+.lottery .card { display: flex; flex-direction: column; }
+.lottery-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.lottery-field { display: flex; flex-direction: column; gap: 6px; }
+.lottery-field small { color: var(--text-subtle); font-size: 12px; }
+.lottery-field textarea { border: 1px solid var(--border-strong); border-radius: var(--radius-sm); resize: vertical; }
+.lottery .money-input { position: relative; }
+.lottery .money-input span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-subtle); }
+.lottery .money-input input { width: 100%; padding-left: 24px; text-align: right; font-variant-numeric: tabular-nums; }
+.lottery-notes .modal-actions { margin-top: var(--space-4); }
+.lottery .table-title { margin-bottom: var(--space-4); }
+
+.compare-table { width: 100%; border-collapse: collapse; }
+.compare-table th { font-size: 12px; color: var(--text-muted); font-weight: 500; text-align: left; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.compare-table td { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.compare-table tr:last-child td { border-bottom: 0; }
+
+.lottery-modal { width: min(460px, 92vw); }
+.lottery-modal form { display: flex; flex-direction: column; }
+.lottery-modal .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.lottery-modal input, .lottery-modal select { width: 100%; height: 38px; }
+.lottery-modal .check-row { display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin: 4px 0 var(--space-3); }
+.lottery-modal .check-row input { width: 16px; height: 16px; flex: none; margin: 0; }
+.lottery-modal .modal-actions button { width: auto; }
+
+@media (max-width: 1100px) {
+  .lottery-grid, .lottery-grid.wide-left { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .lottery-fields { grid-template-columns: 1fr; }
+}
+@media print {
+  .sidebar, .top-navbar, .lottery-tabs, .lottery .btn { display: none !important; }
+}

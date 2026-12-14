@@ -24,6 +24,7 @@ import InvoiceChecker from './Component/File Upload/invoiceChecker';
 import DailyReport from './Component/Reports/DailyReport';
 import MonthlyReport from './Component/Reports/MonthlyReport';
 import ScanInvoice from './Component/ScanInvoice/ScanInvoice';
+import Lottery from './Component/Lottery/Lottery';
 
 function App() {
   return (
@@ -50,6 +51,7 @@ function App() {
             <Route path='/MyStore/Task' element={<RequireAuth><Tasks /> </RequireAuth>} />
             <Route path='/customer' element={<RequireAuth><Customer /></RequireAuth>} />
             <Route path='/Finance/expenses' element={<RequireAuth><Expense /></RequireAuth>} />
+            <Route path='/lottery' element={<RequireAuth><Lottery /></RequireAuth>} />
             <Route path='/invoiceChecker' element={<RequireAuth><InvoiceChecker /></RequireAuth>} />
             <Route path='/Reports/daily' element={<RequireAuth><DailyReport /></RequireAuth>} />
             <Route path='/Reports/monthly' element={<RequireAuth><MonthlyReport /></RequireAuth>} />

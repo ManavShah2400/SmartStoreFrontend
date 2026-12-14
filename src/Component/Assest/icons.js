@@ -3,7 +3,7 @@ import {
     Wallet, FileSearch, LineChart, CircleUserRound, Receipt, BadgeDollarSign, ListChecks,
     CalendarClock, Boxes, Tag, Search as SearchIcon, Bell as BellIcon, SlidersHorizontal,
     ArrowUpDown, Plus, ScanLine, Pencil, Trash2, ChevronLeft, ChevronRight, Users,
-    CalendarDays, BarChart3, ReceiptText,
+    CalendarDays, BarChart3, ReceiptText, Ticket,
 } from 'lucide-react';
 
 // Same names as before, so every page keeps working. Only the drawings changed.
@@ -39,4 +39,5 @@ export const Icons = {
     DailyReport: CalendarDays,
     MonthlyReport: BarChart3,
     ScanInvoice: ReceiptText,
+    Lottery: Ticket,
 }

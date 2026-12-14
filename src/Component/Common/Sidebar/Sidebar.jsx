@@ -5,7 +5,7 @@ import { Icons } from "../../Assest/icons";
 
 const Sidebar = ({ isOpen, closeSidebar }) => {
   const { Home, Customers, User, Store, Expense,
-    Sale, Task, Schedule, Inventory, Upload, DailyReport, MonthlyReport, ScanInvoice } = Icons;
+    Sale, Task, Schedule, Inventory, Upload, DailyReport, MonthlyReport, ScanInvoice, Lottery } = Icons;
   const canSeeReports = ['Owner', 'Manager'].includes(localStorage.getItem('role'));
 
   const link = (to, Icon, label) => (
@@ -34,6 +34,7 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
         {link("/Finance/sales", Sale, "Sales & Profit")}
         {link("/Finance/expenses", Expense, "Expenses")}
         {link("/uploadFile", Upload, "Check Price")}
+        {link("/lottery", Lottery, "Lottery")}
 
         {canSeeReports && <>
           <div className="nav-section">POS Reports</div>
