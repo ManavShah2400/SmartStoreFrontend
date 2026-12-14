@@ -21,6 +21,8 @@ import UserProfile from './Component/Profile/UserProfile';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import InvoiceChecker from './Component/File Upload/invoiceChecker';
+import DailyReport from './Component/Reports/DailyReport';
+import MonthlyReport from './Component/Reports/MonthlyReport';
 
 function App() {
   return (
@@ -47,6 +49,8 @@ function App() {
             <Route path='/customer' element={<RequireAuth><Customer /></RequireAuth>} />
             <Route path='/Finance/expenses' element={<RequireAuth><Expense /></RequireAuth>} />
             <Route path='/invoiceChecker' element={<RequireAuth><InvoiceChecker /></RequireAuth>} />
+            <Route path='/Reports/daily' element={<RequireAuth><DailyReport /></RequireAuth>} />
+            <Route path='/Reports/monthly' element={<RequireAuth><MonthlyReport /></RequireAuth>} />
           </Route>
         </Routes>
       </LocalizationProvider>

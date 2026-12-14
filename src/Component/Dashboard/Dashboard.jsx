@@ -12,6 +12,7 @@ import {
     ResponsiveContainer, Tooltip, Legend
 } from "recharts";
 import { handleError, baseUrl, dateFormat, toDateInput, toLocalDate } from "../Common/utils";
+import LivePosCard from "../Reports/LivePosCard";
 
 function Dashboard() {
     const [, setLoading] = useState(false);
@@ -254,6 +255,8 @@ function Dashboard() {
             ) : null}
 
             <div className="dash-grid">
+                {isOwner && storeId ? <LivePosCard storeId={storeId} /> : null}
+
                 {isOwner ? (
                     <section className="card card-wide">
                         <div className="card-header">

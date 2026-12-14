@@ -5,7 +5,8 @@ import { Icons } from "../../Assest/icons";
 
 const Sidebar = ({ isOpen, closeSidebar }) => {
   const { Home, Customers, User, Store, Expense,
-    Sale, Task, Schedule, Inventory, Upload } = Icons;
+    Sale, Task, Schedule, Inventory, Upload, DailyReport, MonthlyReport } = Icons;
+  const canSeeReports = ['Owner', 'Manager'].includes(localStorage.getItem('role'));
 
   const link = (to, Icon, label) => (
     <NavLink to={to} onClick={closeSidebar} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
@@ -32,6 +33,12 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
         {link("/Finance/sales", Sale, "Sales & Profit")}
         {link("/Finance/expenses", Expense, "Expenses")}
         {link("/uploadFile", Upload, "Check Price")}
+
+        {canSeeReports && <>
+          <div className="nav-section">POS Reports</div>
+          {link("/Reports/daily", DailyReport, "Daily Sales")}
+          {link("/Reports/monthly", MonthlyReport, "Monthly Sales")}
+        </>}
 
         <div className="nav-section">Settings</div>
         {link("/Sidebar/store-settings", Store, "Store Settings")}

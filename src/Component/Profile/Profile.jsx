@@ -4,6 +4,7 @@ import '../Profile/Profile.css';
 import StoreInformation from "./storeInformation";
 import StaffInformation from "./staffInformation";
 import InvoiceInformation from "./InvoiceInformation";
+import PosConnection from "./PosConnection";
 
 function Profile() {
     const location = useLocation();
@@ -20,7 +21,9 @@ function Profile() {
         setStoreId(storedStoreId);
     }, []);
 
-    const [activeSection, setActiveSection] = useState("Store Info");
+    // ?tab=pos opens the POS connection tab directly
+    const [activeSection, setActiveSection] = useState(
+        new URLSearchParams(location.search).get("tab") === "pos" ? "POS" : "Store Info");
 
     const renderSection = () => {
         if (isSetup) return <StoreInformation token={token} isSetup />;
@@ -32,6 +35,8 @@ function Profile() {
                 return <StaffInformation storeId={storeId} token={token} />;
             case "Invoice":
                 return <InvoiceInformation storeId={storeId} token={token} />;
+            case "POS":
+                return <PosConnection storeId={storeId} />;
             default:
                 return null;
         }
@@ -41,7 +46,7 @@ function Profile() {
         <div className="settings-container">
             <div className="settings-header">
                 <h1>{isSetup ? 'Set up your store' : 'Business settings'}</h1>
-                <p className="page-subtitle">Manage your store details, staff and invoice types.</p>
+                <p className="page-subtitle">Manage your store details, staff, invoice types and POS connection.</p>
                 <div className="settings-tabs" role="tablist">
                     <button
                         className={activeSection === "Store Info" ? "active" : ""}
@@ -60,6 +65,12 @@ function Profile() {
                         onClick={() => setActiveSection("Invoice")}
                     >
                         Invoice Types
+                    </button>}
+                    {!isSetup && <button
+                        className={activeSection === "POS" ? "active" : ""}
+                        onClick={() => setActiveSection("POS")}
+                    >
+                        POS Connection
                     </button>}
                 </div>
             </div>
