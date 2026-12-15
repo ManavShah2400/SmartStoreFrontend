@@ -23,6 +23,7 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import InvoiceChecker from './Component/File Upload/invoiceChecker';
 import DailyReport from './Component/Reports/DailyReport';
 import MonthlyReport from './Component/Reports/MonthlyReport';
+import ScanInvoice from './Component/ScanInvoice/ScanInvoice';
 
 function App() {
   return (
@@ -44,6 +45,7 @@ function App() {
             <Route path='/Sidebar/store-settings' element={<RequireAuth requiredRole='Owner'> <Profile /> </RequireAuth>} />
             <Route path='/userProfile' element={<RequireAuth><UserProfile /></RequireAuth>} />
             <Route path='/MyStore/Inventory' element={<RequireAuth requiredRole='Owner'><Inventory /></RequireAuth>} />
+            <Route path='/MyStore/ScanInvoice' element={<RequireAuth><ScanInvoice /></RequireAuth>} />
             <Route path='/MyStore/Schedule' element={<RequireAuth> <Schedule /></RequireAuth>} />
             <Route path='/MyStore/Task' element={<RequireAuth><Tasks /> </RequireAuth>} />
             <Route path='/customer' element={<RequireAuth><Customer /></RequireAuth>} />
