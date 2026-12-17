@@ -26,12 +26,15 @@ import MonthlyReport from './Component/Reports/MonthlyReport';
 import ScanInvoice from './Component/ScanInvoice/ScanInvoice';
 import Lottery from './Component/Lottery/Lottery';
 
+// Read the token on every visit (not once when the app loads)
+const RootRedirect = () => <Navigate to={localStorage.getItem('token') ? '/dashboard' : '/login'} replace />;
+
 function App() {
   return (
     <BrowserRouter>
       <LocalizationProvider dateAdapter={AdapterDateFns}>
         <Routes>
-          <Route path='/' element={<Navigate to={localStorage.getItem('token') ? '/dashboard' : '/login'} replace />} />
+          <Route path='/' element={<RootRedirect />} />
           {/* Public Routes */}
           <Route path='/login' element={<Login />} />
           <Route path='/signUp' element={<Signup />} />
@@ -41,21 +44,23 @@ function App() {
           {/* Required Authencitation */}
           <Route element={<MainLayout />}>
             <Route path='/dashboard' element={<RequireAuth> <Dashboard /></RequireAuth>} />
-            <Route path='/uploadFile' element={<RequireAuth> <Invoice /> </RequireAuth>} />
-            <Route path='/Finance/sales' element={<RequireAuth><SalesAndProfit /></RequireAuth>} />
-            <Route path='/Sidebar/store-settings' element={<RequireAuth requiredRole='Owner'> <Profile /> </RequireAuth>} />
+            <Route path='/uploadFile' element={<RequireAuth requiredRole={['Owner', 'Manager']}><Invoice /></RequireAuth>} />
+            <Route path='/Finance/sales' element={<RequireAuth requiredRole={['Owner', 'Manager']}><SalesAndProfit /></RequireAuth>} />
+            <Route path='/Sidebar/store-settings' element={<RequireAuth requiredRole={['Owner', 'Manager']}><Profile /></RequireAuth>} />
             <Route path='/userProfile' element={<RequireAuth><UserProfile /></RequireAuth>} />
-            <Route path='/MyStore/Inventory' element={<RequireAuth requiredRole='Owner'><Inventory /></RequireAuth>} />
-            <Route path='/MyStore/ScanInvoice' element={<RequireAuth><ScanInvoice /></RequireAuth>} />
+            <Route path='/MyStore/Inventory' element={<RequireAuth requiredRole={['Owner', 'Manager']}><Inventory /></RequireAuth>} />
+            <Route path='/MyStore/ScanInvoice' element={<RequireAuth requiredRole={['Owner', 'Manager']}><ScanInvoice /></RequireAuth>} />
             <Route path='/MyStore/Schedule' element={<RequireAuth> <Schedule /></RequireAuth>} />
             <Route path='/MyStore/Task' element={<RequireAuth><Tasks /> </RequireAuth>} />
             <Route path='/customer' element={<RequireAuth><Customer /></RequireAuth>} />
-            <Route path='/Finance/expenses' element={<RequireAuth><Expense /></RequireAuth>} />
+            <Route path='/Finance/expenses' element={<RequireAuth requiredRole={['Owner', 'Manager']}><Expense /></RequireAuth>} />
             <Route path='/lottery' element={<RequireAuth><Lottery /></RequireAuth>} />
-            <Route path='/invoiceChecker' element={<RequireAuth><InvoiceChecker /></RequireAuth>} />
-            <Route path='/Reports/daily' element={<RequireAuth><DailyReport /></RequireAuth>} />
-            <Route path='/Reports/monthly' element={<RequireAuth><MonthlyReport /></RequireAuth>} />
+            <Route path='/invoiceChecker' element={<RequireAuth requiredRole={['Owner', 'Manager']}><InvoiceChecker /></RequireAuth>} />
+            <Route path='/Reports/daily' element={<RequireAuth requiredRole={['Owner', 'Manager']}><DailyReport /></RequireAuth>} />
+            <Route path='/Reports/monthly' element={<RequireAuth requiredRole={['Owner', 'Manager']}><MonthlyReport /></RequireAuth>} />
           </Route>
+          {/* Unknown address: send people somewhere useful instead of a blank page */}
+          <Route path='*' element={<Navigate to='/' replace />} />
         </Routes>
       </LocalizationProvider>
       <ToastContainer

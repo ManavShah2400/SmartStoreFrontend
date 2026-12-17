@@ -207,7 +207,7 @@ function AddShiftModal({ onClose, onSuccess, storeId, event }) {
                 : <option value="">Select Staff</option>}
               {isEdit ? null : staffOptions.map((staff) => (
                 <option key={staff.id} value={staff.id}>
-                  {staff.name} — {staff.role}
+                  {staff.name} — {staff.role_in_store || staff.role}
                 </option>
               ))}
             </select>

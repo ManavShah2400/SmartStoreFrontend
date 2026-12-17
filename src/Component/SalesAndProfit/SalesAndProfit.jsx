@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Icons } from "../Assest/icons";
 import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
-import { handleError, baseUrl, dateFormat, apiError } from "../Common/utils";
+import { handleError, baseUrl, dateFormat, apiError, money, downloadCsv } from "../Common/utils";
 import Modal from "react-modal";
 import UploadSales from "./UploadSales";
 import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
@@ -107,6 +107,23 @@ const SalesAndProfit = () => {
         setShowDelete(true);
         setSelectedSale(item);
     }
+    // The month's totals, expense breakdown and sales entries as one CSV
+    const handleExport = () => {
+        const month = format(selectedMonth, 'MMMM yyyy');
+        downloadCsv(`sales-and-profit-${format(selectedMonth, 'yyyy-MM')}.csv`, [
+            ['Month', month],
+            ['Total sales', Number(sales || 0).toFixed(2)],
+            ['Total expenses', Number(grandTotal || 0).toFixed(2)],
+            ['Net profit', Number(netProfit || 0).toFixed(2)],
+            [],
+            ['Expense category', 'Amount'],
+            ...data.map((d) => [d.name, Number(d.value || 0).toFixed(2)]),
+            [],
+            ['Sales from', 'Sales to', 'Note', 'Amount'],
+            ...salesDisplay.map((x) => [String(x.from).slice(0, 10), String(x.to).slice(0, 10), x.note || '', Number(x.sale_amount || 0).toFixed(2)]),
+        ]);
+    };
+
     return (
         <div className="page">
             {loading && <p className="loading-text">Loading…</p>}
@@ -136,7 +153,7 @@ const SalesAndProfit = () => {
                     //     },
                     // }}
                     />
-                    <button type="button" onClick={() => setIsPickerOpen(false)} >cancel</button>
+                    <button type="button" className="btn-secondary" onClick={() => setIsPickerOpen(false)}>Cancel</button>
                 </Modal>
                 <Modal
                     isOpen={showDelete}
@@ -170,12 +187,12 @@ const SalesAndProfit = () => {
                         storeId={storeId} />
                 </Modal>
                 {/* <button type="button" className="btnInv">Import CSV</button> */}
-                <button type="button" className="btnInv">Export</button>
+                <button type="button" className="btnInv" onClick={handleExport}>Export</button>
             </div>
             <div className="kpi-row three">
-                <SummaryCard title="Total Sales" value={`$${sales.toLocaleString()}`} tone="tone-info" />
-                <SummaryCard title="Total Expenses" value={`$${grandTotal.toLocaleString()}`} tone="tone-danger" />
-                <SummaryCard title="Net Profit" value={`$${netProfit.toLocaleString()}`} tone={profitTone} />
+                <SummaryCard title="Total Sales" value={money(sales)} tone="tone-info" />
+                <SummaryCard title="Total Expenses" value={money(grandTotal)} tone="tone-danger" />
+                <SummaryCard title="Net Profit" value={money(netProfit)} tone={profitTone} />
             </div>
             <div className="dash-grid">
                 <section className="card">
@@ -193,13 +210,16 @@ const SalesAndProfit = () => {
                             </tr>
                         </thead>
                         <tbody>
+                            {salesDisplay.length === 0 && (
+                                <tr><td colSpan={6} className="empty-row">No sales uploaded for this month yet.</td></tr>
+                            )}
                             {salesDisplay.map((item, index) => (
                                 <tr key={item.id}>
                                     <td>{(page - 1) * limit + index + 1}</td>
                                     <td>{dateFormat(item.from)}</td>
                                     <td>{dateFormat(item.to)}</td>
                                     <td>{item.note}</td>
-                                    <td>${item.sale_amount}</td>
+                                    <td>{money(item.sale_amount)}</td>
                                     <td>
                                         <button className="btn delete" onClick={() => handleDelete(item)}>Delete</button>
                                     </td>

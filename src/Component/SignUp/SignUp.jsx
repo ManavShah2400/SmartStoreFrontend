@@ -29,6 +29,9 @@ function Signup() {
         if (!/^\d{10}$/.test(phone)) {
             return handleError('Phone number must be exactly 10 digits');
         }
+        if (password.length < 8) {
+            return handleError('Password must be at least 8 characters');
+        }
         setLoading(true);
         try {
             if (password !== confirmPassword) {

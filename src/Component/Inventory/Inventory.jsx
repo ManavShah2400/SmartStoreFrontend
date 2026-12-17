@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import './Inventory.css';
 import { Icons } from "../Assest/icons";
 import AddProductModel from "./Buttons/AddProductModel";
 import FilterProductModel from "./Buttons/FilterButton";
 import EditButtonModal from "./Buttons/EditBUtton";
-import { handleError, handleSuccess, baseUrl } from "../Common/utils";
-import { useLocation } from "react-router-dom";
+import { handleError, baseUrl, downloadCsv, money } from "../Common/utils";
+import { useLocation, useNavigate } from "react-router-dom";
 import Modal from "react-modal";
 import DeleteTaskModal from "../Task/DeleteTaskModal";
 
@@ -28,8 +28,12 @@ function Inventory() {
     // Search and filter results come back as one unpaged list
     const [isFiltered, setIsFiltered] = useState(false);
     const location = useLocation();
+    const navigate = useNavigate();
     const queryParams = new URLSearchParams(location.search);
     const filter = queryParams.get("filter");
+    // The top bar search sends people here with ?q=; then the first load is that search
+    const initialQuery = queryParams.get("q");
+    const skipFirstLoad = useRef(!!initialQuery);
 
     // Fetch inventory
     const fetchInventory = useCallback(async (storeIdParam, pageNumber) => {
@@ -80,7 +84,6 @@ function Inventory() {
             const result = await response.json();
             const { message, success } = result;
             if (success) {
-                handleSuccess(message);
                 setInventory(result.data);
             } else {
                 // 404 only means nothing matched
@@ -122,7 +125,6 @@ function Inventory() {
             const result = await response.json();
             const { message, success } = result;
             if (success) {
-                handleSuccess(message);
                 setInventory(result.data);
             } else {
                 // 404 only means nothing matched
@@ -147,7 +149,9 @@ function Inventory() {
 
     // Whenever storeId updates, fetch inventory
     useEffect(() => {
-        if (storeId && token) fetchInventory(storeId, page);
+        if (!storeId || !token) return;
+        if (skipFirstLoad.current) { skipFirstLoad.current = false; return; }
+        fetchInventory(storeId, page);
     }, [storeId, token, fetchInventory, page]);
 
     const handleFilter = () => setShowFilter(true);
@@ -174,6 +178,36 @@ function Inventory() {
         if (status === "Out of Stock") return "status out-stock";
         return "status";
     };
+    // Export everything (or just the search/filter result when one is shown)
+    const handleExport = async () => {
+        let rows = inventory;
+        if (!isFiltered) {
+            try {
+                const response = await fetch(`${baseUrl}/inventory/get/${storeId}?limit=100000&page=1`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const result = await response.json();
+                if (!result.success) return handleError(result.message);
+                rows = result.data;
+            } catch (err) {
+                return handleError(err.message);
+            }
+        }
+        if (!rows.length) return handleError('There is no inventory to export yet.');
+        downloadCsv(`inventory-${new Date().toISOString().slice(0, 10)}.csv`, [
+            ['Item name', 'SKU / UPC', 'Category', 'Cost price', 'Sell price', 'Quantity', 'Low-stock alert at', 'Status'],
+            ...rows.map((i) => [i.store_item_name, i.store_item_sku, i.category, i.cost_price, i.sell_price, i.quantity, i.threshold, i.status]),
+        ]);
+    };
+
+    useEffect(() => {
+        if (initialQuery && storeId && token) {
+            setSearch(initialQuery);
+            fetchInventorySearch(initialQuery, storeId);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [initialQuery, storeId, token]);
+
     const handleKeyDown = (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
@@ -227,13 +261,14 @@ function Inventory() {
                         storeId={storeId} />
                 </Modal>
 
-                <button type="button" className="btnInv">Import CSV</button>
-                <button type="button" className="btnInv">Export</button>
+                {/* Scan Invoice reads CSV files and adds the items to inventory */}
+                <button type="button" className="btnInv" onClick={() => navigate('/MyStore/ScanInvoice')}>Import CSV</button>
+                <button type="button" className="btnInv" onClick={handleExport}>Export</button>
             </div>
             <ul>
                 <li>
                     <span className="legend-color" style={{ background: '#FFD9E0' }}></span>
-                    Threshold is missing
+                    No low-stock alert level set
                 </li>
             </ul>
             {loading && <p>Loading...</p>}
@@ -266,7 +301,7 @@ function Inventory() {
                                 }}>{item.store_item_name}</td>
                                 <td>{item.store_item_sku}</td>
                                 <td>{item.category}</td>
-                                <td>${item.sell_price}</td>
+                                <td>{money(item.sell_price)}</td>
                                 <td>{item.quantity}</td>
                                 <td>
                                     <span className={getStatusClass(item.status)}>{item.status}</span>

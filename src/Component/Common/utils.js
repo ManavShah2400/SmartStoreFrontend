@@ -4,10 +4,11 @@ export const handleSuccess = (msg) => {
   toast.success(msg)
 }
 
-export const handleError = (msg) => {
+export const handleError = (msg, options = {}) => {
   // Error objects cannot be rendered by the toast, so show their text
   toast.error(msg?.message || msg || 'Something went wrong. Please try again.', {
-    autoClose: false
+    autoClose: false,
+    ...options
   })
 }
 
@@ -63,6 +64,30 @@ export const dateFormat = (date) => {
 }
 
 // The text to show when the API says no. Validation errors come as a list.
+// Save rows (array of arrays, first row = headers) as a CSV file in the browser
+export const downloadCsv = (filename, rows) => {
+  const cell = (v) => {
+    const text = v === null || v === undefined ? '' : String(v);
+    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+  const csv = rows.map((r) => r.map(cell).join(',')).join('\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+};
+
+// $1,450.50 style, always two decimals
+export const money = (n) => {
+  const v = Number(n || 0);
+  const text = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${v < 0 ? '-' : ''}$${text}`;
+};
+
 export const apiError = (result) =>
   result?.errors?.join(', ') || result?.message || result?.error;
 

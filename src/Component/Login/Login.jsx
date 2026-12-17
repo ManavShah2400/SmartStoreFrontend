@@ -49,7 +49,7 @@ function Login() {
                     setStores(storeIds);
                     setShowStoreModal(true);
                 } else if (storeIds.length === 1) {
-                    handleStoreSelect(storeIds[0].id, storeIds[0].name);
+                    handleStoreSelect(storeIds[0].id, storeIds[0].name, storeIds[0].role);
                 } else {
                     // An owner who has not set up a store yet
                     navigate('/signup/store-setup');
@@ -67,7 +67,9 @@ function Login() {
         }
     };
 
-    const handleStoreSelect = (storeId, storeName) => {
+    const handleStoreSelect = (storeId, storeName, storeRole) => {
+        // Pages and menus follow the user's role in THIS store
+        if (storeRole) localStorage.setItem('role', storeRole);
         localStorage.setItem('storeName', storeName);
         localStorage.setItem('storeId', storeId);
         setShowStoreModal(false);

@@ -13,7 +13,7 @@ function StoreSelectionModal({ stores, onSelect }) {
                 <ul className="store-options">
                     {stores.map(store => (
                         <li key={store.id}>
-                            <button className="btn store-option" onClick={() => onSelect(store.id, store.name)}>
+                            <button className="btn store-option" onClick={() => onSelect(store.id, store.name, store.role)}>
                                 {store.name}
                             </button>
                         </li>

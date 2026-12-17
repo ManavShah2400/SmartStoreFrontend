@@ -96,7 +96,7 @@ function Dashboard() {
             const dayShifts = schedules.filter(shift =>
                 toLocalDate(shift.shift_date).toDateString() === date.toDateString());
             const totalStaff = dayShifts.length;
-            const managers = dayShifts.filter(s => s.role === 'Manager').length;
+            const managers = dayShifts.filter(s => (s.role_in_store || s.role) === 'Manager').length;
             return {
                 date,
                 totalStaff,

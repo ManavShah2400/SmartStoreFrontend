@@ -557,3 +557,23 @@ td .btn + .btn, td .btnStaff + .btnStaff { margin-left: var(--space-2); }
   border-color: var(--danger);
 }
 .ReactModal__Content button.btn.delete:hover { background: #b42318; }
+
+/* Sort dropdown that sits in an action bar next to the buttons */
+.sortSelect {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: #344054;
+  font: inherit;
+  font-size: 14px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+/* "Nothing here" row inside a table */
+td.empty-row {
+  text-align: center;
+  color: var(--text-muted, #667085);
+  padding: 20px 12px;
+}

@@ -4,7 +4,7 @@ import AddTaskModal from "./AddTaskModal";
 import DeleteTaskModal from "./DeleteTaskModal";
 import { Icons } from "../Assest/icons";
 import FilterTaskModal from "./FilterTaskModal";
-import { handleError, handleSuccess, baseUrl, dateFormat } from "../Common/utils";
+import { handleError, baseUrl, dateFormat } from "../Common/utils";
 import Modal from "react-modal";
 
 function Tasks() {
@@ -62,11 +62,10 @@ function Tasks() {
             const result = await response.json();
             const { message, success } = result;
             if (success) {
-                handleSuccess(message);
                 setTask(result.data);
             } else {
-                handleError(message)
-                console.error("Error fetching task:", result.message);
+                // 404 only means nothing matched
+                if (response.status !== 404) handleError(message);
                 setTask([]);
             }
         } catch (err) {
@@ -95,10 +94,9 @@ function Tasks() {
             const result = await response.json();
             const { message, success } = result;
             if (success) {
-                handleSuccess(message);
                 setTask(result.data);
             } else {
-                handleError(message);
+                if (response.status !== 404) handleError(message);
                 setTask([]);
             }
         } catch (err) {

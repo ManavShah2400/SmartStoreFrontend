@@ -297,7 +297,7 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, expense, path }) => {
                                     isEditing ? "Edit" : "Upload"
                                 )}
                             </button>
-                            <button type="button" onClick={onClose} >cancel</button>
+                            <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
                         </div>)}
                 </form>
                 : path === 'priceCheck' ?
@@ -320,7 +320,7 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, expense, path }) => {
                                 isEditing ? "Edit" : "Check Price"
                             )}
                         </button>
-                        <button type="button" onClick={onClose} >cancel</button>
+                        <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
                     </form> : null)}
         </div>
     );

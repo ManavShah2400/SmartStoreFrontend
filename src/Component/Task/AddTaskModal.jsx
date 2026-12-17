@@ -147,7 +147,7 @@ function AddTaskModal({ onClose, storeId, onSuccess, item }) {
                             <option value="Me">Personal</option>
                             {staffOptions.filter((staff) => String(staff.id) !== userId).map((staff) => (
                                 <option key={staff.id} value={staff.id}>
-                                    {staff.name} — {staff.role}
+                                    {staff.name} — {staff.role_in_store || staff.role}
                                 </option>
                             ))}
                             {/* Employees cannot load the staff list, so keep the current person selectable */}

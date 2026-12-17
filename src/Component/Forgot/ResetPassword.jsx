@@ -21,6 +21,9 @@ function Reset() {
         if (form.newPassword !== form.confirmPassword) {
             return handleError("Passwords do not match");
         }
+        if (form.newPassword.length < 8) {
+            return handleError("Password must be at least 8 characters");
+        }
         if (!token) {
             return handleError("This reset link is not valid. Please request a new one.");
         }

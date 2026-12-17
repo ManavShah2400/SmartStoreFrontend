@@ -12,6 +12,8 @@ function Profile() {
     const isSetup = location.pathname.toLowerCase() === '/signup/store-setup';
     const [storeId, setStoreId] = useState('');
     const [token, setToken] = useState('');
+    // Only the owner can connect the POS (the API refuses managers)
+    const isOwner = localStorage.getItem('role') === 'Owner';
 
     useEffect(() => {
         const storedToken = localStorage.getItem("token");
@@ -36,7 +38,7 @@ function Profile() {
             case "Invoice":
                 return <InvoiceInformation storeId={storeId} token={token} />;
             case "POS":
-                return <PosConnection storeId={storeId} />;
+                return isOwner ? <PosConnection storeId={storeId} /> : null;
             default:
                 return null;
         }
@@ -66,7 +68,7 @@ function Profile() {
                     >
                         Invoice Types
                     </button>}
-                    {!isSetup && <button
+                    {!isSetup && isOwner && <button
                         className={activeSection === "POS" ? "active" : ""}
                         onClick={() => setActiveSection("POS")}
                     >
