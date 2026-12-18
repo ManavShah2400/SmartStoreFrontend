@@ -4,6 +4,7 @@ import AuthLayout from "../Common/AuthLayout";
 import { useNavigate } from "react-router-dom";
 import PasswordField, { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
 import StoreSelectionModal from './storeSelectionModal.jsx'
+import { refreshStoreSetup } from '../Common/modules';
 
 function Login() {
     const [email, setEmail] = useState('');
@@ -67,11 +68,13 @@ function Login() {
         }
     };
 
-    const handleStoreSelect = (storeId, storeName, storeRole) => {
+    const handleStoreSelect = async (storeId, storeName, storeRole) => {
         // Pages and menus follow the user's role in THIS store
         if (storeRole) localStorage.setItem('role', storeRole);
         localStorage.setItem('storeName', storeName);
         localStorage.setItem('storeId', storeId);
+        localStorage.removeItem('modules');
+        await refreshStoreSetup(storeId);
         setShowStoreModal(false);
         navigate('/dashboard');
     };

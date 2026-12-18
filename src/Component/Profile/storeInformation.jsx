@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
-
-const BUSINESS_TYPES = ["Liquor Store", "Gas Store", "Grocery Store", "Convenience Store"];
+import { fetchCatalog, refreshStoreSetup } from "../Common/modules";
 
 const StoreInformation = ({ storeId, token, isSetup = false }) => {
     const navigate = useNavigate();
@@ -16,6 +15,13 @@ const StoreInformation = ({ storeId, token, isSetup = false }) => {
     const [zipCode, setZipCode] = useState('');
     const [state, setState] = useState('');
     const [selectedFile, setSelectedFile] = useState(null);
+    const [businessTypes, setBusinessTypes] = useState([]);
+
+    // Business types come from the API, with the modules each one switches on
+    useEffect(() => {
+        if (!isSetup) return;
+        fetchCatalog().then(c => setBusinessTypes(c.businessTypes)).catch(err => handleError(err.message));
+    }, [isSetup]);
 
     const fetchStoreDetails = useCallback(async (storeIdParam) => {
         try {
@@ -31,10 +37,6 @@ const StoreInformation = ({ storeId, token, isSetup = false }) => {
             const result = await response.json();
             const store = result.data?.[0];
             if (result.success && store) {
-                const type = store.business_type || '';
-                const isListed = type === '' || BUSINESS_TYPES.includes(type);
-                setSelectedBusinessType(isListed ? type : 'Other');
-                setOtherBusinessType(isListed ? '' : type);
                 setStoreName(store.business_name || '');
                 setPhone(store.phone || '');
                 setStreetAddress(store.address || '');
@@ -95,8 +97,10 @@ const StoreInformation = ({ storeId, token, isSetup = false }) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const businessType = selectedBusinessType === 'Other' ? otherBusinessType.trim() : selectedBusinessType;
-        if (!businessType || !storeName || !streetAddress || !city || !zipCode || !state) {
+        // The business type is only picked here when the store is created; after that
+        // it lives in the Business & Modules tab
+        const businessType = selectedBusinessType === 'Other' ? (otherBusinessType.trim() || 'Other') : selectedBusinessType;
+        if ((isSetup && !businessType) || !storeName || !streetAddress || !city || !zipCode || !state) {
             return handleError('All fields except the phone number are required');
         }
         if (!token) {
@@ -111,8 +115,7 @@ const StoreInformation = ({ storeId, token, isSetup = false }) => {
                     'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify({
-                    ...(isSetup ? { ownerId: localStorage.getItem('UserId') } : {}),
-                    business_type: businessType,
+                    ...(isSetup ? { ownerId: localStorage.getItem('UserId'), business_type: businessType } : {}),
                     business_name: storeName,
                     address: streetAddress,
                     city,
@@ -127,6 +130,7 @@ const StoreInformation = ({ storeId, token, isSetup = false }) => {
                 localStorage.setItem('storeName', storeName);
                 if (isSetup) {
                     localStorage.setItem('storeId', result.storeId);
+                    await refreshStoreSetup(result.storeId);
                     navigate('/dashboard');
                 }
             } else {
@@ -150,7 +154,7 @@ const StoreInformation = ({ storeId, token, isSetup = false }) => {
                     <button type="button" className="btnInv" onClick={handleUpload} disabled={loading} >Upload</button>
                 </div>
             </div>}
-            <div className="input-div">
+            {isSetup && <div className="input-div">
                 <label className="profile-label">Business Type</label>
                 <select
                     className="inputFieldProfile"
@@ -158,14 +162,14 @@ const StoreInformation = ({ storeId, token, isSetup = false }) => {
                     onChange={(e) => setSelectedBusinessType(e.target.value)}
                 >
                     <option value="">Select Business Type</option>
-                    <option value="Liquor Store">Liquor Store</option>
-                    <option value="Gas Store">Gas Store</option>
-                    <option value="Grocery Store">Grocery Store</option>
-                    <option value="Convenience Store">Convenience Store</option>
+                    {businessTypes.filter(t => t.key !== 'other').map(t => (
+                        <option key={t.key} value={t.label}>{t.label}</option>
+                    ))}
                     <option value="Other">Other Business</option>
                 </select>
-            </div>
-            {selectedBusinessType === "Other" ?
+            </div>}
+            {isSetup && <p className="card-subtitle">We'll switch on the modules that fit your business. You can change them later in Store Settings &gt; Business &amp; Modules.</p>}
+            {isSetup && selectedBusinessType === "Other" ?
                 <div className="input-div">
                     <label className="profile-label">Other Business Type</label>
                     <input
@@ -176,7 +180,7 @@ const StoreInformation = ({ storeId, token, isSetup = false }) => {
                         onChange={(e) => setOtherBusinessType(e.target.value)}/>
                 </div>
                 : null}
-            <hr />
+            {isSetup && <hr />}
             <div className="input-div">
                 <label className="profile-label">Store Phone</label>
                 <input className="inputFieldProfile"
