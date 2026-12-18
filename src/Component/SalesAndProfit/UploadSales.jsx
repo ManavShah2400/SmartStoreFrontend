@@ -113,7 +113,7 @@ const UploadSales = ({ onClose, storeId, onSuccess, token }) => {
                         "Upload"
                     )}
                 </button>
-                <button type="button" onClick={onClose} >cancel</button>
+                <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
             </form>
         </div>
     );

@@ -3,7 +3,7 @@ import { Icons } from "../Assest/icons";
 import './Expense.css';
 import AddExpenseModal from "./Buttons/AddExpenseModal";
 import UploadFileModal from "../File Upload/uploadFileModal";
-import { dateFormat, handleError, baseUrl, apiError } from "../Common/utils";
+import { dateFormat, handleError, baseUrl, apiError, money } from "../Common/utils";
 import Modal from "react-modal";
 import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
 import { format } from 'date-fns';
@@ -27,6 +27,7 @@ function Expense() {
     const [selectCost, setSelectCost] = useState(null);
     const [selectedMonth, setSelectedMonth] = useState(() => new Date());
     const [isPickerOpen, setIsPickerOpen] = useState(false);
+    const [sortBy, setSortBy] = useState('newest');
 
     const handleMonthChange = (newDate) => {
         if (newDate && !isNaN(newDate)) setSelectedMonth(newDate);
@@ -104,7 +105,7 @@ function Expense() {
             });
             const result = await response.json();
             if (result.success) {
-                setStaffNames(Object.fromEntries(result.data.map(s => [s.id, `${s.name} - ${s.role}`])));
+                setStaffNames(Object.fromEntries(result.data.map(s => [s.id, `${s.name} - ${s.role_in_store || s.role}`])));
             }
         } catch (err) {
             console.log("Error: ", err);
@@ -140,9 +141,21 @@ function Expense() {
         if (action === 'edit') if (type === 'expense') setExpenseModalMode('edit'); else setModalMode('edit');
     }
 
+    // Search and sort the month's invoices in the browser (they are already loaded)
+    const term = search.trim().toLowerCase();
+    const shownInvoices = invoice
+        .filter((item) => !term || [item.invoice_number, item.category, item.company_name, item.payment_method, item.status, item.total_amount]
+            .some((v) => String(v ?? '').toLowerCase().includes(term)))
+        .sort((a, b) => {
+            if (sortBy === 'amount-high') return Number(b.total_amount) - Number(a.total_amount);
+            if (sortBy === 'amount-low') return Number(a.total_amount) - Number(b.total_amount);
+            const diff = new Date(a.invoice_date) - new Date(b.invoice_date);
+            return sortBy === 'oldest' ? diff : -diff;
+        });
+
     return (
         <div className="main">
-            {loading && <p>Loading....</p>}
+            {loading && <p className="loading-text">Loading…</p>}
             <div className="actionBar">
                 <h1>Expense</h1>
                 {/* Search */}
@@ -179,8 +192,8 @@ function Expense() {
                     //     },
                     // }}
                     />
-                    <button style={{ marginTop: '2rem' }} type="button"
-                        onClick={() => setIsPickerOpen(false)} >cancel</button>
+                    <button type="button" className="btn-secondary"
+                        onClick={() => setIsPickerOpen(false)}>Cancel</button>
                 </Modal>
                 <Modal
                     isOpen={showExpDeleteBox}
@@ -212,7 +225,7 @@ function Expense() {
                 </Modal>
                 {/* Add Button */}
                 <button type="button" className="btnInv" onClick={() => setExpenseModalMode('add')}>
-                    Add <Add className="classAction" />
+                    Add <Add className="iconAction" />
                 </button>
                 <Modal
                     isOpen={expenseModalMode !== null}
@@ -228,14 +241,17 @@ function Expense() {
                         expense={expenseModalMode === 'edit' ? selectCost : null}
                     />
                 </Modal>
-                {/* Sort Button */}
-                <button type="button" className="btnInv">
-                    Sort
-                </button>
+                {/* Sort */}
+                <select className="sortSelect" value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label="Sort expenses">
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="amount-high">Amount: high to low</option>
+                    <option value="amount-low">Amount: low to high</option>
+                </select>
             </div>
             <div className="total_expense">
                 <h3>Monthly Expense: </h3>
-                <h3>${totalAmount}</h3>
+                <h3>{money(totalAmount)}</h3>
             </div>
             <table className="Expense-table">
                 <thead>
@@ -253,7 +269,12 @@ function Expense() {
                     </tr>
                 </thead>
                 <tbody>
-                    {invoice.map((item, index) => (
+                    {shownInvoices.length === 0 && (
+                        <tr><td colSpan={10} className="empty-row">
+                            {invoice.length ? 'No expenses match your search.' : 'No expenses for this month yet.'}
+                        </td></tr>
+                    )}
+                    {shownInvoices.map((item, index) => (
                         <tr key={item.id}>
                             <td>{index + 1}</td>
                             <td>{item.id}</td>
@@ -261,7 +282,7 @@ function Expense() {
                             <td>{item.category}</td>
                             <td>{item.company_name}</td>
                             <td>{dateFormat(item.invoice_date)}</td>
-                            <td>${item.total_amount}</td>
+                            <td>{money(item.total_amount)}</td>
                             <td>{item.payment_method}</td>
                             <td>
                                 <span className={getStatusClass(item.status)}>{item.status}</span>
@@ -276,10 +297,10 @@ function Expense() {
                     ))}
                 </tbody>
             </table>
-            <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', maxHeight: '5rem' }}>
+            <div className="actionBar section-header">
                 <h1>Operating Cost</h1>
                 <button type="button" className="btnInv" onClick={() => setModalMode('add')}>
-                    Add <Add className="classAction" />
+                    Add <Add className="iconAction" />
                 </button>
                 <Modal
                     isOpen={modalMode !== null}
@@ -297,7 +318,7 @@ function Expense() {
             </div>
             <div className="total_expense">
                 <h3>Monthly Operating Cost: </h3>
-                <h3>${totalOptAmount}</h3>
+                <h3>{money(totalOptAmount)}</h3>
             </div>
             <table className="Expense-table">
                 <thead>
@@ -312,12 +333,15 @@ function Expense() {
                     </tr>
                 </thead>
                 <tbody>
+                    {cost.length === 0 && (
+                        <tr><td colSpan={7} className="empty-row">No operating costs for this month yet.</td></tr>
+                    )}
                     {cost.map((item, index) => (
                         <tr key={item.id}>
                             <td>{index + 1}</td>
                             <td>{dateFormat(item.date)}</td>
                             <td>{item.category}</td>
-                            <td>${item.amount}</td>
+                            <td>{money(item.amount)}</td>
                             <td>{item.staff_id ? staffNames[item.staff_id] || 'Former staff' : '-'}</td>
                             <td>{item.description || '-'}</td>
                             <td>

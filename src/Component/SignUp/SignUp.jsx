@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import TextButton from "../Common/TextButton";
-import '../SignUp/SignUp.css';
 import { useNavigate } from "react-router-dom";
 import PasswordField, { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
-import { Images } from "../Assest/images";
+import AuthLayout from "../Common/AuthLayout";
 
 
 function Signup() {
@@ -29,6 +28,9 @@ function Signup() {
         }
         if (!/^\d{10}$/.test(phone)) {
             return handleError('Phone number must be exactly 10 digits');
+        }
+        if (password.length < 8) {
+            return handleError('Password must be at least 8 characters');
         }
         setLoading(true);
         try {
@@ -79,73 +81,59 @@ function Signup() {
     };
 
     return (
-        <div className="login-container">
-            <div className="form">
-                <form onSubmit={handleSubmit}>
-                    <h1 style={{ marginBottom: '7% 0' }}>SmartStore Systems</h1>
-                    <h2>Sign Up</h2>
-                    <div className="input">
-                        <input
-                            className="inputField"
-                            type="text"
-                            placeholder="Name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                        />
-                        <input
-                            className="inputField"
-                            type="email"
-                            placeholder="Email Id"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                        />
-                        <select className="inputField" value={role} style={{ appearance: "none" }}
-                            onChange={(e) => setRole(e.target.value)}>
-                            <option value="">Select Role</option>
+        <AuthLayout title="Create your account" subtitle="Start managing your store in minutes.">
+            <form onSubmit={handleSubmit} className="auth-form">
+                <label className="auth-field">
+                    <span>Full name</span>
+                    <input className="inputField" type="text" placeholder="Jane Doe"
+                        value={name} onChange={(e) => setName(e.target.value)} />
+                </label>
+                <label className="auth-field">
+                    <span>Email</span>
+                    <input className="inputField" type="email" placeholder="you@store.com"
+                        value={email} onChange={(e) => setEmail(e.target.value)} />
+                </label>
+                <div className="auth-grid">
+                    <label className="auth-field">
+                        <span>Role</span>
+                        <select className="inputField" value={role} onChange={(e) => setRole(e.target.value)}>
+                            <option value="">Select role</option>
                             <option value="Owner">Owner</option>
                             <option value="Manager">Manager</option>
                             <option value="Employee">Employee</option>
                         </select>
-                        <input 
-                        className="inputField"
-                        type="text"
-                        placeholder="Phone Number"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)} />
-                        <PasswordField
-                            password={password}
-                            placeholder={"Enter Password"}
-                            onChange={(e) => setPassword(e.target.value)} />
-                        <PasswordField
-                            password={confirmPassword}
-                            placeholder={"Confirm Password"}
-                            onChange={(e) => setConfirmPassword(e.target.value)} />
-                    </div>
-                    <button type="submit"
-                        disabled={loading}
-                        className="submitButton">
-                        {loading ? (
-                            <span>
-                                <span className="loader mr-2 inline-block"></span> Loading...
-                            </span>
-                        ) : (
-                            "Sign Up"
-                        )}
-                    </button>
-                </form>
-                <div>
-                    <span className="signUptext">Have a Account? </span>
-                    <TextButton className="signUptext"
-                        label="Sign In"
-                        onClick={() => navigate('/login')}
-                    />
+                    </label>
+                    <label className="auth-field">
+                        <span>Phone</span>
+                        <input className="inputField" type="text" placeholder="Phone number"
+                            value={phone} onChange={(e) => setPhone(e.target.value)} />
+                    </label>
                 </div>
-                <div className="separator">
-                    <span>or</span>
+                <div className="auth-field">
+                    <span>Password</span>
+                    <PasswordField password={password} placeholder={"Create a password"}
+                        onChange={(e) => setPassword(e.target.value)} />
                 </div>
-            </div>
-            <div><img src={Images.loginImage} alt="Website Logo" width="200" className="login-Image" style={{ margin: 'auto' }} /></div>
-        </div>
+                <div className="auth-field">
+                    <span>Confirm password</span>
+                    <PasswordField password={confirmPassword} placeholder={"Repeat the password"}
+                        onChange={(e) => setConfirmPassword(e.target.value)} />
+                </div>
+                <button type="submit" disabled={loading} className="submitButton auth-submit">
+                    {loading ? (
+                        <span>
+                            <span className="loader mr-2 inline-block"></span> Loading...
+                        </span>
+                    ) : (
+                        "Create account"
+                    )}
+                </button>
+            </form>
+            <p className="auth-footer">
+                Already have an account?{' '}
+                <TextButton className="auth-link" label="Sign in" onClick={() => navigate('/login')} />
+            </p>
+        </AuthLayout>
     );
 }
 

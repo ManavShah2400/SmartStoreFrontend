@@ -4,6 +4,7 @@ import '../Profile/Profile.css';
 import StoreInformation from "./storeInformation";
 import StaffInformation from "./staffInformation";
 import InvoiceInformation from "./InvoiceInformation";
+import PosConnection from "./PosConnection";
 
 function Profile() {
     const location = useLocation();
@@ -11,6 +12,8 @@ function Profile() {
     const isSetup = location.pathname.toLowerCase() === '/signup/store-setup';
     const [storeId, setStoreId] = useState('');
     const [token, setToken] = useState('');
+    // Only the owner can connect the POS (the API refuses managers)
+    const isOwner = localStorage.getItem('role') === 'Owner';
 
     useEffect(() => {
         const storedToken = localStorage.getItem("token");
@@ -20,7 +23,9 @@ function Profile() {
         setStoreId(storedStoreId);
     }, []);
 
-    const [activeSection, setActiveSection] = useState("Store Info");
+    // ?tab=pos opens the POS connection tab directly
+    const [activeSection, setActiveSection] = useState(
+        new URLSearchParams(location.search).get("tab") === "pos" ? "POS" : "Store Info");
 
     const renderSection = () => {
         if (isSetup) return <StoreInformation token={token} isSetup />;
@@ -32,6 +37,8 @@ function Profile() {
                 return <StaffInformation storeId={storeId} token={token} />;
             case "Invoice":
                 return <InvoiceInformation storeId={storeId} token={token} />;
+            case "POS":
+                return isOwner ? <PosConnection storeId={storeId} /> : null;
             default:
                 return null;
         }
@@ -39,33 +46,38 @@ function Profile() {
 
     return (
         <div className="settings-container">
-            {/* Action Bar */}
-            <div className="sidebar-profile">
-                <h1>Business Setting</h1>
-
-                <button
-                    className={activeSection === "Store Info" ? "active" : ""}
-                    onClick={() => setActiveSection("Store Info")}
-                >
-                    Store Information
-                </button>
-                {!isSetup && <button
-                    className={activeSection === "Staff" ? "active" : ""}
-                    onClick={() => setActiveSection("Staff")}
-                >
-                    Staff Information
-                </button>}
-                {!isSetup && <button
-                    className={activeSection === "Invoice" ? "active" : ""}
-                    onClick={() => setActiveSection("Invoice")}
-                >
-                    Invoice Types
-                </button>}
+            <div className="settings-header">
+                <h1>{isSetup ? 'Set up your store' : 'Business settings'}</h1>
+                <p className="page-subtitle">Manage your store details, staff, invoice types and POS connection.</p>
+                <div className="settings-tabs" role="tablist">
+                    <button
+                        className={activeSection === "Store Info" ? "active" : ""}
+                        onClick={() => setActiveSection("Store Info")}
+                    >
+                        Store Information
+                    </button>
+                    {!isSetup && <button
+                        className={activeSection === "Staff" ? "active" : ""}
+                        onClick={() => setActiveSection("Staff")}
+                    >
+                        Staff Information
+                    </button>}
+                    {!isSetup && <button
+                        className={activeSection === "Invoice" ? "active" : ""}
+                        onClick={() => setActiveSection("Invoice")}
+                    >
+                        Invoice Types
+                    </button>}
+                    {!isSetup && isOwner && <button
+                        className={activeSection === "POS" ? "active" : ""}
+                        onClick={() => setActiveSection("POS")}
+                    >
+                        POS Connection
+                    </button>}
+                </div>
             </div>
 
-            {/* Content */}
-            <div className="content" style={{ width: '80%', marginBottom: '2rem' }}>{renderSection()}</div>
-
+            <div className="settings-content">{renderSection()}</div>
         </div>
     );
 }

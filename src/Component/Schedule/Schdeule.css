@@ -1,167 +1,142 @@
-/* Schedule Calendar Styles */
-.schedule {
-  margin-top: 50px;
-  /* max-width: 1200px; */
-  padding: 20px;
-}
-
-.schedule__header{
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-/* Title */
-.schedule__title {
-  text-align: center;
-  font-size: 32px;
-  margin-top: 20px;
-  color: #333;
-}
-
-/* Add Shift Button */
-.schedule__add-btn {
-  display: block;
-  margin: 20px auto 10px;
-  padding: 10px 20px;
-  background: #3174ad;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  font-size: 16px;
-  cursor: pointer;
-  transition: background 0.3s ease;
-}
-
-.schedule__add-btn:hover {
-  background: #265a8d;
-}
-
-/* react-big-calendar overrides */
+/* Staff schedule: react-big-calendar restyled to match the app */
 .rbc-calendar {
   min-height: 600px;
-  background: #fafafa;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 5px;
+  font-family: var(--font);
 }
 
-/* Calendar Toolbar */
 .rbc-toolbar {
   display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   justify-content: space-between;
   align-items: center;
-  margin: 20px;
-  padding: 10px;
-  background: #f5f5f5;
-  border-radius: 8px;
-  border: 1px solid #ddd;
+  margin: 0 0 14px;
 }
 
-.rbc-toolbar button {
-  padding: 8px 14px;
-  background: #3174ad;
-  color: #fff;
-  border: none;
-  border-radius: 5px;
+.rbc-toolbar .rbc-btn-group {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.rbc-toolbar button,
+.rbc-toolbar .rbc-btn-group button {
+  height: 34px;
+  padding: 0 12px;
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0 !important;
+  background: var(--surface);
+  color: #344054;
   font-size: 13px;
+  font-weight: 550;
   cursor: pointer;
-  transition: background 0.3s ease;
+  box-shadow: none !important;
+}
+
+.rbc-toolbar .rbc-btn-group button:last-child {
+  border-right: 0;
 }
 
 .rbc-toolbar button:hover,
-.rbc-toolbar button.rbc-active {
-  background: #265a8d;
+.rbc-toolbar button:focus {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.rbc-toolbar button.rbc-active,
+.rbc-toolbar button.rbc-active:hover {
+  background: var(--brand-50);
+  color: var(--brand-700);
 }
 
 .rbc-toolbar-label {
-  font-size: 20px;
-  font-weight: 600;
-  color: #333;
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--text);
 }
 
-/* Day Headers */
+.rbc-month-view,
+.rbc-time-view,
+.rbc-agenda-view {
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+}
+
 .rbc-header {
-  padding: 10px;
-  background: #3174ad;
-  color: #fff;
-  text-align: center;
-  font-size: 14px;
-  border: 1px solid #ddd;
+  padding: 10px 6px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border) !important;
 }
 
-/* Events */
-.rbc-event {
-  padding: 4px 6px;
-  border-radius: 4px;
-  font-size: 13px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-/* Month View */
-.rbc-month-view {
-  background: #fff;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-  padding: 5px;
-}
-
-.rbc-month-header {
-  border-bottom: 1px solid #ddd;
+.rbc-header + .rbc-header,
+.rbc-day-bg + .rbc-day-bg,
+.rbc-month-row + .rbc-month-row,
+.rbc-time-content > * + * > * {
+  border-color: var(--border) !important;
 }
 
 .rbc-date-cell {
-  padding: 5px;
+  padding: 6px 8px;
   text-align: right;
-  font-size: 12px;
-  color: #333;
-  background: #fcfcfc;
+  font-size: 12.5px;
+  color: #344054;
 }
 
-.rbc-off-range {
-  background: #f0f0f0;
-}
+.rbc-off-range { color: var(--text-subtle); }
+.rbc-month-view .rbc-off-range-bg { background: var(--surface-muted); }
 
 .rbc-today {
-  background: #dbeeff !important;
-  border: 1px solid #3174ad;
+  background: var(--brand-50) !important;
 }
+
+.rbc-event {
+  padding: 3px 6px;
+  font-size: 12px;
+  font-weight: 550;
+  box-shadow: var(--shadow-sm);
+}
+
+.rbc-event:focus { outline: 2px solid var(--brand-200); }
 
 .rbc-show-more {
-  color: #3174ad;
-  font-weight: 500;
-  cursor: pointer;
+  color: var(--brand-700);
+  font-weight: 550;
+  background: transparent;
 }
 
-/* Modal (react-modal) */
-.ReactModal__Overlay {
-  background: rgba(0, 0, 0, 0.6) !important;
-  z-index: 1000;
-}
+.rbc-time-slot { border-color: #f2f4f7 !important; }
+.rbc-current-time-indicator { background: var(--brand-600); }
 
+/* Modals (react-modal), shared by every page that uses .demo */
 .ReactModal__Content {
   position: relative;
-  max-width: 30vw;
+  max-width: 480px;
+  width: calc(100% - 32px);
   margin: auto;
-  padding: 20px;
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
 }
 
-.demo{
-  inset: 5rem;
-  border: 1px solid rgb(204, 204, 204);
+.demo {
+  inset: 5rem auto auto auto;
+  top: 8vh;
+  max-height: 84vh;
   overflow: auto;
   outline: none;
 }
 
 .ReactModal__Content h3 {
-  margin-top: 0;
-  font-size: 20px;
-  color: #333;
+  margin: 0 0 12px;
+  font-size: 18px;
 }
 
 .ReactModal__Content form {
@@ -172,53 +147,26 @@
 
 .ReactModal__Content input,
 .ReactModal__Content select {
-  padding: 10px;
-  border-radius: 5px;
-  /* max-width: 9vw; */
-  border: 1px solid #ccc;
-  font-size: 14px;
+  width: 100%;
 }
 
 .ReactModal__Content button {
-  padding: 10px;
-  background: #3174ad;
+  height: 38px;
+  padding: 0 14px;
   color: #fff;
   border: none;
-  border-radius: 5px;
-  font-size: 14px;
   cursor: pointer;
   width: 100%;
-  transition: background 0.3s ease;
 }
 
-.ReactModal__Content button:hover {
-  background: #265a8d;
-}
-
-.rbc-month-view .rbc-row-bg .rbc-day-bg:nth-child(7),
-.rbc-month-view .rbc-row-bg .rbc-day-bg:nth-child(1) {
-  background-color: #f9f9f9;
-}
-
-/* Responsive */
-@media screen and (max-width: 768px) {
-  .rbc-calendar {
-    font-size: 12px;
-  }
-
-  .schedule__add-btn {
-    font-size: 14px;
-    padding: 8px 16px;
-  }
-
-  .ReactModal__Content {
-    width: 90%;
-  }
-}
-
-.two-btn{
+.two-btn {
   display: flex;
   justify-content: space-evenly;
   align-items: center;
   gap: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .rbc-calendar { font-size: 12px; }
+  .rbc-toolbar { justify-content: center; }
 }

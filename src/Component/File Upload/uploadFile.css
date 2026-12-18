@@ -1,32 +1,35 @@
-.btnUpl {
-    font-size: 1.25rem;
-    padding: 5px 10px;
-    display: flex;
-    gap: 0.25rem;
-    align-items: center;
-    margin: 0 2px;
-    border: none;
-    border-radius: 0.5rem;
-    cursor: pointer;
-    color: white;
-    background-color: #1ABC9C;
-}
-
 .modalField {
     display: flex;
-    margin: 3% 0;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
+    margin: 10px 0;
+}
+
+.modalField > label,
+.modalField > span {
+    flex-shrink: 0;
+    min-width: 120px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #344054;
+}
+
+.modalField input,
+.modalField select {
+    flex: 1;
+    min-width: 0;
 }
 
 .invoice-modal {
-    max-height: 50vh;
+    max-height: 60vh;
     overflow-y: auto;
 }
 
 .invoice-btn {
-    margin-top: 2rem;
+    margin-top: 20px;
     display: flex;
-    justify-content: center;
-    gap: 2rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
 }

@@ -17,7 +17,7 @@ function ShiftDetailsModal({ show, event, onClose }) {
       <p><strong>End:</strong> {end.toLocaleTimeString()}</p>
       <p><strong>Role:</strong> {role}</p>
       {location && <p><strong>Location:</strong> {location}</p>}
-      <button onClick={onClose}>Close</button>
+      <button onClick={onClose} className="btn-secondary">Close</button>
     </Modal>
   );
 }

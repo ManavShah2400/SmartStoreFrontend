@@ -38,7 +38,7 @@ const DeleteCustomerModal = ({ show, onClose, onSuccess, customer, storeId, toke
             <div className="modal">
                 <h2>Delete Customer</h2>
                 <button type="button" className="btn" onClick={onClose}>Cancel</button>
-                <button type="button" className="del btn" onClick={handleDelete}>
+                <button type="button" className="btn delete" onClick={handleDelete}>
                     {loading ? (
                         <span>
                             <span className="loader mr-2 inline-block"></span> Loading...

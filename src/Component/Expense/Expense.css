@@ -1,37 +1,31 @@
-.Expense-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.Expense-table th,
-.Expense-table td {
-    border: 1px solid #ddd;
-    padding: 10px;
-    text-align: center;
-}
-
-.Expense-table th {
-    background-color: #f2f2f2;
-}
-
 .total_expense {
-    display: flex;
-    gap: 1vw;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
 }
 
-.status {
-    padding: 5px 10px;
-    border-radius: 4px;
-    font-weight: bold;
-    display: inline-block;
+.total_expense h3 {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
 }
 
-.paid {
-    background-color: #d4edda;
-    color: #155724;
+.total_expense h3 + h3 {
+    font-size: 20px;
+    font-weight: 650;
+    color: var(--text);
 }
 
-.pending {
-    background-color: #f8d7da;
-    color: #721c24;
+.section-header {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
 }
+
+.status.paid { background: var(--success-bg); color: var(--success); }
+.status.pending { background: var(--danger-bg); color: var(--danger); }

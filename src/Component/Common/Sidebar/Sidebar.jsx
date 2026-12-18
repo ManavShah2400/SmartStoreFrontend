@@ -1,98 +1,54 @@
-import React, { useState } from "react";
+import React from "react";
 import { NavLink } from "react-router-dom";
 import '../Sidebar/Sidebar.css'
 import { Icons } from "../../Assest/icons";
+import { isManager } from "../roles";
 
 const Sidebar = ({ isOpen, closeSidebar }) => {
+  const { Home, Customers, User, Store, Expense,
+    Sale, Task, Schedule, Inventory, Upload, DailyReport, MonthlyReport, ScanInvoice, Lottery } = Icons;
+  // Employees only see pages they can use; the API refuses the rest
+  const manager = isManager();
 
-  const [, setOpenMenus] = useState({});
-  const { Home, Order, DownArrow, User, Store, Money, Expense,
-    Sale, Task, Schedule, Inventory, Upload } = Icons;
-  const toggleMenu = (menu) => {
-    setOpenMenus((prev) => ({
-      ...prev,
-      [menu]: !prev[menu],
-    }));
-  };
+  const link = (to, Icon, label) => (
+    <NavLink to={to} onClick={closeSidebar} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+      <Icon className="icon" /> <span>{label}</span>
+    </NavLink>
+  );
+
   return (
-    <div className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
-      {/* <button className="toggle-btn" onClick={handleToggle}>
-        ☰
-      </button> */}
-      <nav>
-        <NavLink to="/dashboard" onClick={closeSidebar} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-          <Home className="icon" />Dashboard
-        </NavLink>
-        <div className="parent" onClick={() => toggleMenu('MyStore')}>
-          <div className="parent-item">
-            <Order className="icon" /> My Store
-          </div>
-          <span className="arrowIcon">
-            {/* {openMenus.MyStore ? <UpArrow /> : <DownArrow />} */}
-            <DownArrow />
-          </span>
-        </div>
-        {/* {openMenus.MyStore && ( */}
-        <div className="child-menu">
-          <NavLink to="/MyStore/Inventory" onClick={closeSidebar} className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
-            <Inventory className="icon" /> Inventory
-          </NavLink>
-          <NavLink to="/MyStore/Schedule" onClick={closeSidebar} className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
-            <Schedule className="icon" /> Staff Scheduling
-          </NavLink>
-          <NavLink to="/MyStore/Task" onClick={closeSidebar} className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
-            <Task className="icon" /> Tasks & To-do
-          </NavLink>
-          <NavLink to="/customer" onClick={closeSidebar} className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
-            <User className="icon" /> Customer
-          </NavLink>
-        </div>
-        {/* )} */}
-        <div className="parent" onClick={() => toggleMenu('Finance')}>
-          <div className="parent-item">
-            <Money className="icon" /> Finance
-          </div>
-          <span className="arrowIcon">
-            {/* {openMenus.Finance ? <UpArrow /> : <DownArrow />} */}
-            <DownArrow />
-          </span>
-        </div>
-        {/* {openMenus.Finance && ( */}
-        <div className="child-menu">
-          <NavLink to="/Finance/sales" onClick={closeSidebar} className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
-            <Sale className="icon" /> Sales & Profit
-          </NavLink>
-          <NavLink to="/Finance/expenses" onClick={closeSidebar} className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
-            <Expense className="icon" /> Expenses
-          </NavLink>
-        </div>
-        {/* )} */}
-        {/* <div className="parent" onClick={() => toggleMenu('AnalyticsReports')}>
-            <div className="parent-item" >
-              <AnalyticReport className="icon" /> Analytics Reports
-            </div>
-            <span className="arrowIcon">
-              {openMenus.AnalyticsReports ? <UpArrow /> : <DownArrow />}
-            </span>
-          </div>
-          {openMenus.AnalyticsReports && (
-            <div className="child-menu">
-              <NavLink to="/AnalyticsReports/reports" className={({ isActive }) => `nav-child ${isActive ? 'active' : ''}`}>
-                <Report className="icon" />Reports
-              </NavLink>
-            </div>
-          )} */}
-        <NavLink to="/uploadFile" onClick={closeSidebar} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-          <Upload className="icon" /> Check Price
-        </NavLink>
-        <NavLink to="/Sidebar/store-settings" onClick={closeSidebar} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-          <Store className="icon" /> Store Settings
-        </NavLink>
-        <NavLink to="/UserProfile" onClick={closeSidebar} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-          <User className="icon" /> Account/Profile
-        </NavLink>
+    <aside className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
+      <div className="sidebar-brand">
+        <div className="brand-mark">S</div>
+        <span className="brand-name">SmartStore</span>
+      </div>
+      <nav className="sidebar-nav">
+        {link("/dashboard", Home, "Dashboard")}
+
+        <div className="nav-section">My Store</div>
+        {manager && link("/MyStore/Inventory", Inventory, "Inventory")}
+        {manager && link("/MyStore/ScanInvoice", ScanInvoice, "Scan Invoice")}
+        {link("/MyStore/Schedule", Schedule, "Staff Scheduling")}
+        {link("/MyStore/Task", Task, "Tasks & To-do")}
+        {link("/customer", Customers, "Customers")}
+
+        <div className="nav-section">Finance</div>
+        {manager && link("/Finance/sales", Sale, "Sales & Profit")}
+        {manager && link("/Finance/expenses", Expense, "Expenses")}
+        {manager && link("/uploadFile", Upload, "Check Price")}
+        {link("/lottery", Lottery, "Lottery")}
+
+        {manager && <>
+          <div className="nav-section">POS Reports</div>
+          {link("/Reports/daily", DailyReport, "Daily Sales")}
+          {link("/Reports/monthly", MonthlyReport, "Monthly Sales")}
+        </>}
+
+        <div className="nav-section">Settings</div>
+        {manager && link("/Sidebar/store-settings", Store, "Store Settings")}
+        {link("/UserProfile", User, "Account / Profile")}
       </nav>
-    </div>
+    </aside>
   );
 }
 

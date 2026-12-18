@@ -4,15 +4,21 @@ import { Outlet } from 'react-router-dom';
 import TopNavBar from './Common/NavBar/NavBar';
 import './MainLayout.css';
 
+const isSmallScreen = () => window.matchMedia('(max-width: 768px)').matches;
+
 const MainLayout = () => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  // Open by default on desktop, closed on phones.
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => !isSmallScreen());
+  // On desktop the sidebar stays put after a click; on phones it closes like a drawer.
+  const closeOnSmallScreen = () => { if (isSmallScreen()) setIsSidebarOpen(false); };
   return (
-    <div className="layout-container">
+    <div className={`layout-container ${isSidebarOpen ? 'sidebar-open' : ''}`}>
       <TopNavBar toggleSidebar={() => setIsSidebarOpen(prev => !prev)} />
-      <Sidebar isOpen={isSidebarOpen} closeSidebar={() => setIsSidebarOpen(false)} />
-      <div className={`main-content ${isSidebarOpen ? 'shifted' : ''}`}>
+      <Sidebar isOpen={isSidebarOpen} closeSidebar={closeOnSmallScreen} />
+      <div className="sidebar-backdrop" onClick={() => setIsSidebarOpen(false)} />
+      <main className={`main-content ${isSidebarOpen ? 'shifted' : ''}`}>
         <Outlet />
-      </div>
+      </main>
     </div>
   );
 };

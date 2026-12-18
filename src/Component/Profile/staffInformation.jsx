@@ -46,6 +46,12 @@ const StaffInformation = ({ storeId, token }) => {
         if (!staffFullName || !staffEmail || !staffNumber || !role) {
             return handleError('All fields are required');
         }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(staffEmail.trim())) {
+            return handleError('Enter a valid email address');
+        }
+        if (!/^\d{10}$/.test(staffNumber.trim())) {
+            return handleError('Phone number must be exactly 10 digits');
+        }
         setLoading(true);
         try {
             const url = `${baseUrl}/staff/create`;
@@ -156,15 +162,18 @@ const StaffInformation = ({ storeId, token }) => {
                     {staffList.map((member) => (
                         <li key={member.id} className="staff-underlist">
                             <div className="staff-div">
-                                <span>Name: {member.staffFullName || member.name} — Role: {member.role}</span>
+                                <span>Name: {member.staffFullName || member.name} — Role: {member.role_in_store || member.role}</span>
                                 <span>Email: {member.staffEmail || member.email} - Phone Number: {member.staffNumber || member.phone}</span>
                             </div>
-                            <button onClick={() => handleEdit(member)} className="btnStaff edit">Edit
-                                <Edit style={{ padding: '0 5px' }} />
-                            </button>
-                            <button onClick={() => handleDelete(member)} className="btnStaff delete">Remove
-                                <Delete style={{ padding: '0 5px' }} />
-                            </button>
+                            {/* An owner can't be edited by others or removed (the API refuses it) */}
+                            {((member.role_in_store || member.role) !== 'Owner' || String(member.id) === localStorage.getItem('UserId')) &&
+                                <button onClick={() => handleEdit(member)} className="btnStaff edit">Edit
+                                    <Edit />
+                                </button>}
+                            {(member.role_in_store || member.role) !== 'Owner' &&
+                                <button onClick={() => handleDelete(member)} className="btnStaff delete">Remove
+                                    <Delete />
+                                </button>}
                         </li>
                     ))}
                 </ul>

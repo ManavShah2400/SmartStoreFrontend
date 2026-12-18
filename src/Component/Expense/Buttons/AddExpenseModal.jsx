@@ -132,7 +132,7 @@ const AddExpenseModal = ({ onClose, onSuccess, storeId, token, cost }) => {
                             <option value="">Select Staff</option>
                             {(staffOptions || []).map((staff) => (
                                 <option key={staff.id} value={staff.id}>
-                                    {staff.name} — {staff.role}
+                                    {staff.name} — {staff.role_in_store || staff.role}
                                 </option>
                             ))}
                         </select>
@@ -190,7 +190,7 @@ const AddExpenseModal = ({ onClose, onSuccess, storeId, token, cost }) => {
                         isEditing ? "Save" : "Add"
                     )}
                 </button>
-                <button type="button" onClick={onClose} >cancel</button>
+                <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
             </form>
         </div>
     )

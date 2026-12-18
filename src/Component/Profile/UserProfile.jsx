@@ -10,8 +10,8 @@ function UserProfile() {
     });
     const navigate = useNavigate();
     const storeId = localStorage.getItem('storeId');
-    // The API lets owners and managers edit their own details, not employees
-    const canEdit = !!storeId && localStorage.getItem('role') !== 'Employee';
+    // Everyone in a store can edit their own name and phone
+    const canEdit = !!storeId;
     const [userId, setUserId] = useState('');
     const [token, setToken] = useState('');
     const [loading, setLoading] = useState(false);
@@ -64,6 +64,7 @@ function UserProfile() {
         // Without this the browser reloads the page and puts the form in the address bar
         e.preventDefault();
         if (!form.fullName) return handleError('Full name is required');
+        if (!/^\d{10}$/.test(String(form.contactNumber).trim())) return handleError('Phone number must be exactly 10 digits');
         setLoading(true);
         try {
             const response = await fetch(`${baseUrl}/staff/${storeId}/staffId/${userId}`, {
@@ -85,8 +86,9 @@ function UserProfile() {
     };
 
     return (
-        <div className="main">
-            <h1>User's Profile</h1>
+        <div className="main profile-card">
+            <h1>My profile</h1>
+            <p className="page-subtitle">Your personal details for this store.</p>
             <form onSubmit={handleSubmit}>
                 <div className="input-div">
                     <label>Email</label>

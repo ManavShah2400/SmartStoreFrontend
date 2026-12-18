@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import TextButton from "../Common/TextButton";
-import { Images } from "../Assest/images";
-import "../Login/Login.css";
+import AuthLayout from "../Common/AuthLayout";
 import { useNavigate } from "react-router-dom";
 import PasswordField, { handleError, handleSuccess, baseUrl, apiError } from "../Common/utils";
 import StoreSelectionModal from './storeSelectionModal.jsx'
@@ -50,7 +49,7 @@ function Login() {
                     setStores(storeIds);
                     setShowStoreModal(true);
                 } else if (storeIds.length === 1) {
-                    handleStoreSelect(storeIds[0].id, storeIds[0].name);
+                    handleStoreSelect(storeIds[0].id, storeIds[0].name, storeIds[0].role);
                 } else {
                     // An owner who has not set up a store yet
                     navigate('/signup/store-setup');
@@ -68,67 +67,56 @@ function Login() {
         }
     };
 
-    const handleStoreSelect = (storeId, storeName) => {
+    const handleStoreSelect = (storeId, storeName, storeRole) => {
+        // Pages and menus follow the user's role in THIS store
+        if (storeRole) localStorage.setItem('role', storeRole);
         localStorage.setItem('storeName', storeName);
         localStorage.setItem('storeId', storeId);
         setShowStoreModal(false);
         navigate('/dashboard');
     };
     return (
-        <div className="login-container">
-            <div className="form">
-                <form onSubmit={handleSubmit}>
-                    <h1 style={{ marginBottom: '7% 0' }}>SmartStore Systems</h1>
-                    <h2>Sign In</h2>
-                    <div className="input">
-                        <input
-                            className="inputField"
-                            type="email"
-                            placeholder="Email Id"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
-                        />
-                        <PasswordField
-                            password={password}
-                            placeholder={"Enter Password"}
-                            onChange={(e) => setPassword(e.target.value)} />
+        <AuthLayout title="Welcome back" subtitle="Sign in to your SmartStore account.">
+            <form onSubmit={handleSubmit} className="auth-form">
+                <label className="auth-field">
+                    <span>Email</span>
+                    <input
+                        className="inputField"
+                        type="email"
+                        placeholder="you@store.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                    />
+                </label>
+                <div className="auth-field">
+                    <div className="auth-field-row">
+                        <span>Password</span>
+                        <TextButton className="auth-link small" label="Forgot password?" onClick={() => navigate('/forgot')} />
                     </div>
-                    <button type="submit"
-                        disabled={loading}
-                        className="submitButton">
-                        {loading ? (
-                            <span>
-                                <span className="loader mr-2 inline-block"></span> Loading...
-                            </span>
-                        ) : (
-                            "Login"
-                        )}
-                    </button>
-                </form>
-                {showStoreModal && <StoreSelectionModal stores={stores} onSelect={handleStoreSelect} />}
-                <div>
-                    <span className="signUptext">Don't have a Account? </span>
-                    <TextButton className="signUptext"
-                        label="Sign Up"
-                        onClick={() => navigate('/signUp')}
-                    />
+                    <PasswordField
+                        password={password}
+                        placeholder={"Enter your password"}
+                        onChange={(e) => setPassword(e.target.value)} />
                 </div>
-                <div style={{ marginTop: '1rem' }}>
-                    <TextButton className="signUptext"
-                        label="Forgot password?"
-                        onClick={() => navigate('/forgot')}
-                    />
-                </div>
-
-                <div className="separator">
-                    <span>or</span>
-                </div>
-            </div>
-            <div>
-                <img src={Images.loginImage} alt="Website Logo" width="200" className="login-Image" style={{ margin: 'auto' }} />
-            </div>
-        </div>
+                <button type="submit"
+                    disabled={loading}
+                    className="submitButton auth-submit">
+                    {loading ? (
+                        <span>
+                            <span className="loader mr-2 inline-block"></span> Loading...
+                        </span>
+                    ) : (
+                        "Sign in"
+                    )}
+                </button>
+            </form>
+            {showStoreModal && <StoreSelectionModal stores={stores} onSelect={handleStoreSelect} />}
+            <p className="auth-footer">
+                Don't have an account?{' '}
+                <TextButton className="auth-link" label="Create one" onClick={() => navigate('/signUp')} />
+            </p>
+        </AuthLayout>
     );
 }
 

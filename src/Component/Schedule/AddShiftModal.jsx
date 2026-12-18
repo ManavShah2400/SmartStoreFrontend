@@ -207,7 +207,7 @@ function AddShiftModal({ onClose, onSuccess, storeId, event }) {
                 : <option value="">Select Staff</option>}
               {isEdit ? null : staffOptions.map((staff) => (
                 <option key={staff.id} value={staff.id}>
-                  {staff.name} — {staff.role}
+                  {staff.name} — {staff.role_in_store || staff.role}
                 </option>
               ))}
             </select>
@@ -257,7 +257,7 @@ function AddShiftModal({ onClose, onSuccess, storeId, event }) {
         </div> : <button type="submit" disabled={loading}>
           {loading ? "Adding..." : "Add Shifts"}
         </button>}
-        <button onClick={onClose} type="button">Cancel</button>
+        <button onClick={onClose} type="button" className="btn-secondary">Cancel</button>
       </form>
       <Modal
         isOpen={showDelete}

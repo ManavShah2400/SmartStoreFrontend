@@ -1,51 +1,111 @@
+/* Store settings + user profile */
 .settings-container {
-    margin: 1rem;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* Store setup after sign-up has no app frame around it */
+#root > .settings-container {
+    padding: 32px 16px;
+}
+
+.settings-header {
+    margin-bottom: 16px;
+}
+
+.settings-tabs {
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    gap: 4px;
+    margin-top: 18px;
+    border-bottom: 1px solid var(--border);
 }
 
-.sidebar-profile {
-    padding: 1rem;
-    margin: 3rem;
-    background-color: #fff;
-    border: 2px solid #e2eee8;
-    border-radius: 15px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-    width: 95%;
-}
-
-.sidebar-profile h3 {
-    margin-bottom: 20px;
-}
-
-.sidebar-profile button {
-    padding: 12px 16px;
-    margin-bottom: 10px;
-    border: none;
+.settings-tabs button {
+    height: 40px;
+    padding: 0 14px;
+    margin-bottom: -1px;
+    border: 0;
+    border-bottom: 2px solid transparent;
     background: none;
-    text-align: left;
+    color: var(--text-muted);
+    font-weight: 550;
     cursor: pointer;
-    font-size: 16px;
-    border-radius: 4px;
 }
 
-.sidebar-profile button:hover {
-    background-color: #ddd;
+.settings-tabs button:hover {
+    color: var(--text);
 }
 
-.sidebar-profile button.active {
-    background-color: rgb(102, 220, 193);
-    color: black;
+.settings-tabs button.active {
+    color: var(--brand-700);
+    border-bottom-color: var(--brand-600);
+}
+
+.settings-content,
+.main.profile-card {
+    padding: 8px 24px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+
+.settings-content h2,
+.settings-content h3 {
+    margin: 20px 0 8px;
+}
+
+/* Label | input rows */
+.input-div {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+    padding: 14px 0;
+}
+
+.profile-label {
+    width: auto;
+}
+
+.inputFieldProfile {
+    width: 100%;
+    max-width: 480px;
+}
+
+.inputFieldProfile[readonly] {
+    background: var(--surface-muted);
+    color: var(--text-muted);
+}
+
+.input-div > .btn {
+    justify-self: start;
+}
+
+.main.profile-card {
+    max-width: 960px;
+    padding-top: 24px;
+}
+
+hr {
+    border: none;
+    width: 100%;
+    height: 1px;
+    margin: 0;
+    background: var(--border);
+}
+
+.button-container {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
 }
 
 .submitButtonProfile {
-    align-items: center;
-    padding: 0.7rem 3rem;
-    border-radius: 7px;
-    border: none;
-    background: rgb(102, 220, 193);
-    cursor: pointer;
+    min-width: 140px;
 }
 
 .segment-divider {
@@ -54,121 +114,108 @@
 }
 
 .segment {
-    padding: 0rem 3rem;
+    padding: 0 3rem;
 }
 
 .profile-table {
-    table-layout: fixed;
-    /* width: 100%; */
-    min-width: 30vw;
-    margin: 20px auto;
-    border-collapse: collapse;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    font-family: 'Arial', sans-serif;
-    border-radius: 8px;
+    width: 100%;
+    margin: 16px 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     overflow: hidden;
 }
 
+.profile-table th,
 .profile-table td {
-    padding: 10px 20px;
+    padding: 11px 14px;
     text-align: left;
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid var(--border);
 }
 
 .profile-table th {
-    background-color: #f5f5f5;
-    /* Or whatever fixed height you want */
     width: 30%;
+    background: var(--surface-muted);
     font-weight: 600;
-    color: #333;
-    padding: 10px;
-    text-align: left;
-    border-bottom: 1px solid #ddd;
-    vertical-align: middle;
-    overflow: hidden;
+    color: #344054;
     white-space: nowrap;
 }
 
-.profile-table tr:last-child td {
+.profile-table tr:last-child td,
+.profile-table tr:last-child th {
     border-bottom: none;
 }
 
-.profile-table td {
-    color: #555;
-}
-
-.profile-table tr:hover {
-    background-color: #fafafa;
-}
-
+/* Staff / invoice-type lists */
 .staff-list {
-    overflow-y: auto;
-}
-
-/* For basic info */
-.inputFieldProfile {
-    padding: 8px;
-    margin-top: 5px;
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
-    border: none;
-}
-
-.profile-label {
-    width: 100%;
-}
-
-.input-div {
-    margin: 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-hr {
-    border: none;
-    width: 95%;
-    height: 1px;
-    background-color: #ccc;
-}
-
-.button-container {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
 }
 
 .staff-underlist {
     display: flex;
-    justify-content: space-evenly;
-    margin: 1rem;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.staff-underlist:last-child {
+    border-bottom: 0;
 }
 
 .staff-div {
     display: flex;
     flex-direction: column;
-    width: 40vw
+    flex: 1;
+    min-width: 0;
+    width: auto;
 }
 
-.btnStaff {
-    padding: 5px 10px;
-    border: none;
-    border-radius: 3px;
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.btnStaff.edit,
+.btnStaff.delete {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    box-shadow: none;
 }
+
+.btnStaff.edit { background: var(--brand-50); color: var(--brand-700); border: 1px solid var(--brand-200); }
+.btnStaff.edit:hover { background: var(--brand-100); }
+.btnStaff.delete { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecdca; }
+.btnStaff.delete:hover { background: #fee4e2; }
+.btnStaff svg { width: 14px; height: 14px; padding: 0 !important; }
 
 .master-list {
     display: flex;
-    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
     justify-content: space-between;
     align-items: center;
-    padding: 1rem;
-    /* width: 85%; */
-    background: rgb(240 223 223);
-    border-radius: 15px;
-    border: 2px solid rgb(255 187 187);
+    margin: 16px 0 8px;
+    padding: 16px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface-muted) !important;
+}
+
+.master-list h3 {
+    margin: 0 !important;
+}
+
+@media (max-width: 768px) {
+    .input-div {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    .settings-content {
+        padding: 8px 16px 16px;
+    }
 }

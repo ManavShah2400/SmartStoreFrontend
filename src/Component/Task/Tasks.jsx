@@ -4,7 +4,7 @@ import AddTaskModal from "./AddTaskModal";
 import DeleteTaskModal from "./DeleteTaskModal";
 import { Icons } from "../Assest/icons";
 import FilterTaskModal from "./FilterTaskModal";
-import { handleError, handleSuccess, baseUrl, dateFormat } from "../Common/utils";
+import { handleError, baseUrl, dateFormat } from "../Common/utils";
 import Modal from "react-modal";
 
 function Tasks() {
@@ -62,11 +62,10 @@ function Tasks() {
             const result = await response.json();
             const { message, success } = result;
             if (success) {
-                handleSuccess(message);
                 setTask(result.data);
             } else {
-                handleError(message)
-                console.error("Error fetching task:", result.message);
+                // 404 only means nothing matched
+                if (response.status !== 404) handleError(message);
                 setTask([]);
             }
         } catch (err) {
@@ -95,10 +94,9 @@ function Tasks() {
             const result = await response.json();
             const { message, success } = result;
             if (success) {
-                handleSuccess(message);
                 setTask(result.data);
             } else {
-                handleError(message);
+                if (response.status !== 404) handleError(message);
                 setTask([]);
             }
         } catch (err) {
@@ -191,11 +189,11 @@ function Tasks() {
             <div className="main-task">
                 <ul>
                     <li>
-                        <span className="legend-color" style={{ background: '#F5F5DC' }}></span>
+                        <span className="legend-color" style={{ background: '#EEF4FF' }}></span>
                         Personal Task or Assigned to You
                     </li>
                     <li>
-                        <span className="legend-color"></span> Other Tasks
+                        <span className="legend-color" style={{ background: '#fff', border: '1px solid #d0d5dd' }}></span> Other Tasks
                     </li>
                 </ul>
                 {task.length === 0 && <span>No Task found.</span>}
@@ -216,7 +214,7 @@ function Tasks() {
 
                         {task.map((item, index) => (
                             <tr key={item.id} style={{
-                                background: String(item.assignedTo) === userId ? '#F5F5DC' : ''
+                                background: String(item.assignedTo) === userId ? '#EEF4FF' : ''
                             }}>
                                 <td>{index + 1}</td>
                                 <td>{item.title}</td>

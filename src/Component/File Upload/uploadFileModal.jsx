@@ -282,13 +282,13 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, expense, path }) => {
                     </div>)}
                     {(invoiceItems.length > 0 ? <div>
                         <button type="button"
-                            onClick={handleInvoiceDetail} style={{ margin: '1rem 0' }}>Check All</button>
+                            onClick={handleInvoiceDetail}>Check All</button>
                         <button type="button" onClick={handleSubmit} disabled={loading}>
                             Upload Without Checking
                         </button>
                     </div>
                         : <div>
-                            <button type="submit" disabled={loading} style={{ margin: '1rem 0' }}>
+                            <button type="submit" disabled={loading}>
                                 {loading ? (
                                     <span>
                                         <span className="loader mr-2 inline-block"></span> Loading...
@@ -297,7 +297,7 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, expense, path }) => {
                                     isEditing ? "Edit" : "Upload"
                                 )}
                             </button>
-                            <button type="button" onClick={onClose} >cancel</button>
+                            <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
                         </div>)}
                 </form>
                 : path === 'priceCheck' ?
@@ -320,7 +320,7 @@ const UploadFileModal = ({ onClose, onSuccess, storeId, expense, path }) => {
                                 isEditing ? "Edit" : "Check Price"
                             )}
                         </button>
-                        <button type="button" onClick={onClose} >cancel</button>
+                        <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
                     </form> : null)}
         </div>
     );

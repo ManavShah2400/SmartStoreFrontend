@@ -1,20 +1,10 @@
 import React from "react";
 
-function TextButton({label, onClick}){
-    return(
-        <button
-        onClick={onClick}
-        style={{
-            background: 'none',
-            border: 'none',
-            color: '#007BFF',
-            padding: 0,
-            fontSize: '16px',
-            cursor: 'pointer'
-          }}
-        >
+function TextButton({ label, onClick, className = "" }) {
+    return (
+        <button type="button" onClick={onClick} className={`text-button ${className}`}>
             {label}
-            </button>
+        </button>
     );
 }
 

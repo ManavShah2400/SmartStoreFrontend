@@ -1,0 +1,170 @@
+/* Scan Invoice. Everything is scoped under .si- so it can't leak into other pages (CRA CSS is global). */
+.si-page .actionBar { align-items: flex-start; }
+.si-title { margin-right: auto; }
+.si-title .page-subtitle { margin: 4px 0 0; }
+.si-muted { color: var(--text-muted); }
+.si-mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+.si-ml { margin-left: 8px; }
+
+.si-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 4px 0 20px; }
+.si-tabs button {
+  background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; margin-bottom: -1px;
+  color: var(--text-muted); font-weight: 550; cursor: pointer; border-radius: 0;
+}
+.si-tabs button:hover { color: var(--text); }
+.si-tabs button.active { color: var(--brand-700); border-bottom-color: var(--brand-600); }
+
+/* Upload */
+.si-drop {
+  border: 1.5px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--surface-muted);
+  padding: 56px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  transition: border-color .15s, background .15s;
+}
+.si-drop.drag { border-color: var(--brand-600); background: var(--brand-50); }
+.si-drop h3 { font-size: 17px; margin-top: 6px; }
+.si-drop p { margin: 0; }
+.si-drop-icon, .si-done-icon {
+  width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center;
+  background: var(--brand-50); color: var(--brand-700); border: 1px solid var(--brand-200);
+}
+.si-drop-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+.si-drop-actions button { display: inline-flex; align-items: center; gap: 6px; }
+.si-spinner {
+  width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--brand-100); border-top-color: var(--brand-600);
+  animation: si-spin .8s linear infinite;
+}
+@keyframes si-spin { to { transform: rotate(360deg); } }
+
+/* Invoice header */
+.si-invoice-head { display: grid; grid-template-columns: 1fr auto; gap: 16px 24px; align-items: end; margin-bottom: 16px; }
+.si-fields { display: grid; grid-template-columns: 2fr 1.2fr 1.2fr 1fr; gap: 12px; }
+.si-fields label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text-muted); font-weight: 550; }
+.si-stats { display: flex; gap: 8px; }
+.si-stats > div {
+  min-width: 84px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-muted);
+  display: flex; flex-direction: column;
+}
+.si-stats b { font-size: 20px; font-weight: 650; line-height: 1.2; }
+.si-stats span { font-size: 12px; color: var(--text-muted); }
+.si-stats .warn b { color: var(--warning); }
+.si-stats .brand { background: var(--brand-50); border-color: var(--brand-200); }
+.si-stats .brand b { color: var(--brand-700); }
+.si-source { grid-column: 1 / -1; margin: 0; font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+
+/* Inputs */
+.si-input {
+  height: 36px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text); width: 100%; min-width: 0;
+}
+.si-input:focus { outline: none; border-color: var(--brand-600); box-shadow: var(--ring); }
+.si-select { width: auto; min-width: 140px; padding-right: 6px; }
+.si-select.missing { border-color: #fdb022; background: var(--warning-bg); }
+.si-num { width: 80px; text-align: right; }
+.si-short { width: 80px; }
+.si-short-lg { width: 150px; }
+.si-suffix { display: inline-flex; align-items: center; gap: 4px; }
+.si-check { display: inline-flex; align-items: center; gap: 8px; color: var(--text); cursor: pointer; white-space: nowrap; }
+.si-check input { width: 16px; height: 16px; accent-color: var(--brand-600); }
+
+.si-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.si-toolbar .si-check { margin-right: auto; }
+.si-toolbar .btn { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Table */
+.si-table-wrap { overflow-x: auto; border-radius: var(--radius); }
+.si-table { min-width: 940px; }
+.si-table th.num, .si-table td.num { text-align: right; }
+.si-table th.center, .si-table td.center { text-align: center; }
+.si-table td { vertical-align: top; }
+.si-table tr.off td { opacity: .45; }
+.si-table input[type='checkbox'] { width: 16px; height: 16px; accent-color: var(--brand-600); margin-top: 4px; }
+.si-item { min-width: 230px; }
+.si-table th { white-space: nowrap; }
+.si-table .si-select { min-width: 0; max-width: 170px; }
+.si-table .si-num { width: 72px; }
+.si-item-name { font-weight: 550; color: var(--text); }
+.si-item-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--text-muted); }
+.si-table input.si-upc {
+  height: 24px; margin: 0; box-shadow: none;
+  border: 1px solid transparent; background: var(--surface-muted); border-radius: 4px; padding: 2px 6px; width: 118px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--text);
+}
+.si-table input.si-upc:focus { outline: none; border-color: var(--brand-600); background: var(--surface); }
+.si-table input.si-upc.missing { border-color: #fdb022; background: var(--warning-bg); }
+.si-match { display: inline-flex; gap: 6px; align-items: center; }
+.si-match .pill { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
+.si-received b { display: block; }
+.si-received span { font-size: 12px; color: var(--text-muted); }
+.si-delta { display: inline-flex; align-items: center; gap: 1px; font-size: 11.5px; font-weight: 600; margin-top: 2px; }
+.si-delta.up { color: var(--danger); }
+.si-delta.down { color: var(--warning); }
+.si-delta.up-good { color: var(--success); }
+.si-price { display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted); }
+.si-price .si-num { font-weight: 600; color: var(--text); }
+.si-hint { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+.si-hint .link-btn { font-size: 11.5px; padding: 0; height: auto; }
+.si-low { color: var(--warning); font-weight: 600; }
+
+/* Toggle */
+.si-switch { position: relative; display: inline-block; width: 36px; height: 20px; margin-top: 6px; }
+.si-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.si-switch span { position: absolute; inset: 0; background: var(--border-strong); border-radius: 20px; cursor: pointer; transition: background .15s; }
+.si-switch span::before {
+  content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: #fff; border-radius: 50%;
+  box-shadow: var(--shadow-sm); transition: transform .15s;
+}
+.si-switch input:checked + span { background: var(--brand-600); }
+.si-switch input:checked + span::before { transform: translateX(16px); }
+.si-switch input:disabled + span { opacity: .4; cursor: not-allowed; }
+
+/* Sticky footer */
+.si-footer {
+  position: sticky; bottom: 0; z-index: 5; margin-top: 16px; padding: 14px 16px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+  display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+}
+.si-footer-opts { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.si-footer-btns { display: flex; gap: 10px; }
+.si-footer-btns .btnInv { display: inline-flex; align-items: center; gap: 6px; }
+.si-warn-text { color: var(--warning); font-weight: 550; font-size: 13px; }
+
+/* Done */
+.si-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 48px 24px; }
+.si-done-icon { background: var(--success-bg); color: var(--success); border-color: #abefc6; }
+.si-done p { max-width: 560px; margin: 0; }
+
+/* Queue */
+.si-note {
+  display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius);
+  background: var(--info-bg); color: #1e3a8a; border: 1px solid #c7d7fe; margin-bottom: 14px; line-height: 1.5;
+}
+.si-note svg { flex: none; margin-top: 2px; }
+.si-counts { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.si-table .btn { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; }
+
+/* Modal (own overlay so global ReactModal button styles don't apply) */
+.si-modal-overlay { position: fixed; inset: 0; background: rgba(16, 24, 40, .45); z-index: 1000; display: grid; place-items: center; padding: 16px; }
+.si-modal {
+  background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: min(760px, 100%);
+  max-height: 90vh; overflow: auto; padding: 24px;
+}
+.si-modal-head { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 12px; }
+.si-modal-head p { margin: 6px 0 0; font-size: 13px; }
+.si-modal-head > div { flex: 1; }
+.si-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.si-icon-btn { background: none; border: 0; padding: 6px; border-radius: 6px; color: var(--text-muted); cursor: pointer; display: grid; place-items: center; }
+.si-icon-btn:hover { background: var(--surface-muted); color: var(--text); }
+.si-icon-btn.danger:hover { color: var(--danger); background: var(--danger-bg); }
+.si-dept-table td { padding-top: 6px; padding-bottom: 6px; vertical-align: middle; }
+.si-dept-table th.num, .si-dept-table td.num { text-align: right; }
+.si-add-row td { background: var(--surface-muted); }
+
+@media (max-width: 900px) {
+  .si-invoice-head { grid-template-columns: 1fr; }
+  .si-fields { grid-template-columns: 1fr 1fr; }
+  .si-stats { flex-wrap: wrap; }
+  .si-footer { position: static; }
+  .si-footer-btns { width: 100%; }
+  .si-footer-btns .btnInv { flex: 1; justify-content: center; }
+}
+.si-table .pill { white-space: nowrap; }

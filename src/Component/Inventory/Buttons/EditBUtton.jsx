@@ -129,7 +129,7 @@ const EditButtonModal = ({ onClose, onSuccess, item, storeId }) => {
                         "Edit Item"
                     )}
                 </button>
-                <button onClick={onClose} type="button">Cancel</button>
+                <button onClick={onClose} type="button" className="btn-secondary">Cancel</button>
             </form>
         </div>
     );

@@ -46,8 +46,8 @@ function DeleteTaskModal({ path, onClose, onSuccess, item, storeId }) {
             <div>
                 Are you sure you want to delete?
                 <div className="Delete-btns">
-                    <button className="btn edit detbtns" onClick={onClose}>Cancel</button>
-                    <button className="btn delete detbtns" style={{ backgroundColor: '#DC2626' }} onClick={handleDeleteTask}>
+                    <button className="btn detbtns" onClick={onClose}>Cancel</button>
+                    <button className="btn delete detbtns" onClick={handleDeleteTask}>
                         Delete</button>
                 </div>
             </div>

@@ -1,0 +1,579 @@
+/*
+ * SmartStore design system.
+ * Loaded after every page stylesheet (see index.js), so these shared rules win.
+ * Change the tokens in :root to re-theme the whole app.
+ */
+:root {
+  /* Brand */
+  --brand-50: #ecfdf8;
+  --brand-100: #d1faec;
+  --brand-200: #a7f3da;
+  --brand-500: #14b88a;
+  --brand-600: #0e9f78;
+  --brand-700: #0b7f61;
+
+  /* Neutrals */
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-muted: #f9fafb;
+  --border: #e6e8ec;
+  --border-strong: #d4d8de;
+  --text: #111827;
+  --text-muted: #6b7280;
+  --text-subtle: #9ca3af;
+
+  /* Status */
+  --success-bg: #ecfdf3; --success: #067647;
+  --warning-bg: #fffaeb; --warning: #b54708;
+  --danger-bg: #fef3f2;  --danger: #d92d20;
+  --info-bg: #eff6ff;    --info: #1d4ed8;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 12px 32px -8px rgba(16, 24, 40, 0.18);
+  --ring: 0 0 0 3px rgba(20, 184, 138, 0.22);
+
+  --font: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --sidebar-w: 248px;
+  --topbar-h: 60px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+h1, h2, h3, h4 { color: var(--text); letter-spacing: -0.01em; margin: 0; }
+h1 { font-size: 1.5rem; font-weight: 650; }
+h2 { font-size: 1.2rem; font-weight: 600; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { line-height: 1.5; }
+
+button, input, select, textarea { font-family: inherit; font-size: 14px; }
+
+/* ---------- Page container ---------- */
+.main, .main-task {
+  margin: 0 auto 16px;
+  width: 100%;
+  max-width: 1400px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.actionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  max-height: none;
+  margin-bottom: 16px;
+}
+.actionBar > h1, .actionBar > h2 { margin-right: auto; }
+
+/* ---------- Inputs ---------- */
+input[type='text'], input[type='email'], input[type='password'], input[type='number'],
+input[type='date'], input[type='time'], input[type='tel'], input[type='search'],
+select, textarea,
+.inputField, .inputFieldProfile, .searchInv-text, .search-text {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+textarea { height: auto; padding: 10px 12px; }
+.inputField, .inputFieldProfile { margin: 0; }
+input::placeholder, textarea::placeholder { color: var(--text-subtle); }
+input:focus, select:focus, textarea:focus { border-color: var(--brand-500); box-shadow: var(--ring); }
+input[type='checkbox'], input[type='radio'] { height: auto; box-shadow: none; accent-color: var(--brand-600); }
+
+label, .profile-label { font-size: 13px; font-weight: 500; color: #344054; }
+
+.searchInv { position: relative; margin: 0; }
+.searchInv-icon {
+  position: absolute; top: 50%; left: 11px; transform: translateY(-50%);
+  width: 16px; height: 16px; color: var(--text-subtle);
+}
+.searchInv input.searchInv-text { padding-left: 34px; width: 240px; }
+
+/* ---------- Buttons ---------- */
+.btn, .btnInv, .btnStaff, .submitButton, .submitButtonProfile,
+.AddItemBtn, .EditItemBtn, .FilterItemBtn, .view {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  max-height: none;
+  margin: 0;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-weight: 550;
+  font-size: 13.5px;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.btn:focus-visible, .btnInv:focus-visible, .submitButton:focus-visible { box-shadow: var(--ring); outline: none; }
+.btn:disabled, .btnInv:disabled, .submitButton:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Primary */
+.btnInv, .btnStaff, .submitButton, .submitButtonProfile, .AddItemBtn {
+  background: var(--brand-600);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.btnInv:hover, .btnStaff:hover, .submitButton:hover, .submitButtonProfile:hover, .AddItemBtn:hover {
+  background: var(--brand-700);
+}
+.btnInv .iconAction { width: 16px; height: 16px; font-size: 16px; }
+
+/* Secondary (outline) */
+.btn, .view, .EditItemBtn, .FilterItemBtn {
+  background: var(--surface);
+  color: #344054;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+.btn:hover, .view:hover, .EditItemBtn:hover, .FilterItemBtn:hover { background: var(--surface-muted); }
+
+/* Row actions inside tables are compact */
+td .btn { height: 30px; padding: 0 10px; font-size: 12.5px; margin: 2px; }
+
+.btn.edit { color: var(--brand-700); border-color: var(--brand-200); background: var(--brand-50); }
+.btn.edit:hover { background: var(--brand-100); }
+.btn.delete { color: var(--danger); border-color: #fecdca; background: var(--danger-bg); }
+.btn.delete:hover { background: #fee4e2; }
+
+.limit-button {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 34px; padding: 0 12px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: var(--surface); color: #344054; cursor: pointer; font-weight: 500;
+}
+.limit-button:disabled { opacity: 0.45; cursor: not-allowed; }
+.pagination { align-items: center; gap: 8px; color: var(--text-muted); }
+
+/* ---------- Tables ---------- */
+.inventory-table, .Expense-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.inventory-table thead tr, .Expense-table thead tr { background: var(--surface-muted); border: 0; }
+.inventory-table th, .Expense-table th {
+  padding: 11px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+.inventory-table td, .Expense-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: visible;
+}
+.inventory-table tbody tr:last-child td, .Expense-table tbody tr:last-child td { border-bottom: 0; }
+.inventory-table tbody tr:hover td, .Expense-table tbody tr:hover td { background: var(--surface-muted); }
+
+/* ---------- Status pills ---------- */
+.status {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 550;
+  background: #f2f4f7; color: #344054;
+}
+.status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.in-stock { background: var(--success-bg); color: var(--success); }
+.low-stock { background: var(--warning-bg); color: var(--warning); }
+.out-stock { background: var(--danger-bg); color: var(--danger); }
+
+/* ---------- Legend ---------- */
+.main ul { justify-content: flex-start; gap: 16px; margin: 0 0 12px; color: var(--text-muted); font-size: 13px; }
+.legend-color { border: 0; border-radius: 3px; }
+
+/* ---------- Modals ---------- */
+.ReactModal__Overlay, .modal-overlay {
+  background: rgba(16, 24, 40, 0.45) !important;
+  backdrop-filter: blur(3px);
+  z-index: 1200 !important;
+}
+.ReactModal__Content, .modal {
+  background: var(--surface);
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-lg);
+  padding: 24px !important;
+}
+.ReactModal__Content button {
+  background: var(--brand-600);
+  border-radius: var(--radius-sm);
+  font-weight: 550;
+}
+.ReactModal__Content button:hover { background: var(--brand-700); }
+.ReactModal__Content input, .ReactModal__Content select { padding: 0 12px; border-radius: var(--radius-sm); border-color: var(--border-strong); }
+
+/* ---------- Toasts ---------- */
+.Toastify__toast { border-radius: var(--radius) !important; font-family: var(--font) !important; box-shadow: var(--shadow-lg) !important; }
+
+
+/* ---------- Page layout: header, KPI tiles, cards (shared by all pages) ---------- */
+.page { max-width: 1400px; margin: 0 auto; }
+.page-actions { margin-bottom: 20px; }
+.loading-text { color: var(--text-muted); }
+.page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.page-subtitle {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+}
+
+/* KPI row */
+.kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.kpi-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 18px 20px;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.kpi-card:hover {
+    border-color: var(--brand-200);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-1px);
+}
+
+.kpi-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.kpi-value {
+    font-size: 28px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+
+.kpi-hint {
+    font-size: 12.5px;
+    color: var(--text-subtle);
+}
+
+.tone-warning.kpi-value { color: var(--warning); }
+.tone-danger.kpi-hint { color: var(--danger); font-weight: 500; }
+
+/* Card grid */
+.dash-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+
+.card-wide {
+    grid-column: 1 / -1;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.card-subtitle {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+.card-footer {
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
+
+.chart-wrap {
+    width: 100%;
+}
+
+.link-btn {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--brand-700);
+    font-weight: 550;
+    cursor: pointer;
+}
+
+.link-btn:hover { text-decoration: underline; }
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 550;
+}
+
+.pill-danger { background: var(--danger-bg); color: var(--danger); }
+.pill-warning { background: var(--warning-bg); color: var(--warning); }
+.pill-info { background: var(--info-bg); color: var(--info); }
+
+.legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+.empty-state {
+    display: grid;
+    place-items: center;
+    min-height: 90px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+}
+
+.empty-state.success { color: var(--success); background: var(--success-bg); border-color: #abefc6; }
+
+.kpi-card.static { cursor: default; }
+.kpi-card.static:hover { transform: none; box-shadow: var(--shadow); border-color: var(--border); }
+.kpi-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tone-info.kpi-value { color: var(--info); }
+.tone-danger.kpi-value { color: var(--danger); }
+.tone-success.kpi-value { color: var(--success); }
+
+@media (max-width: 1100px) {
+    .kpi-row, .kpi-row.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dash-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+    .kpi-row, .kpi-row.three { grid-template-columns: 1fr; }
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 768px) {
+  .main, .main-task { padding: 16px; border-radius: var(--radius); }
+  .searchInv input.searchInv-text { width: 100%; }
+  .inventory-table, .Expense-table { display: block; overflow-x: auto; white-space: nowrap; }
+}
+
+/* ---------- Small polish ---------- */
+.status { white-space: nowrap; }
+.inventory-table td:last-child, .Expense-table td:last-child, .task-table td:last-child { white-space: nowrap; }
+.auth-heading { margin-bottom: 22px; }
+.main > .page-subtitle { margin: 4px 0 12px; }
+
+/* Inputs written without a type attribute are text inputs too */
+input:not([type]) {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Cancel / Close buttons in popups */
+.btn-secondary,
+.ReactModal__Content button.btn-secondary {
+  background: var(--surface);
+  color: #344054;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+.btn-secondary:hover,
+.ReactModal__Content button.btn-secondary:hover { background: var(--surface-muted); }
+.ReactModal__Content h2 { font-size: 18px; margin: 0 0 12px; }
+
+/* =========================================================
+   Spacing system: one scale used everywhere.
+   4 / 8 / 12 / 16 / 24 / 32 px
+   - Page and card padding: 24px
+   - Gap between cards and sections: 24px
+   - Gap between buttons in a toolbar or footer: 12px
+   - Gap between buttons in a table row: 8px
+   ========================================================= */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+}
+
+/* Page frame */
+.main-content { padding: calc(var(--topbar-h) + var(--space-6)) var(--space-6) var(--space-8); }
+.main, .main-task, .mainTask, .card, .kpi-card, .settings-content, .main.profile-card { padding: var(--space-6); }
+.main, .main-task { margin-bottom: var(--space-6); }
+.kpi-row, .dash-grid { gap: var(--space-6); }
+.kpi-row, .page-header, .page-actions { margin-bottom: var(--space-6); }
+.card { gap: var(--space-4); }
+
+/* Toolbars: title on the left, buttons evenly spaced on the right */
+.actionBar, .task__header, .card-header, .page-header {
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+.card-header { margin-bottom: 0; }
+.actionBar > *, .task__header > * { margin: 0 !important; }
+.actionBar > h1, .actionBar > h2, .task__header > h1, .task__header > h2 { margin-right: auto !important; }
+
+/* Every button: no stray outside margins, spacing comes from the parent's gap */
+.btn, .btnInv, .btnStaff, .submitButton, .submitButtonProfile, .limit-button, .btn-secondary,
+.AddItemBtn, .EditItemBtn, .FilterItemBtn, .view {
+  margin: 0;
+}
+
+/* Row actions in tables */
+td .btn, td .btnStaff { margin: 0; }
+td .btn + .btn, td .btnStaff + .btnStaff { margin-left: var(--space-2); }
+.staff-underlist { gap: var(--space-2); }
+
+/* Button rows */
+.button-container, .invoice-btn, .modal-actions, .two-btn, .Delete-btns, .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 0;
+}
+.pagination { justify-content: center; }
+.button-container, .invoice-btn, .modal-actions { justify-content: flex-end; }
+.Delete-btns, .two-btn { justify-content: stretch; }
+.Delete-btns > *, .two-btn > * { flex: 1; width: auto !important; }
+
+/* Popups: same inner padding, same gap between fields and buttons */
+.ReactModal__Content, .modal { padding: var(--space-6) !important; }
+.ReactModal__Content form { gap: var(--space-3); }
+.ReactModal__Content > div > button + button,
+.ReactModal__Content form > button + button,
+.ReactModal__Content > button + button { margin-top: var(--space-3); }
+.ReactModal__Content h2, .ReactModal__Content h3, .modal h2, .modal h3 { margin: 0 0 var(--space-4); }
+.modalField { margin: 0 0 var(--space-3); }
+.invoice-modal { display: flex; flex-direction: column; }
+
+/* Store picker after login */
+.store-options { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.store-option { width: 100%; justify-content: flex-start; }
+
+/* Form rows in settings */
+.input-div { padding: var(--space-4) 0; gap: var(--space-4); }
+
+/* Section dividers inside a page */
+.section-header { margin-top: var(--space-8); padding-top: var(--space-6); }
+.total_expense { margin-bottom: var(--space-4); }
+.main ul, .main-task ul { margin-bottom: var(--space-4); }
+
+@media (max-width: 768px) {
+  .main-content { padding: calc(var(--topbar-h) + var(--space-4)) var(--space-3) var(--space-6); }
+  .main, .main-task, .mainTask, .card, .kpi-card, .settings-content { padding: var(--space-4); }
+  .kpi-row, .dash-grid { gap: var(--space-4); }
+}
+
+/* Outline and destructive buttons keep their look inside popups */
+.ReactModal__Content button.btn {
+  background: var(--surface);
+  color: #344054;
+  border: 1px solid var(--border-strong);
+}
+.ReactModal__Content button.btn:hover { background: var(--surface-muted); }
+.ReactModal__Content button.btn.delete {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+.ReactModal__Content button.btn.delete:hover { background: #b42318; }
+
+/* Sort dropdown that sits in an action bar next to the buttons */
+.sortSelect {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: #344054;
+  font: inherit;
+  font-size: 14px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+/* "Nothing here" row inside a table */
+td.empty-row {
+  text-align: center;
+  color: var(--text-muted, #667085);
+  padding: 20px 12px;
+}
