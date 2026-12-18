@@ -18,6 +18,8 @@ const SalesAndProfit = () => {
     const [data, setData] = useState([]);
     const [lineData, setLineData] = useState([]);
     const [sales, setSales] = useState('');
+    // 'pos' when the month's sales come from the POS, 'manual' when from uploads
+    const [salesSource, setSalesSource] = useState('manual');
     const [netProfit, setNetProfit] = useState('');
     const [grandTotal, setGrandTotal] = useState('');
     const profitTone = netProfit > 0 ? 'tone-success' : 'tone-danger';
@@ -50,7 +52,7 @@ const SalesAndProfit = () => {
                     }
                 });
             const result = await response.json();
-            const { success, totalExpense, operatingCosts, grandTotal, totalSales, netProfit, mergedData, sales } = result;
+            const { success, totalExpense, operatingCosts, grandTotal, totalSales, salesSource, netProfit, mergedData, sales } = result;
             if (success) {
                 setTotalPages(sales.totalPages);
                 // Deleting the last sale of a page leaves that page empty
@@ -58,6 +60,7 @@ const SalesAndProfit = () => {
                 setGrandTotal(grandTotal);
                 setNetProfit(netProfit);
                 setSales(totalSales);
+                setSalesSource(salesSource);
                 setLineData(mergedData);
                 setSalesDisplay(sales.data);
                 const formatedData = [
@@ -96,10 +99,11 @@ const SalesAndProfit = () => {
     const handleClose = () => {
         setUploadSales(false);
     };
-    const SummaryCard = ({ title, value, tone }) => (
+    const SummaryCard = ({ title, value, tone, hint }) => (
         <div className="kpi-card static">
             <span className="kpi-label">{title}</span>
             <span className={`kpi-value ${tone || ''}`}>{value}</span>
+            {hint && <span className="kpi-hint">{hint}</span>}
         </div>
     );
 
@@ -113,6 +117,7 @@ const SalesAndProfit = () => {
         downloadCsv(`sales-and-profit-${format(selectedMonth, 'yyyy-MM')}.csv`, [
             ['Month', month],
             ['Total sales', Number(sales || 0).toFixed(2)],
+            ['Sales source', salesSource === 'pos' ? 'POS' : 'Uploaded reports'],
             ['Total expenses', Number(grandTotal || 0).toFixed(2)],
             ['Net profit', Number(netProfit || 0).toFixed(2)],
             [],
@@ -190,7 +195,8 @@ const SalesAndProfit = () => {
                 <button type="button" className="btnInv" onClick={handleExport}>Export</button>
             </div>
             <div className="kpi-row three">
-                <SummaryCard title="Total Sales" value={money(sales)} tone="tone-info" />
+                <SummaryCard title="Total Sales" value={money(sales)} tone="tone-info"
+                    hint={salesSource === 'pos' ? 'From your POS. Uploaded reports are not added, to avoid counting twice.' : 'From uploaded sales reports'} />
                 <SummaryCard title="Total Expenses" value={money(grandTotal)} tone="tone-danger" />
                 <SummaryCard title="Net Profit" value={money(netProfit)} tone={profitTone} />
             </div>

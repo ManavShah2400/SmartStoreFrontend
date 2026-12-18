@@ -234,7 +234,9 @@ function Dashboard() {
                     <button type="button" className="kpi-card" onClick={() => navigate('/Finance/sales')}>
                         <span className="kpi-label">Sales this month</span>
                         <span className="kpi-value">{money(thisMonth?.sales)}</span>
-                        <span className="kpi-hint">Purchases {money(thisMonth?.purchases)}</span>
+                        <span className="kpi-hint">
+                            {thisMonth?.source === 'pos' ? 'From your POS' : 'Entered by hand'} · Purchases {money(thisMonth?.purchases)}
+                        </span>
                     </button>
                     <button type="button" className="kpi-card" onClick={() => navigate('/MyStore/Inventory?filter=low-stock')}>
                         <span className="kpi-label">Low stock items</span>
