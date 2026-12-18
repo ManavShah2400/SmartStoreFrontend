@@ -4,6 +4,7 @@ import { Menu, Store } from 'lucide-react';
 import './NavBar.css';
 import { useNavigate } from "react-router-dom";
 import { isManager } from '../roles';
+import { hasModule } from '../modules';
 
 function TopNavBar({ toggleSidebar }) {
   const navigation = useNavigate();
@@ -49,7 +50,7 @@ function TopNavBar({ toggleSidebar }) {
       </div>
       <div className="nav-icons">
         {/* Searches the store's inventory (the only data employees can't see, so managers only) */}
-        {isManager() && <form className='search' role='search' onSubmit={(e) => {
+        {isManager() && hasModule('inventory') && <form className='search' role='search' onSubmit={(e) => {
           e.preventDefault();
           const q = query.trim();
           if (q) navigation(`/MyStore/Inventory?q=${encodeURIComponent(q)}`);

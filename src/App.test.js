@@ -50,3 +50,15 @@ test('managers see inventory, finance and store settings', () => {
   const links = sidebarLinks('Manager');
   expect(links).toEqual(expect.arrayContaining(['Inventory', 'Scan Invoice', 'Sales & Profit', 'Expenses', 'Store Settings', 'Daily Sales']));
 });
+
+test('modules a store switched off are hidden from the menu', () => {
+  localStorage.setItem('modules', JSON.stringify(['schedule', 'tasks', 'customers', 'sales', 'expenses']));
+  const links = sidebarLinks('Owner');
+  localStorage.removeItem('modules');
+  expect(links).toEqual(expect.arrayContaining(['Daily Activity', 'Staff Scheduling', 'Sales & Profit', 'Expenses']));
+  ['Inventory', 'Scan Invoice', 'Lottery', 'Daily Sales', 'Check Price'].forEach((l) => expect(links).not.toContain(l));
+});
+
+test('employees do not get the daily activity log', () => {
+  expect(sidebarLinks('Employee')).not.toContain('Daily Activity');
+});

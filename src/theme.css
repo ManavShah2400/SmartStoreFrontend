@@ -269,7 +269,7 @@ td .btn { height: 30px; padding: 0 10px; font-size: 12.5px; margin: 2px; }
 /* KPI row */
 .kpi-row {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 16px;
     margin-bottom: 16px;
 }
@@ -314,6 +314,8 @@ td .btn { height: 30px; padding: 0 10px; font-size: 12.5px; margin: 2px; }
 }
 
 .tone-warning.kpi-value { color: var(--warning); }
+.kpi-accent { background: var(--brand-50); border-color: var(--brand-200); }
+.kpi-value-sm { font-size: 20px; line-height: 34px; color: var(--brand-700); }
 .tone-danger.kpi-hint { color: var(--danger); font-weight: 500; }
 
 /* Card grid */

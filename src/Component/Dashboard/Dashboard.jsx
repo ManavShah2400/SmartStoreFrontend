@@ -13,10 +13,12 @@ import {
 } from "recharts";
 import { handleError, baseUrl, dateFormat, toDateInput, toLocalDate } from "../Common/utils";
 import LivePosCard from "../Reports/LivePosCard";
+import { useModules } from '../Common/modules';
 
 function Dashboard() {
     const [, setLoading] = useState(false);
     const [role, setRole] = useState('');
+    const { modules } = useModules();
     const [userId, setUserId] = useState('');
     const [token, setToken] = useState('');
     const [storeId, setStoreId] = useState('');
@@ -204,6 +206,7 @@ function Dashboard() {
         setUserId(localStorage.getItem('UserId'));
     }, []);
     const isOwner = role === "Owner";
+    const has = (key) => modules.includes(key);
     const thisMonth = lineData.length ? lineData[lineData.length - 1] : null;
     const money = (n) => `$${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
     const greeting = (() => {
@@ -231,39 +234,44 @@ function Dashboard() {
 
             {isOwner ? (
                 <div className="kpi-row">
-                    <button type="button" className="kpi-card" onClick={() => navigate('/Finance/sales')}>
+                    {has('sales') || has('posReports') ? <button type="button" className="kpi-card" onClick={() => navigate(has('sales') ? '/Finance/sales' : '/Reports/monthly')}>
                         <span className="kpi-label">Sales this month</span>
                         <span className="kpi-value">{money(thisMonth?.sales)}</span>
                         <span className="kpi-hint">
-                            {thisMonth?.source === 'pos' ? 'From your POS' : 'Entered by hand'} · Purchases {money(thisMonth?.purchases)}
+                            {thisMonth?.source === 'pos' ? 'From your POS' : 'Entered by hand'}{has('purchases') ? ` · Purchases ${money(thisMonth?.purchases)}` : ''}
                         </span>
+                    </button> : null}
+                    <button type="button" className="kpi-card kpi-accent" onClick={() => navigate('/activity')}>
+                        <span className="kpi-label">Today's activity</span>
+                        <span className="kpi-value kpi-value-sm">Open log</span>
+                        <span className="kpi-hint">Everything that happened today</span>
                     </button>
-                    <button type="button" className="kpi-card" onClick={() => navigate('/MyStore/Inventory?filter=low-stock')}>
+                    {has('inventory') ? <button type="button" className="kpi-card" onClick={() => navigate('/MyStore/Inventory?filter=low-stock')}>
                         <span className="kpi-label">Low stock items</span>
                         <span className={`kpi-value ${inventory.length ? 'tone-warning' : ''}`}>{inventory.length}</span>
                         <span className="kpi-hint">At or below threshold</span>
-                    </button>
-                    <button type="button" className="kpi-card" onClick={() => navigate('/Finance/expenses')}>
+                    </button> : null}
+                    {has('purchases') ? <button type="button" className="kpi-card" onClick={() => navigate('/Finance/expenses')}>
                         <span className="kpi-label">Pending purchases</span>
                         <span className="kpi-value">{invoice.length}</span>
                         <span className="kpi-hint">Invoices not settled</span>
-                    </button>
-                    <button type="button" className="kpi-card" onClick={() => navigate('/MyStore/Task')}>
+                    </button> : null}
+                    {has('tasks') ? <button type="button" className="kpi-card" onClick={() => navigate('/MyStore/Task')}>
                         <span className="kpi-label">Open tasks</span>
                         <span className="kpi-value">{taskMetrics.total}</span>
                         <span className={`kpi-hint ${taskMetrics.overdue ? 'tone-danger' : ''}`}>{taskMetrics.overdue} overdue</span>
-                    </button>
+                    </button> : null}
                 </div>
             ) : null}
 
             <div className="dash-grid">
-                {isOwner && storeId ? <LivePosCard storeId={storeId} /> : null}
+                {isOwner && storeId && has('posReports') ? <LivePosCard storeId={storeId} /> : null}
 
-                {isOwner ? (
+                {isOwner && (has('sales') || has('posReports') || has('purchases')) ? (
                     <section className="card card-wide">
                         <div className="card-header">
                             <div>
-                                <h3>Sales vs purchases</h3>
+                                <h3>{has('purchases') ? 'Sales vs purchases' : 'Sales'}</h3>
                                 <p className="card-subtitle">Last months, in dollars</p>
                             </div>
                             <button className="btn" onClick={() => navigate('/Finance/sales')}>View report</button>
@@ -277,14 +285,14 @@ function Dashboard() {
                                     <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #e6e8ec', boxShadow: '0 12px 32px -8px rgba(16,24,40,.18)' }} />
                                     <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
                                     <Line type="monotone" dataKey="sales" name="Sales" stroke="#0e9f78" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} />
-                                    <Line type="monotone" dataKey="purchases" name="Purchases" stroke="#6366f1" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} />
+                                    {has('purchases') && <Line type="monotone" dataKey="purchases" name="Purchases" stroke="#6366f1" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} />}
                                 </LineChart>
                             </ResponsiveContainer>
                         </div>
                     </section>
                 ) : null}
 
-                <section className="card">
+                {has('tasks') ? <section className="card">
                     <div className="card-header">
                         <h3>{getRoleBadgeText()}</h3>
                         <span className={`pill ${taskMetrics.overdue > 0 ? 'pill-danger' : taskMetrics.dueToday > 0 ? 'pill-warning' : 'pill-info'}`}>
@@ -345,9 +353,9 @@ function Dashboard() {
                             </button>
                         </div>
                     )}
-                </section>
+                </section> : null}
 
-                {isOwner ? (
+                {isOwner && has('schedule') ? (
                     <section className="card">
                         <div className="card-header">
                             <h3>Week ahead</h3>
@@ -367,7 +375,7 @@ function Dashboard() {
                     </section>
                 ) : null}
 
-                {isOwner ? (
+                {isOwner && has('inventory') ? (
                     <section className="card">
                         <div className="card-header">
                             <h3>Low stock items</h3>
@@ -396,7 +404,7 @@ function Dashboard() {
                     </section>
                 ) : null}
 
-                {isOwner ? (
+                {isOwner && has('purchases') ? (
                     <section className="card">
                         <div className="card-header">
                             <h3>Pending purchases</h3>
